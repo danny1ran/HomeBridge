@@ -98,7 +98,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </div>
       </div>
       <div className="auth-form-wrap">
-        <p className="eyebrow">WELCOME {register ? "TO HOMEBRIDGE" : "BACK"}</p>
+        <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
           {register ? "Let’s make yourself at home." : "Good to see you again."}
         </h2>
@@ -165,7 +165,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           </button>
         </form>
         <p className="auth-switch">
-          {register ? "Already have an account?" : "New to HomeBridge?"}{" "}
+          {register ? "Already have an account?" : "New to RabbitNest?"}{" "}
           <Link
             to={`${register ? "/login" : "/register"}?next=${encodeURIComponent(safeNext)}`}
           >
@@ -195,7 +195,7 @@ export function Dashboard() {
   return (
     <div className="page">
       <DashboardNav />
-      <p className="eyebrow">YOUR HOMEBRIDGE</p>
+      <p className="eyebrow">YOUR RABBITNEST</p>
       <div className="section-heading">
         <div>
           <h1>Welcome home, {profile?.full_name.split(" ")[0]}.</h1>

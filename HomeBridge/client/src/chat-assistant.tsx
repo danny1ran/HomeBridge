@@ -18,14 +18,14 @@ type ChatMessage = {
 };
 const greeting: ChatMessage = {
   role: "assistant",
-  text: "Hi, I’m your HomeBridge guide 👋\nLooking for a place to call home? Try a sample conversation below.",
+  text: "Hi, I’m your RabbitNest guide 👋\nLooking for a place to call home? Try a sample conversation below.",
 };
 const suggestions = [
   "Find a home under $1,200",
   "Try a sample lease review",
   "How do I book a viewing?",
 ];
-function demoReply(question: string): ChatMessage {
+export function demoReply(question: string): ChatMessage {
   const q = question.toLowerCase();
   if (/lease|contract|agreement|deposit/.test(q))
     return {
@@ -42,7 +42,7 @@ function demoReply(question: string): ChatMessage {
   if (/home|house|rent|budget|room|1200|1,200/.test(q))
     return {
       role: "assistant",
-      text: "Let’s try a sample search: Peterborough, up to $1,200/month.\n\nYou can narrow it by room type and campus on the search page. These are fictional demo listings, not confirmed recommendations or availability.",
+      text: "Let’s try a sample search: North York, up to $1,200/month.\n\nYou can narrow it by room type and campus on the search page. These are fictional demo listings, not confirmed recommendations or availability.",
       link: {
         to: "/browse?city=North%20York&max=1200",
         label: "Try the sample search",
@@ -123,7 +123,7 @@ export function ChatAssistant() {
               <Sparkles size={11} />
             </span>
             <div>
-              <h2 id="chat-title">HomeBridge guide</h2>
+              <h2 id="chat-title">RabbitNest guide</h2>
               <p>
                 <span />
                 Let’s find your next chapter
@@ -155,7 +155,7 @@ export function ChatAssistant() {
             {messages.map((message, index) => (
               <div key={index} className={`chat-message ${message.role}`}>
                 <span className="chat-speaker">
-                  {message.role === "assistant" ? "HomeBridge" : "You"}
+                  {message.role === "assistant" ? "RabbitNest" : "You"}
                 </span>
                 <p>{message.text}</p>
                 {message.link && (
@@ -201,7 +201,7 @@ export function ChatAssistant() {
             }}
           >
             <label className="sr-only" htmlFor="chat-message-input">
-              Message HomeBridge guide
+              Message RabbitNest guide
             </label>
             <input
               ref={input}
@@ -228,13 +228,13 @@ export function ChatAssistant() {
       <button
         ref={launcher}
         className={`chat-launcher ${open ? "is-open" : ""}`}
-        aria-label={open ? "Close HomeBridge guide" : "Open HomeBridge guide"}
+        aria-label={open ? "Close RabbitNest guide" : "Open RabbitNest guide"}
         aria-expanded={open}
         aria-controls="homebridge-chat"
         onClick={() => (open ? close() : setOpen(true))}
       >
         {open ? <X size={19} /> : <MessageCircle size={20} />}
-        <span className="chat-launcher-label">Ask HomeBridge</span>
+        <span className="chat-launcher-label">Ask RabbitNest</span>
         {!open && (
           <span className="chat-launcher-badge" aria-hidden="true">
             <Sparkles size={10} />

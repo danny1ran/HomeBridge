@@ -215,7 +215,7 @@ export function Loading() {
   return (
     <div className="loading" role="status">
       <span className="spinner" />
-      Loading HomeBridge…
+      Loading RabbitNest…
     </div>
   );
 }

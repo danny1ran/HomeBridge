@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   Link,
   useSearchParams,
@@ -38,137 +38,68 @@ import {
 import {
   DemoBanner,
   Empty,
-  features,
   PropertyCard,
+  features,
   PropertyImage,
 } from "./components";
 import { FaqItem } from "./motion";
 import { ViewingWalkthrough } from "./viewing-walkthrough";
 import { DiscoveryPreview } from "./discovery-preview";
+import { PropertyMap } from "./property-map";
+import { PropertyGallery } from "./property-gallery";
 
-const types = [
-  "Private room",
-  "Shared room",
-  "Studio",
-  "Entire apartment",
-];
-
+const types = ["Private room", "Shared room", "Studio", "Entire apartment"];
 const suggestedCities = [
-  "North York", "Toronto", "Ottawa", "Mississauga", "Brampton",
-  "Hamilton", "London", "Windsor", "Kingston", "Waterloo",
-  "Kitchener", "Guelph", "Peterborough", "Oshawa", "Barrie",
-  "Sudbury", "Thunder Bay", "Montréal", "Québec", "Laval",
-  "Gatineau", "Sherbrooke", "Trois-Rivières", "Saguenay",
-  "Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond",
-  "Kelowna", "Kamloops", "Nanaimo", "Prince George",
-  "Calgary", "Edmonton", "Red Deer", "Lethbridge",
-  "Medicine Hat", "Winnipeg", "Brandon", "Saskatoon", "Regina",
-  "Halifax", "Sydney", "Fredericton", "Moncton", "Saint John",
-  "Charlottetown", "Summerside", "St. John's", "Corner Brook",
-  "Whitehorse", "Yellowknife", "Iqaluit",
+  "North York", "Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton", "London", "Windsor", "Kingston", "Waterloo", "Kitchener", "Guelph", "Peterborough", "Oshawa", "Barrie", "Sudbury", "Thunder Bay",
+  "Montréal", "Québec", "Laval", "Gatineau", "Sherbrooke", "Trois-Rivières", "Saguenay",
+  "Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond", "Kelowna", "Kamloops", "Nanaimo", "Prince George",
+  "Calgary", "Edmonton", "Red Deer", "Lethbridge", "Medicine Hat", "Winnipeg", "Brandon", "Saskatoon", "Regina",
+  "Halifax", "Sydney", "Fredericton", "Moncton", "Saint John", "Charlottetown", "Summerside", "St. John's", "Corner Brook", "Whitehorse", "Yellowknife", "Iqaluit",
 ];
-
-export function SearchBar({
-  cities = [],
-}: {
-  cities?: string[];
-}) {
+export function SearchBar({ cities = [] }: { cities?: string[] }) {
   const [budget, setBudget] = useState(10000);
+  const suggestions = [...new Set([...suggestedCities, ...cities])].sort((a, b) => a.localeCompare(b));
   const navigate = useNavigate();
-
-  const suggestions = [
-    ...new Set([...suggestedCities, ...cities]),
-  ].sort((a, b) => a.localeCompare(b));
-
   return (
     <form
       className="hero-search"
-      onSubmit={(event) => {
-        event.preventDefault();
-
-        const form = new FormData(event.currentTarget);
-        const params = new URLSearchParams();
-
-        for (const [key, value] of form) {
-          if (String(value).trim()) {
-            params.set(key, String(value).trim());
-          }
-        }
-
-        navigate(`/browse?${params}`);
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const p = new URLSearchParams();
+        for (const [k, v] of f) if (String(v).trim()) p.set(k, String(v).trim());
+        navigate(`/browse?${p}`);
       }}
     >
       <label>
         <span>
           <MapPin size={14} />
-          WHERE TO?
+          City
         </span>
-
-        <input
-          name="city"
-          list="canadian-city-suggestions"
-          placeholder="All cities · type to search"
-          aria-label="Canadian city"
-          aria-describedby="city-search-help"
-          maxLength={100}
-          autoComplete="off"
-        />
-
+        <input name="city" list="canadian-city-suggestions" placeholder="All cities · type to search" aria-label="Canadian city" aria-describedby="city-search-help" maxLength={100} autoComplete="off" />
         <datalist id="canadian-city-suggestions">
-          {suggestions.map((city) => (
-            <option value={city} key={city} />
-          ))}
+          {suggestions.map((city) => <option value={city} key={city} />)}
         </datalist>
-
-        <small id="city-search-help">
-          Enter any Canadian city, or leave blank for all.
-        </small>
+        <small id="city-search-help">Enter any Canadian city, or leave blank for all.</small>
       </label>
-
       <label className="budget-slider">
         <span>MONTHLY BUDGET</span>
-
-        <output htmlFor="hero-budget">
-          Up to {money(budget)} CAD
-        </output>
-
-        <input
-          id="hero-budget"
-          name="max"
-          type="range"
-          min={0}
-          max={10000}
-          step={50}
-          value={budget}
-          onChange={(event) =>
-            setBudget(Number(event.target.value))
-          }
-          aria-label="Maximum monthly rent in Canadian dollars"
-          aria-valuetext={`${budget.toLocaleString(
-            "en-CA",
-          )} Canadian dollars per month`}
-        />
-
-        <span className="budget-endpoints" aria-hidden="true">
-          <span>$0</span>
-          <span>$10,000</span>
-        </span>
+        <output htmlFor="hero-budget">Up to {money(budget)} CAD</output>
+        <input id="hero-budget" name="max" type="range" min={0} max={10000} step={50} value={budget} onChange={(event) => setBudget(Number(event.target.value))} aria-label="Maximum monthly rent in Canadian dollars" aria-valuetext={`${budget.toLocaleString("en-CA")} Canadian dollars per month`} />
+        <span className="budget-endpoints" aria-hidden="true"><span>$0</span><span>$10,000</span></span>
       </label>
-
       <label>
-        <span>YOUR SPACE</span>
-
+        <span>Room type</span>
         <select name="room_type">
           <option value="">Any room type</option>
-          {types.map((type) => (
-            <option key={type}>{type}</option>
+          {types.map((t) => (
+            <option key={t}>{t}</option>
           ))}
         </select>
       </label>
-
       <button className="button search-submit">
         <Search size={18} />
-        Find a home
+        Search rentals
       </button>
     </form>
   );
@@ -185,22 +116,29 @@ export function Home() {
     <>
       <section className="saas-hero discovery-hero">
         <div className="saas-intro">
-        <h1>
-  Find your next home.
-  <br />
-  <span>Before you arrive.</span>
-</h1>
-<p>
-  Discover student-friendly rentals in Canada and book virtual
-  or in-person viewings, wherever you are.
-</p>
+          <h1>
+            Tour your student rental<br />
+            <span>before you arrive.</span>
+          </h1>
+          <p>
+            {configured
+              ? "Find rentals near your campus and book a live video viewing in your time zone."
+              : "Explore sample rentals near your campus and try booking a virtual viewing in your time zone."}
+          </p>
           <div className="hero-ctas">
             <Link className="button" to="/browse">
               Find a home <ArrowRight size={16} />
             </Link>
+            {!configured && (
+              <Link className="button secondary" to={`/properties/${demoProperties[0].id}#viewing-times`}>
+                Try a demo viewing <Video size={16} />
+              </Link>
+            )}
+            {configured && (
             <Link className="button secondary" to="/register?role=landlord">
               List your property <ArrowUpRight size={16} />
             </Link>
+            )}
           </div>
           <div className="saas-reassurance">
             <span>
@@ -213,34 +151,18 @@ export function Home() {
             </span>
           </div>
         </div>
-        <div className="discovery-stage">
-          {loading ? (
-            <Loading />
-          ) : error ? (
-            <Notice error>{error}</Notice>
-          ) : data?.length ? (
-            <DiscoveryPreview properties={data} />
-          ) : (
-            <Empty title="New homes are on the horizon.">
-              Check back soon for student-friendly rentals.
-            </Empty>
-          )}
-        </div>
         <div className="landing-search">
           <div>
-            <span className="eyebrow">MAKE YOURSELF AT HOME</span>
             <h2>Search by city, budget, and room type.</h2>
           </div>
           <SearchBar cities={data?.map((home) => home.city)} />
         </div>
         <div className="campus-strip">
-  <span>
-    Demo areas: North York & Hamilton. For students near
-  </span>
-  <strong>York University · Seneca Polytechnic</strong>
-  <i />
-  <strong>McMaster University · Mohawk College</strong>
-</div>
+          <span>Demo areas: North York & Hamilton. For students near</span>
+          <strong>York University · Seneca Polytechnic</strong>
+          <i />
+          <strong>McMaster University · Mohawk College</strong>
+        </div>
       </section>
       <DemoBanner />
       <section className="section">
@@ -249,12 +171,12 @@ export function Home() {
             <p className="eyebrow">A SPACE THAT FEELS LIKE YOU</p>
             <h2>Explore student rentals.</h2>
             <p>
-  Explore fictional student rentals in North York and Hamilton.
-  Sample prices and photos are for demonstration only.
-</p>
+              Explore fictional student rentals in North York and Hamilton.
+              Sample prices and photos are for demonstration only.
+            </p>
           </div>
           <Link className="text-link" to="/browse">
-            Explore all rentals <ArrowUpRight size={18} />
+            Browse all rentals <ArrowUpRight size={18} />
           </Link>
         </div>
         {loading ? (
@@ -263,7 +185,7 @@ export function Home() {
           <Notice error>{error}</Notice>
         ) : (
           <div className="property-grid">
-            {data?.slice(0, 3).map((p) => (
+            {data?.slice(0, 6).map((p) => (
               <PropertyCard key={p.id} property={p} />
             ))}
           </div>
@@ -274,30 +196,30 @@ export function Home() {
           <div className="section-heading">
             <div>
               <p className="eyebrow">
-                LESS BACK-AND-FORTH. MORE LOOKING FORWARD.
+                HOW RABBITNEST WORKS
               </p>
-              <h2>From browsing to “this is the one.”</h2>
+              <h2>Find a rental. Book a viewing. Meet the landlord.</h2>
             </div>
             <span className="steps-caption">
-              Your home search, made a little simpler.
+              Three steps, from anywhere.
             </span>
           </div>
           <div className="steps-grid">
             {[
               {
                 icon: Search,
-                title: "Find your fit",
-                text: "Explore places that match your budget, your campus, and your way of living.",
+                title: "Find a rental",
+                text: "Compare rent, photos, and amenities near your campus. Narrow your search to places that fit your budget.",
               },
               {
                 icon: CalendarDays,
-                title: "Pick a time",
+                title: "Book a viewing",
                 text: "Book an available virtual or in-person viewing in your own time zone.",
               },
               {
                 icon: House,
-                title: "Picture your new beginning",
-                text: "Meet the landlord, ask your questions, and find a space that feels right.",
+                title: "Meet the landlord",
+                text: "Visit virtually before you travel, or meet in person. Ask about the lease, utilities, and the home before deciding.",
               },
             ].map((v, i) => (
               <div className="step" key={v.title}>
@@ -312,43 +234,28 @@ export function Home() {
           </div>
         </div>
       </section>
-      <section className="section benefits">
-        <div>
-          <p className="eyebrow">A LITTLE CLOSER TO HOME</p>
-          <h2>
-            Moving countries is big.
-            <br />
-            Finding a home can be simpler.
-          </h2>
-          <p className="muted">
-            Made for the questions, time zones, and fresh starts that come with
-            studying abroad.
-          </p>
-          <Link className="text-link" to="/about">
-            Get to know HomeBridge <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div>
-          {features.map((f) => (
-            <div className="benefit" key={f.title}>
-              <span>
-                <f.icon size={23} />
-              </span>
-              <div>
-                <h3>{f.title}</h3>
-                <p>{f.text}</p>
-              </div>
-            </div>
-          ))}
+      <section className="section product-tour">
+        <div className="section-heading"><div><h2>Preview a rental</h2><p>Select a map pin to preview a home. Demo pins show approximate locations.</p></div></div>
+        <div className="discovery-stage">
+          {loading ? (
+            <Loading />
+          ) : error ? (
+            <Notice error>{error}</Notice>
+          ) : data?.length ? (
+            <DiscoveryPreview properties={data} />
+          ) : (
+            <Empty title="New homes are on the horizon.">
+              Check back soon for student-friendly rentals.
+            </Empty>
+          )}
         </div>
       </section>
       <section className="landlord-banner">
         <div>
-          <p className="eyebrow">GOOD HOMES. GREAT CONNECTIONS.</p>
-          <h2>Have a space for a new beginning?</h2>
+          <p className="eyebrow">FOR LANDLORDS</p>
+          <h2>Have a rental for students?</h2>
           <p>
-            Share your property, set your availability, and meet your next
-            student tenant.
+            List your space and offer viewing times that work for you.
           </p>
         </div>
         <Link className="button light" to="/register?role=landlord">
@@ -375,11 +282,11 @@ export function Home() {
             ],
             [
               "Are properties and landlords verified?",
-              "No. HomeBridge does not verify landlords or guarantee listings. Always check the property, the person offering it, and the terms before making a commitment.",
+              "No. RabbitNest does not verify landlords or guarantee listings. Always check the property, the person offering it, and the terms before making a commitment.",
             ],
             [
-              "Do I pay rent through HomeBridge?",
-              "No. HomeBridge is for discovering properties and booking viewings. We do not collect rent, deposits, or other rental payments.",
+              "Do I pay rent through RabbitNest?",
+              "No. RabbitNest is for discovering properties and booking viewings. We do not collect rent, deposits, or other rental payments.",
             ],
             [
               "Can I cancel a viewing?",
@@ -396,7 +303,12 @@ export function Home() {
 export function Browse() {
   const [params, setParams] = useSearchParams();
   const [filterError, setFilterError] = useState("");
-  const key = params.toString();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const query = new URLSearchParams(params);
+  query.delete("page");
+  query.delete("size");
+  const key = query.toString();
+  const pageSize = [3, 6, 12, 15].includes(Number(params.get("size"))) ? Number(params.get("size")) : configured ? 6 : 15;
   const filterNames: Record<string, string> = {
     city: "City",
     university: "University",
@@ -413,6 +325,7 @@ export function Browse() {
     const next = new URLSearchParams(params);
     if (name) next.delete(name);
     else for (const key of Object.keys(filterNames)) next.delete(key);
+    next.delete("page");
     setFilterError("");
     setParams(next);
   }
@@ -446,15 +359,28 @@ export function Browse() {
     );
     return Promise.resolve(list);
   }, [key]);
+  const pageCount = Math.max(1, Math.ceil((data?.length || 0) / pageSize));
+  const requestedPage = Number(params.get("page"));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, pageCount) : 1;
+  const first = (page - 1) * pageSize;
+  const visibleHomes = data?.slice(first, first + pageSize) || [];
+  function changePage(nextPage: number, size = pageSize) {
+    const next = new URLSearchParams(params);
+    next.set("page", String(nextPage));
+    next.set("size", String(size));
+    setParams(next);
+    requestAnimationFrame(() => {
+      resultsRef.current?.focus({ preventScroll: true });
+      resultsRef.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    });
+  }
   function filter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
       p = new URLSearchParams();
-    for (const [k, v] of f) if (v) p.set(k, String(v));
-    if (
-  Number(p.get("min") || 0) >
-  (p.has("max") ? Number(p.get("max")) : Infinity)
-) {
+    for (const [k, v] of f) if (String(v).trim()) p.set(k, String(v).trim());
+    if (params.has("size")) p.set("size", params.get("size")!);
+    if (Number(p.get("min") || 0) > (p.has("max") ? Number(p.get("max")) : Infinity)) {
       setFilterError("Minimum rent cannot exceed maximum rent.");
       return;
     }
@@ -486,10 +412,13 @@ export function Browse() {
               defaultValue={params.get("university") || ""}
             >
               <option value="">All universities</option>
-<option>York University</option>
-<option>Seneca Polytechnic</option>
-<option>McMaster University</option>
-<option>Mohawk College</option>
+              <option>York University</option>
+              <option>Seneca Polytechnic</option>
+              <option>McMaster University</option>
+              <option>Mohawk College</option>
+              {!configured && ["University of Toronto", "Toronto Metropolitan University", "University of Toronto Mississauga", "Sheridan College", "University of Waterloo", "Wilfrid Laurier University"].map((campus) => (
+                <option key={campus}>{campus}</option>
+              ))}
             </select>
           </label>
           <label>
@@ -591,7 +520,9 @@ export function Browse() {
           </div>
         )}
         <div
-          className="results-heading"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="results-heading search-results-heading"
           role="status"
           aria-live="polite"
           aria-atomic="true"
@@ -610,16 +541,31 @@ export function Browse() {
         ) : error ? (
           <Notice error>{error}</Notice>
         ) : data?.length ? (
-          <div className="property-grid">
-            {data.map((p) => (
-              <PropertyCard property={p} key={p.id} />
-            ))}
-          </div>
+          <>
+            <div className="search-result-tools">
+              <span>Showing {first + 1}–{Math.min(first + pageSize, data.length)} of {data.length} homes</span>
+              <label>Homes per page <select value={pageSize} onChange={(e) => changePage(1, Number(e.target.value))}>
+                <option value={3}>3</option><option value={6}>6</option><option value={12}>12</option><option value={15}>15</option>
+              </select></label>
+            </div>
+            <div className="property-grid">
+              {visibleHomes.map((p) => <PropertyCard property={p} key={p.id} />)}
+            </div>
+            {pageCount > 1 && <nav className="search-pagination" aria-label="Search result pages">
+              <button className="button secondary" disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>
+              <span aria-live="polite">Page {page} of {pageCount}</span>
+              <button className="button secondary" disabled={page === pageCount} onClick={() => changePage(page + 1)}>Next <ArrowRight size={16} aria-hidden="true" /></button>
+            </nav>}
+          </>
         ) : (
           <div className="search-empty">
             <Empty title="No homes match just yet.">
               Try a wider budget, a different room type, or fewer filters.
             </Empty>
+            {activeFilters.length > 0 && <div className="search-suggestions">
+              <strong>Try adjusting one filter</strong>
+              <div>{activeFilters.map(([name]) => <button key={name} className="filter-chip" onClick={() => removeFilter(name)}>Remove {filterNames[name].toLowerCase()} <X size={13} aria-hidden="true" /></button>)}</div>
+            </div>}
             {activeFilters.length > 0 && (
               <button className="button" onClick={() => removeFilter()}>
                 Clear filters & explore homes <ArrowRight size={16} />
@@ -633,6 +579,7 @@ export function Browse() {
 }
 export function PropertyDetails() {
   const { id } = useParams();
+  const [mapSelection, setMapSelection] = useState<{ pageId: string; homeId: string }>();
   const { profile } = useAuth();
   const nav = useNavigate();
   const [viewing, setViewing] = useState("virtual"),
@@ -694,32 +641,44 @@ export function PropertyDetails() {
     <>
       <DemoBanner />
       <div className="property-discover-page">
-        <DiscoveryPreview
-          key={p.id}
-          detail
-          properties={[
-            p,
-            ...(p.is_demo
-              ? demoProperties.filter((home) => home.id !== p.id)
-              : []),
-          ]}
-        />
+        <header className="rental-detail-header">
+          <Link to="/browse" className="rental-back-link">← Back to homes</Link>
+          <div className="rental-heading-row">
+            <div>
+              <p className="eyebrow">{p.city} · {p.room_type}</p>
+              <h1>{p.title}</h1>
+              <p className="rental-location"><MapPin size={17} />{p.city}, {p.province}</p>
+            </div>
+            <a href="#viewing-times" className="button">Book a viewing <ArrowRight size={16} /></a>
+          </div>
+        </header>
+        <div className="rental-media-grid">
+          <PropertyGallery key={p.id} property={p} />
+            <section className="rental-location-section" aria-labelledby="rental-location-title">
+              <h2 id="rental-location-title">Location</h2>
+              <p className="muted">{p.is_demo ? "Explore the surrounding area. This sample pin is approximate." : "Location provided by the property owner."}</p>
+              <PropertyMap
+                key={p.id}
+                properties={p.is_demo ? demoProperties : [p]}
+                initialCity={p.is_demo ? p.city : undefined}
+                selectedId={mapSelection?.pageId === p.id ? mapSelection.homeId : p.id}
+                onSelect={(homeId) => setMapSelection({ pageId: p.id, homeId })}
+                onDetails={(homeId) => {
+                  if (homeId !== p.id) {
+                    nav(`/properties/${homeId}`);
+                    return;
+                  }
+                  document.getElementById("property-information")?.scrollIntoView({
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                  });
+                }}
+              />
+            </section>
+        </div>
         <div className="detail-columns" id="property-information">
           <article>
-            <p className="eyebrow">PROPERTY INFORMATION</p>
-            <h2>{p.title}</h2>
+            <h2>About this home</h2>
             <p className="muted">{p.address}</p>
-            {p.property_images.length > 1 && (
-              <div className="detail-thumbnails">
-                {p.property_images.map((image) => (
-                  <PropertyImage
-                    key={image.id}
-                    src={image.image_url}
-                    alt={`${p.title} — property photo`}
-                  />
-                ))}
-              </div>
-            )}
             <div className="detail-features">
               <span>
                 <BedDouble /> {p.bedrooms || "Studio"}{" "}
@@ -732,7 +691,6 @@ export function PropertyDetails() {
                 <House /> {p.room_type}
               </span>
             </div>
-            <h2>A place for your next chapter.</h2>
             <p className="description">{p.description}</p>
             <h3>What this home offers</h3>
             <div className="amenities">
@@ -748,8 +706,9 @@ export function PropertyDetails() {
               Available from {p.available_from} · Near{" "}
               {p.university || "local campuses"}
             </p>
+
             <Notice>
-              HomeBridge does not verify listings or landlords.{" "}
+              RabbitNest does not verify listings or landlords.{" "}
               <Link to="/safety">Read the rental safety guide</Link> before
               making any commitment.
             </Notice>
@@ -914,7 +873,7 @@ export function PropertyDetails() {
 export function About() {
   return (
     <div className="page narrow prose">
-      <p className="eyebrow">WELCOME TO HOMEBRIDGE</p>
+      <p className="eyebrow">WELCOME TO RABBITNEST</p>
       <h1>
         A bridge to your
         <br />
@@ -925,9 +884,9 @@ export function About() {
         new country.
       </p>
       <p>
-        HomeBridge connects international students with rental housing in
-        Canada, starting with Peterborough and students attending Trent
-        University and Fleming College. We are an independent platform, not
+        RabbitNest connects international students with rental housing in
+        Canada, starting with North York and Hamilton, for students attending York
+        University, Seneca Polytechnic, McMaster University, and Mohawk College. We are an independent platform, not
         affiliated with either institution.
       </p>
       <h2>See the space. Meet the person.</h2>
@@ -950,7 +909,7 @@ export function About() {
         dashboards.
       </p>
       <Notice>
-        HomeBridge does not verify listings or landlords, collect rental
+        RabbitNest does not verify listings or landlords, collect rental
         payments, or guarantee tenancy.
       </Notice>
       <Link className="button" to="/browse">
@@ -972,7 +931,7 @@ export function Safety() {
         A practical starting point for your Ontario housing search.
       </p>
       <Notice>
-        HomeBridge does not guarantee that listings or landlords are verified.
+        RabbitNest does not guarantee that listings or landlords are verified.
         This guide is general education, not legal advice. We do not collect
         rent or deposits.
       </Notice>

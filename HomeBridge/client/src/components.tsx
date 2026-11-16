@@ -22,6 +22,7 @@ import {
   Globe,
   CalendarDays,
   GraduationCap,
+  MessageCircle, Compass, Settings,
 } from "lucide-react";
 import type { Property } from "../../shared/types";
 import {
@@ -34,15 +35,16 @@ import {
   useAuth,
 } from "./lib";
 import { BackToTop, PageMotion } from "./motion";
+import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
 import { ChatAssistant } from "./chat-assistant";
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="HomeBridge home">
+    <Link to="/" className="logo" aria-label="RabbitNest home">
       <span className="logo-mark">
         <House size={21} />
       </span>
-      home<span>bridge</span>
+      Rabbit<span>Nest</span>
       <i />
     </Link>
   );
@@ -83,6 +85,11 @@ export function Layout({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(
     () => document.documentElement.dataset.theme === "dark",
   );
+  useEffect(() => {
+    const observer = new MutationObserver(() => setDark(document.documentElement.dataset.theme === "dark"));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
   function toggle() {
     const d = !dark;
     setDark(d);
@@ -111,11 +118,11 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label="Main navigation"
             onClick={() => setMenu(false)}
           >
-            <NavLink to="/browse">Find a home</NavLink>
-            <NavLink to="/about">How it works</NavLink>
-            <NavLink to="/safety">
-              Rental safety <ArrowUpRight size={13} />
-            </NavLink>
+            <NavLink to="/" end><House size={17} />Home</NavLink>
+            <NavLink to="/messages"><MessageCircle size={17} />Messages</NavLink>
+            <NavLink to="/browse" className={pathname.startsWith("/properties/") ? "active" : undefined}><Compass size={17} />Discover</NavLink>
+            <NavLink to="/saved"><Heart size={17} />Favorites</NavLink>
+            <NavLink to="/settings"><Settings size={17} />Settings</NavLink>
             <Link
               className="mobile-nav-action"
               to={
@@ -186,7 +193,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <BackToTop />
-      <ChatAssistant />
+      {pathname !== "/messages" && <ChatAssistant />}
       <main id="main" tabIndex={-1}>
         <PageMotion>{children}</PageMotion>
       </main>
@@ -206,7 +213,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div>
             <h3>Make yourself at home</h3>
             <Link to="/browse">Explore rentals</Link>
-            <Link to="/about">About HomeBridge</Link>
+            <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
           </div>
           <div>
@@ -215,16 +222,10 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/register?role=landlord">Become a landlord</Link>
             <Link to="/bookings">My viewings</Link>
           </div>
-          <div className="footer-note">
-            <Globe size={25} />
-            <p>
-              A new chapter. A new city.
-              <br />A place to call yours.
-            </p>
-          </div>
+
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} HomeBridge</span>
+          <span>© {new Date().getFullYear()} RabbitNest</span>
           <span>
             Listings and landlords are not verified. No payments are collected.
           </span>
@@ -266,11 +267,13 @@ export function PropertyCard({
   onSave?: () => void;
 }) {
   const { profile, savedIds, refreshSaved } = useAuth();
-  saved = saved || savedIds.includes(p.id);
+  const localFavorites = useLocalFavorites();
+  saved = saved || (!configured ? localFavorites.includes(p.id) : savedIds.includes(p.id));
   const nav = useNavigate();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function save() {
+    if (!configured) { toggleLocalFavorite(p.id); onSave?.(); return; }
     if (!profile) {
       nav("/login?next=/saved");
       return;

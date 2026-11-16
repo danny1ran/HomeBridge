@@ -2,7 +2,7 @@ import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
-import { AuthProvider, Protected, Loading } from "./lib";
+import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
 import {
   Home,
@@ -36,6 +36,7 @@ const PropertyForm = lazy(() =>
 const Availability = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Availability })),
 );
+import { MessagesPage, SettingsPage, DemoFavorites } from "./workspace-pages";
 import "./styles.css";
 function ScrollReset() {
   const { pathname } = useLocation();
@@ -44,13 +45,15 @@ function ScrollReset() {
     const titles: Record<string, string> = {
       "/": "Find your next home",
       "/browse": "Explore student homes",
-      "/about": "About HomeBridge",
+      "/about": "About RabbitNest",
       "/safety": "Rental safety guide",
       "/login": "Log in",
       "/register": "Create your account",
       "/dashboard": "Your dashboard",
       "/bookings": "Your viewings",
-      "/saved": "Saved homes",
+      "/saved": "Favorites",
+      "/messages": "Messages",
+      "/settings": "Settings",
       "/profile": "Profile settings",
       "/listings": "Your properties",
       "/listings/new": "Create a listing",
@@ -64,7 +67,7 @@ function ScrollReset() {
           : pathname.endsWith("/edit")
             ? "Edit your listing"
             : "Page not found");
-    document.title = `${title} · HomeBridge`;
+    document.title = `${title} · RabbitNest`;
     // Route changes start at the new page, without scrolling through old content.
     // In-page links and the back-to-top control use native smooth scrolling.
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -84,6 +87,8 @@ function App() {
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/messages" element={<MessagesPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="/browse" element={<Browse />} />
               <Route path="/properties/:id" element={<PropertyDetails />} />
               <Route path="/about" element={<About />} />
@@ -109,9 +114,7 @@ function App() {
               <Route
                 path="/saved"
                 element={
-                  <Protected role="student">
-                    <Saved />
-                  </Protected>
+                  configured ? <Protected role="student"><Saved /></Protected> : <DemoFavorites />
                 }
               />
               <Route

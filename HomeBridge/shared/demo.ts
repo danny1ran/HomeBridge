@@ -1,5 +1,4 @@
 import type { Property } from "./types.js";
-
 export const photos = [
   "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
   "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
@@ -8,78 +7,30 @@ export const photos = [
   "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=85",
   "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=85",
 ];
-
-// Approximate demo locations, not real rental addresses.
+// Deliberately approximate demo points; never real listing addresses.
 const samplePoints = [
-  [43.768, -79.501],
-  [43.792, -79.349],
-  [43.742, -79.478],
-  [43.262, -79.902],
-  [43.237, -79.887],
-  [43.253, -79.923],
+  [43.768, -79.501], [43.792, -79.349], [43.742, -79.478],
+  [43.262, -79.902], [43.237, -79.887], [43.253, -79.923],
+  [43.662, -79.403], [43.654, -79.371], [43.641, -79.427],
+  [43.549, -79.668], [43.591, -79.641], [43.535, -79.655],
+  [43.474, -80.542], [43.480, -80.525], [43.464, -80.531],
 ];
-
 export const demoProperties: Property[] = [
-  [
-    "The North York study nook",
-    "Private room",
-    1100,
-    1,
-    1,
-    "York University",
-    "York University Heights",
-    "North York",
-  ],
-  [
-    "A North York space of your own",
-    "Studio",
-    1950,
-    0,
-    1,
-    "Seneca Polytechnic",
-    "Don Valley Village",
-    "North York",
-  ],
-  [
-    "Room for your next chapter",
-    "Entire apartment",
-    2600,
-    2,
-    1,
-    "York University",
-    "Downsview",
-    "North York",
-  ],
-  [
-    "The Hamilton shared home",
-    "Shared room",
-    750,
-    1,
-    1,
-    "McMaster University",
-    "Westdale",
-    "Hamilton",
-  ],
-  [
-    "Bright mornings in Hamilton",
-    "Private room",
-    950,
-    1,
-    1.5,
-    "Mohawk College",
-    "Hamilton Mountain",
-    "Hamilton",
-  ],
-  [
-    "Your Hamilton study retreat",
-    "Entire apartment",
-    2100,
-    2,
-    2,
-    "McMaster University",
-    "Ainslie Wood",
-    "Hamilton",
-  ],
+  ["The North York study nook", "Private room", 1100, 1, 1, "York University", "York University Heights", "North York"],
+  ["A North York space of your own", "Studio", 1950, 0, 1, "Seneca Polytechnic", "Don Valley Village", "North York"],
+  ["Room for your next chapter", "Entire apartment", 2600, 2, 1, "York University", "Downsview", "North York"],
+  ["The Hamilton shared home", "Shared room", 750, 1, 1, "McMaster University", "Westdale", "Hamilton"],
+  ["Bright mornings in Hamilton", "Private room", 950, 1, 1.5, "Mohawk College", "Hamilton Mountain", "Hamilton"],
+  ["Your Hamilton study retreat", "Entire apartment", 2100, 2, 2, "McMaster University", "Ainslie Wood", "Hamilton"],
+  ["The Annex study room", "Private room", 1250, 1, 1, "University of Toronto", "The Annex", "Toronto"],
+  ["Moss Park studio", "Studio", 1750, 0, 1, "Toronto Metropolitan University", "Moss Park", "Toronto"],
+  ["Parkdale shared flat", "Shared room", 850, 1, 1, "University of Toronto", "Parkdale", "Toronto"],
+  ["Erindale garden room", "Private room", 1050, 1, 1, "University of Toronto Mississauga", "Erindale", "Mississauga"],
+  ["City Centre apartment", "Entire apartment", 2300, 2, 2, "Sheridan College", "City Centre", "Mississauga"],
+  ["Sheridan Homelands studio", "Studio", 1500, 0, 1, "University of Toronto Mississauga", "Sheridan Homelands", "Mississauga"],
+  ["Lakeshore study room", "Private room", 980, 1, 1, "University of Waterloo", "Lakeshore", "Waterloo"],
+  ["Northdale shared flat", "Shared room", 740, 1, 1, "Wilfrid Laurier University", "Northdale", "Waterloo"],
+  ["Westmount campus apartment", "Entire apartment", 1890, 2, 1, "University of Waterloo", "Westmount", "Waterloo"],
 ].map((v, i) => ({
   id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
   landlord_id: "00000000-0000-4000-8000-000000000099",
@@ -104,11 +55,6 @@ export const demoProperties: Property[] = [
   available_from: "2027-01-01",
   status: "active",
   is_demo: true,
-  created_at: `2026-11-0${i + 1}T12:00:00Z`,
-  property_images: [
-    {
-      id: `demo-image-${i}`,
-      image_url: photos[i],
-    },
-  ],
+  created_at: `2026-11-${String(i + 1).padStart(2, "0")}T12:00:00Z`,
+  property_images: [0, 1, 2, 3].map((offset) => ({ id: `demo-image-${i}-${offset}`, image_url: photos[(i + offset) % photos.length] })),
 }));
