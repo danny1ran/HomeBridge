@@ -1,0 +1,68 @@
+<!--{"title":"Home details · RabbitNest","desc":"A sample home near an Ontario campus: details, location, reviews and a viewing booking in your own time zone.","scripts":["vendor/maplibre-gl.js","detail.js"],"css":["vendor/maplibre-gl.css"],"bodyClass":"page-detail"}-->
+<div class="detail wrap" data-detail>
+  <a class="back link small" href="map.html"><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to the map</a>
+  <header class="detail__head">
+    <p class="label" data-kicker>Sample home</p>
+    <h1 class="detail__title display" data-title>Home details</h1>
+    <div class="detail__meta" data-meta></div>
+    <div class="detail__actions">
+      <button type="button" class="btn btn--ghost btn--sm" data-save="0" data-save-btn aria-pressed="false"><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></svg><span data-save-label>Save</span></button>
+      <button type="button" class="btn btn--ghost btn--sm" data-share><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>Share</button>
+    </div>
+  </header>
+
+  <div class="gallery" data-gallery></div>
+  <div class="detail__grid">
+    <div class="detail__main">
+      <section class="facts" aria-label="Key facts" data-facts></section>
+
+      <section class="block" aria-labelledby="about-h">
+        <h2 id="about-h" class="block__h">About this home</h2>
+        <p data-about></p>
+        <p class="host small" data-host></p>
+      </section>
+
+      <section class="block" aria-labelledby="inc-h">
+        <h2 id="inc-h" class="block__h">What's included</h2>
+        <ul class="amen" data-amen></ul>
+      </section>
+
+      <section class="block" aria-labelledby="plan-h">
+        <h2 id="plan-h" class="block__h">Floor plan</h2>
+        <div class="plan" data-plan></div>
+      </section>
+
+      <section class="block" aria-labelledby="loc-h">
+        <h2 id="loc-h" class="block__h">Location</h2>
+        <div class="loc" data-loc></div>
+        <p class="small muted" data-loc-note></p>
+      </section>
+
+      <section class="block" aria-labelledby="rev-h">
+        <div class="block__row"><h2 id="rev-h" class="block__h">Google reviews</h2><span data-rev-score></span></div>
+        <div data-reviews></div>
+      </section>
+
+      <section class="block safe navy" aria-labelledby="safe-h">
+        <h2 id="safe-h" class="block__h">Before you commit</h2>
+        <ul class="checks">
+          <li><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ask who owns the home and how to confirm they can rent it.</li>
+          <li><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Read the written lease before you send any money.</li>
+          <li><svg class="ico ico--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>RabbitNest does not verify landlords or take payments.</li>
+        </ul>
+        <a class="btn btn--light btn--sm" href="safety.html" style="justify-self:start">Read the safety guide</a>
+      </section>
+    </div>
+
+    <aside class="book" aria-labelledby="book-h" id="book">
+      <div class="book__card" data-book>
+        <div class="book__top navy"><p class="book__price"><strong class="num" data-price></strong> / month</p><h2 id="book-h" class="book__h">Book a viewing</h2></div>
+        <div class="book__body" data-book-body></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="bookbar" data-bookbar>
+  <span><strong class="num" data-bar-price></strong> <span class="muted small">/ month</span></span>
+  <a class="btn btn--accent btn--sm" href="#book">Book a viewing</a>
+</div>

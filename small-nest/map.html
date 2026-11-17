@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Map of homes in Ontario · RabbitNest</title>
+<meta name="description" content="Sample homes near Ontario campuses on a real map, with areas where demand is high. Hover for a preview, click for details.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F1ECE3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=IBM+Plex+Mono:wght@500&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/app.css?v=mwkec33a">
+<link rel="stylesheet" href="assets/css/pages.css?v=mwkec33a">
+<link rel="stylesheet" href="assets/vendor/maplibre-gl.css">
+</head>
+<body class="page-map">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" data-top>
+  <div class="wrap top__in">
+    <a class="brand" href="index.html" aria-label="RabbitNest home"><svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#18304B"/><path d="M17.2 19.5c-2.4-3.6-3.1-9.4-1.4-11.2 1.9-2 5.2 3.4 6.3 9.4M30.8 19.5c2.4-3.6 3.1-9.4 1.4-11.2-1.9-2-5.2 3.4-6.3 9.4" fill="none" stroke="#EDE6D8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 26.5L24 17l13 9.5V38H11z" fill="none" stroke="#EDE6D8" stroke-width="2.4" stroke-linejoin="round"/><path d="M20.5 38v-6.2a3.5 3.5 0 0 1 7 0V38z" fill="#D6493E"/></svg><span class="brand__word">Rabbit<b>Nest</b></span></a>
+    <nav class="nav" aria-label="Main"><a href="map.html" data-page="map">Map</a><a href="safety.html" data-page="safety" class="nav__hide">Safety</a><a href="landlords.html" data-page="landlords" class="nav__hide">For landlords</a><a href="map.html?tab=saved" data-page="saved" aria-label="Saved homes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></svg><span class="nav__hide">Saved</span><span class="count" data-saved-count hidden>0</span></a><a class="btn btn--sm" href="start.html">Start</a></nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="mapapp">
+  <aside class="panel" aria-labelledby="panel-title">
+    <div class="panel__head">
+      <h1 id="panel-title" class="panel__title display">Homes in Ontario</h1>
+      <div class="tabs" role="tablist" aria-label="Which homes to show">
+        <button type="button" role="tab" class="tabs__btn" data-tab="you" aria-selected="false">For you <span class="num" data-n-you></span></button>
+        <button type="button" role="tab" class="tabs__btn" data-tab="all" aria-selected="true">All <span class="num" data-n-all></span></button>
+        <button type="button" role="tab" class="tabs__btn" data-tab="saved" aria-selected="false">Saved <span class="num" data-n-saved></span></button>
+      </div>
+      <div class="panel__chips" data-chips></div>
+    </div>
+    <ul class="list" data-list aria-live="polite"></ul>
+  </aside>
+
+  <section class="stage" aria-label="Map of southern Ontario" data-stage>
+    <div class="stage__map" data-map></div>
+    <div class="stage__cities" data-cities role="toolbar" aria-label="Jump to a city"></div>
+    <div class="stage__legend" role="group" aria-label="Map layers">
+      <button type="button" class="legend" data-toggle="homes" aria-pressed="true"><span class="legend__sw legend__sw--home"></span>Homes</button>
+      <button type="button" class="legend" data-toggle="demand" aria-pressed="true"><span class="legend__sw legend__sw--demand"></span>High demand</button>
+    </div>
+    <div class="peek" data-peek hidden></div>
+    <div class="flyin" data-flyin hidden>
+      <p class="label flyin__k">Building your map</p>
+      <ol class="flyin__list" data-flyin-list></ol>
+    </div>
+    <div class="stage__fail" data-fail hidden><strong>The map could not load.</strong><span class="small">Check your connection. The list on the left still works.</span></div>
+  </section>
+</div>
+
+</main>
+
+<script src="assets/js/data.js?v=mwkec33a"></script>
+<script src="assets/js/core.js?v=mwkec33a"></script>
+<script src="assets/vendor/maplibre-gl.js?v=mwkec33a"></script>
+<script src="assets/js/map.js?v=mwkec33a"></script>
+</body>
+</html>

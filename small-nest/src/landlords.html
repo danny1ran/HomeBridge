@@ -1,0 +1,30 @@
+<!--{"title":"For landlords · RabbitNest","desc":"List a room for international students and publish viewing times they can book from anywhere.","scripts":[],"bodyClass":"page-article"}-->
+<header class="pagehead navy"><div class="wrap pagehead__in"><p class="label">For landlords</p><h1 class="display">Meet students before they land.</h1><p>List your place and publish viewing times. Students book them in their own time zone, and you see every time in yours.</p></div></header>
+<article class="article lift" style="--maxw:1000px;width:min(1000px,100% - 2*clamp(16px,4vw,36px))">
+  <div class="process plate">
+    <div class="process__i"><span class="process__n">01</span><h2>List your place</h2><p class="muted">Photos, rent, what is included, and the nearest campus.</p></div>
+    <div class="process__i"><span class="process__n">02</span><h2>Set viewing times</h2><p class="muted">Pick hours that suit you. We convert them for every student.</p></div>
+    <div class="process__i"><span class="process__n">03</span><h2>Show it live</h2><p class="muted">A video call or a visit. No payments go through us.</p></div>
+  </div>
+  <div class="split">
+    <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=75&auto=format&fit=crop" alt="A bright furnished living room" loading="lazy">
+    <form class="split__body early" data-early novalidate>
+      <p class="label label--red">Early access</p>
+      <h2>Join the landlord list</h2>
+      <p class="muted">This preview does not send anything. The form shows how sign-up will work.</p>
+      <div class="early__row">
+        <label class="vh" for="early-email">Email</label>
+        <input id="early-email" class="input" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn btn--accent" type="submit">Join</button>
+      </div>
+      <p class="small" data-early-msg role="status"></p>
+    </form>
+  </div>
+</article>
+<script>
+document.querySelector('[data-early]').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var i = document.getElementById('early-email'), m = document.querySelector('[data-early-msg]');
+  m.textContent = i.checkValidity() && i.value ? 'Thanks. In the live product you would get a confirmation email. Nothing was sent.' : 'Please enter a valid email address.';
+});
+</script>

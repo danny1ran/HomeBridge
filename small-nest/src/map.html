@@ -1,0 +1,30 @@
+<!--{"title":"Map of homes in Ontario · RabbitNest","desc":"Sample homes near Ontario campuses on a real map, with areas where demand is high. Hover for a preview, click for details.","scripts":["vendor/maplibre-gl.js","map.js"],"css":["vendor/maplibre-gl.css"],"bodyClass":"page-map"}-->
+<div class="mapapp">
+  <aside class="panel" aria-labelledby="panel-title">
+    <div class="panel__head">
+      <h1 id="panel-title" class="panel__title display">Homes in Ontario</h1>
+      <div class="tabs" role="tablist" aria-label="Which homes to show">
+        <button type="button" role="tab" class="tabs__btn" data-tab="you" aria-selected="false">For you <span class="num" data-n-you></span></button>
+        <button type="button" role="tab" class="tabs__btn" data-tab="all" aria-selected="true">All <span class="num" data-n-all></span></button>
+        <button type="button" role="tab" class="tabs__btn" data-tab="saved" aria-selected="false">Saved <span class="num" data-n-saved></span></button>
+      </div>
+      <div class="panel__chips" data-chips></div>
+    </div>
+    <ul class="list" data-list aria-live="polite"></ul>
+  </aside>
+
+  <section class="stage" aria-label="Map of southern Ontario" data-stage>
+    <div class="stage__map" data-map></div>
+    <div class="stage__cities" data-cities role="toolbar" aria-label="Jump to a city"></div>
+    <div class="stage__legend" role="group" aria-label="Map layers">
+      <button type="button" class="legend" data-toggle="homes" aria-pressed="true"><span class="legend__sw legend__sw--home"></span>Homes</button>
+      <button type="button" class="legend" data-toggle="demand" aria-pressed="true"><span class="legend__sw legend__sw--demand"></span>High demand</button>
+    </div>
+    <div class="peek" data-peek hidden></div>
+    <div class="flyin" data-flyin hidden>
+      <p class="label flyin__k">Building your map</p>
+      <ol class="flyin__list" data-flyin-list></ol>
+    </div>
+    <div class="stage__fail" data-fail hidden><strong>The map could not load.</strong><span class="small">Check your connection. The list on the left still works.</span></div>
+  </section>
+</div>
