@@ -31,6 +31,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     [success, setSuccess] = useState(""),
     [busy, setBusy] = useState(false);
   const next = params.get("next");
+  const landlord = register && params.get("role") === "landlord";
   const safeNext =
     next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -83,27 +84,26 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       </div>
     );
   return (
-    <div className="auth-page">
+    <div className={landlord ? "auth-page landlord-signup" : "auth-page"}>
       <div className="auth-story">
-        <p className="eyebrow">YOUR NEXT CHAPTER IS CALLING</p>
+        <p className="eyebrow">{landlord ? "FOR LANDLORDS" : "YOUR NEXT CHAPTER IS CALLING"}</p>
         <h1>
-          A new city.
+          {landlord ? "Meet students before they land." : <>A new city.
           <br />A fresh start.
-          <br />
-          <em>A place for you.</em>
+          <br /><em>A place for you.</em></>}
         </h1>
-        <p>Find your next home, before you arrive.</p>
+        <p>{landlord ? "Add your rental and set viewing times that work for you." : "Find your next home, before you arrive."}</p>
         <div>
-          <Globe size={18} /> Built for students crossing borders.
+          <Globe size={18} /> {landlord ? "Viewings in your time zone." : "Built for students crossing borders."}
         </div>
       </div>
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {register ? "Let’s make yourself at home." : "Good to see you again."}
+          {landlord ? "Create a landlord account." : register ? "Let’s make yourself at home." : "Good to see you again."}
         </h2>
         <p className="muted">
-          {register
+          {landlord ? "Get ready to publish your listing and offer viewings." : register
             ? "Your housing search starts with a connection."
             : "Log in to your homes, viewings, and next steps."}
         </p>
@@ -446,9 +446,8 @@ export function Saved() {
   return (
     <div className="page">
       <DashboardNav />
-      <p className="eyebrow">KEEP YOUR POSSIBILITIES CLOSE</p>
       <h1>Your saved homes.</h1>
-      <p className="subtitle">A shortlist for your next beginning.</p>
+      <p className="subtitle">Save homes to compare before you book a viewing.</p>
       {loading ? (
         <Loading />
       ) : error ? (
@@ -468,12 +467,11 @@ export function Saved() {
         </div>
       ) : (
         <Empty
-          title="A little room for favourites."
+          title="No saved homes yet."
           link="/browse"
-          label="Explore homes"
+          label="Browse rentals"
         >
-          Tap the heart on a property to keep it here. Unavailable listings may
-          no longer appear.
+          Save a rental to compare later.
         </Empty>
       )}
     </div>

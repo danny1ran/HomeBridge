@@ -33,7 +33,6 @@ export function PropertyGallery({ property }: { property: Property }) {
           <PropertyImage src={photo.image_url} alt={`${property.title} — ${property.is_demo ? "illustrative sample " : ""}photo ${i + 1}`} fetchPriority={i === 0 ? "high" : "auto"} />
         </div>) : <div className="gallery-slide"><PropertyImage alt="Property photo unavailable" /></div>}
       </div>
-      {property.is_demo && <span className="rental-demo-label">Illustrative sample photos</span>}
       {total > 1 && <>
         <button type="button" className="gallery-arrow gallery-prev" aria-label="Previous photo" onClick={() => move(-1)}><ChevronLeft size={22} /></button>
         <button type="button" className="gallery-arrow gallery-next" aria-label="Next photo" onClick={() => move(1)}><ChevronRight size={22} /></button>
@@ -43,6 +42,5 @@ export function PropertyGallery({ property }: { property: Property }) {
     {total > 1 && <div className="gallery-thumbnails" aria-label="Choose a photo">
       {images.map((photo, i) => <button type="button" key={photo.id} aria-label={`View photo ${i + 1}`} aria-pressed={i === index} onClick={() => setActive(i)}><PropertyImage src={photo.image_url} alt="" /></button>)}
     </div>}
-    {property.is_demo && <p className="gallery-note">Sample interiors for demonstration; these photos do not depict one verified rental.</p>}
   </section>;
 }

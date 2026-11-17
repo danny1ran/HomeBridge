@@ -36,13 +36,12 @@ import {
 } from "./lib";
 import { BackToTop, PageMotion } from "./motion";
 import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
-import { ChatAssistant } from "./chat-assistant";
 
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="RabbitNest home">
       <span className="logo-mark">
-        <House size={21} />
+        <img src="/rabbitnest.svg" alt="" width="24" height="24" />
       </span>
       Rabbit<span>Nest</span>
       <i />
@@ -60,7 +59,13 @@ export function Layout({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const landing = pathname === "/";
+  const onMap = pathname === "/map";
+  const savedMap = onMap && new URLSearchParams(search).get("tab") === "saved";
+  const landlordSignup = pathname === "/register" && new URLSearchParams(search).get("role") === "landlord";
+  const editorial = landing || landlordSignup || ["/start", "/map", "/safety", "/landlords"].includes(pathname);
+  const landlordPath = profile?.role === "landlord" ? "/listings/new" : "/landlords";
   useEffect(() => {
     setMenu(false);
   }, [pathname]);
@@ -109,7 +114,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="header" ref={headerRef}>
+      <header className={landing ? "header v7-header" : "header"} ref={headerRef}>
         <div className="nav-wrap">
           <Logo />
           <nav
@@ -118,21 +123,27 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label="Main navigation"
             onClick={() => setMenu(false)}
           >
-            <NavLink to="/" end><House size={17} />Home</NavLink>
-            <NavLink to="/messages"><MessageCircle size={17} />Messages</NavLink>
-            <NavLink to="/browse" className={pathname.startsWith("/properties/") ? "active" : undefined}><Compass size={17} />Discover</NavLink>
-            <NavLink to="/saved"><Heart size={17} />Favorites</NavLink>
-            <NavLink to="/settings"><Settings size={17} />Settings</NavLink>
+            {editorial ? <>
+              <Link to="/map" className={onMap && !savedMap ? "active" : undefined} aria-current={onMap && !savedMap ? "page" : undefined}>Map</Link>
+              <NavLink to="/safety">Safety</NavLink>
+              <NavLink to="/landlords">For landlords</NavLink>
+              <Link to="/map?tab=saved" className={savedMap ? "active" : undefined} aria-current={savedMap ? "page" : undefined}><Heart size={17} />Saved</Link>
+              <Link className="mobile-nav-action" to="/messages">Messages</Link>
+              <Link className="mobile-nav-action" to="/settings">Settings</Link>
+              <Link className="mobile-nav-action" to="/start">Start <ArrowRight size={15} /></Link>
+            </> : <>
+              <NavLink to="/" end><House size={17} />Home</NavLink>
+              <NavLink to="/messages"><MessageCircle size={17} />Messages</NavLink>
+              <NavLink to="/browse" className={pathname.startsWith("/properties/") ? "active" : undefined}><Compass size={17} />Discover</NavLink>
+              <Link to="/map?tab=saved"><Heart size={17} />Saved</Link>
+              <NavLink to="/settings"><Settings size={17} />Settings</NavLink>
             <Link
               className="mobile-nav-action"
-              to={
-                profile?.role === "landlord"
-                  ? "/listings/new"
-                  : "/register?role=landlord"
-              }
+              to={landlordPath}
             >
               List your property <ArrowUpRight size={15} />
             </Link>
+            </>}
             {session && (
               <button
                 className="mobile-nav-action text-button"
@@ -169,16 +180,11 @@ export function Layout({ children }: { children: ReactNode }) {
                 Log in
               </Link>
             )}
-            <Link
-              className="button small nav-cta"
-              to={
-                profile?.role === "landlord"
-                  ? "/listings/new"
-                  : "/register?role=landlord"
-              }
-            >
+            {editorial ? <Link className="button small nav-cta v7-start" to="/start">Start <ArrowRight size={16} /></Link> : (
+            <Link className="button small nav-cta" to={landlordPath}>
               List your property <ArrowUpRight size={16} />
             </Link>
+            )}
             <button
               ref={menuButtonRef}
               aria-controls="primary-navigation"
@@ -193,11 +199,11 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <BackToTop />
-      {pathname !== "/messages" && <ChatAssistant />}
+      {!editorial && <DemoBanner />}
       <main id="main" tabIndex={-1}>
         <PageMotion>{children}</PageMotion>
       </main>
-      <footer>
+      <footer className={editorial ? "v7-footer" : undefined}>
         <div className="footer-grid">
           <div>
             <Logo />
@@ -211,16 +217,18 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div>
-            <h3>Make yourself at home</h3>
+            <h3>{landing ? "Explore" : "Make yourself at home"}</h3>
             <Link to="/browse">Explore rentals</Link>
+            {editorial && <><Link to="/map">Map of homes</Link><Link to="/map?tab=saved">Saved homes</Link></>}
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
           </div>
           <div>
-            <h3>For our community</h3>
+            <h3>{landing ? "RabbitNest" : "For our community"}</h3>
             <Link to="/register?role=student">Join as a student</Link>
-            <Link to="/register?role=landlord">Become a landlord</Link>
+            <Link to="/landlords">For landlords</Link>
             <Link to="/bookings">My viewings</Link>
+            {landing && <><Link to="/messages">Messages</Link><Link to="/settings">Settings</Link></>}
           </div>
 
         </div>
@@ -360,12 +368,12 @@ export function PropertyCard({
   );
 }
 export function DemoBanner() {
-  return !configured ? (
-    <div className="demo-banner">
-      <span className="status-dot" />
-      Sample browsing · Fictional rentals, illustrative photos. Accounts and
-      bookings require Supabase setup.
-    </div>
+  const [dismissed, setDismissed] = useState(false);
+  return !configured && !dismissed ? (
+    <aside className="demo-banner preview-banner" aria-label="Preview mode">
+      <span>Preview mode: listings are sample data and bookings are not saved.</span>
+      <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss preview banner"><X size={16} /></button>
+    </aside>
   ) : null;
 }
 export function Empty({
@@ -381,7 +389,7 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <House size={36} />
+      <img src="/rabbitnest.svg" alt="" width="40" height="40" />
       <h2>{title}</h2>
       <p>{children}</p>
       {link && (

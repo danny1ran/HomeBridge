@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Left-facing seated RabbitNest rabbit">
+  <g transform="translate(128 0) scale(-1 1)" fill="none" stroke="#F4EDE0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 29C44 34 55 42 67 43"/>
+    <path d="M67 43C57 38 46 29 47 23C48 16 65 23 75 32
+      C79 36 84 29 96 34C104 37 106 44 111 47
+      C117 50 112 63 105 66C102 68 99 69 98 72
+      C100 82 97 91 92 97L91 108
+      C96 108 101 110 100 113C99 116 93 116 87 116
+      C82 116 80 114 80 110L81 94
+      M67 43C70 51 66 53 58 55
+      C36 59 23 71 23 90C16 91 14 97 18 101
+      C20 103 23 103 26 102C30 111 39 115 51 115H74
+      C79 115 80 112 77 109C74 106 67 106 61 107
+      C66 96 59 84 49 82"/>
+    <circle cx="97" cy="47" r="3" fill="#F4EDE0" stroke="none"/>
+  </g>
+</svg>

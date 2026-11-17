@@ -13,5 +13,5 @@ const origins = (
   .split(",")
   .map((v) => v.trim());
 createApp({ url, key, origins }).listen(Number(process.env.PORT || 3001), () =>
-  console.log("HomeBridge API ready"),
+  console.log("RabbitNest API ready"),
 );

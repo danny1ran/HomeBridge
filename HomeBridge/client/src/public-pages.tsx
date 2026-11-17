@@ -1,24 +1,22 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Link,
   useSearchParams,
   useParams,
   useNavigate,
+  useLocation,
 } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
   MapPin,
-  Search,
   Globe,
-  CalendarDays,
   Check,
   Video,
   House,
   SlidersHorizontal,
   BedDouble,
   Bath,
-  Star,
   UserRound,
   X,
 } from "lucide-react";
@@ -36,7 +34,6 @@ import {
   useLoad,
 } from "./lib";
 import {
-  DemoBanner,
   Empty,
   PropertyCard,
   features,
@@ -44,68 +41,13 @@ import {
 } from "./components";
 import { FaqItem } from "./motion";
 import { ViewingWalkthrough } from "./viewing-walkthrough";
-import { DiscoveryPreview } from "./discovery-preview";
+import { LandingV7 } from "./landing-v7";
+import { EditorialHero, roomTypes } from "./v7-pages";
 import { PropertyMap } from "./property-map";
 import { PropertyGallery } from "./property-gallery";
 
-const types = ["Private room", "Shared room", "Studio", "Entire apartment"];
-const suggestedCities = [
-  "North York", "Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton", "London", "Windsor", "Kingston", "Waterloo", "Kitchener", "Guelph", "Peterborough", "Oshawa", "Barrie", "Sudbury", "Thunder Bay",
-  "Montréal", "Québec", "Laval", "Gatineau", "Sherbrooke", "Trois-Rivières", "Saguenay",
-  "Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond", "Kelowna", "Kamloops", "Nanaimo", "Prince George",
-  "Calgary", "Edmonton", "Red Deer", "Lethbridge", "Medicine Hat", "Winnipeg", "Brandon", "Saskatoon", "Regina",
-  "Halifax", "Sydney", "Fredericton", "Moncton", "Saint John", "Charlottetown", "Summerside", "St. John's", "Corner Brook", "Whitehorse", "Yellowknife", "Iqaluit",
-];
-export function SearchBar({ cities = [] }: { cities?: string[] }) {
-  const [budget, setBudget] = useState(10000);
-  const suggestions = [...new Set([...suggestedCities, ...cities])].sort((a, b) => a.localeCompare(b));
-  const navigate = useNavigate();
-  return (
-    <form
-      className="hero-search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const p = new URLSearchParams();
-        for (const [k, v] of f) if (String(v).trim()) p.set(k, String(v).trim());
-        navigate(`/browse?${p}`);
-      }}
-    >
-      <label>
-        <span>
-          <MapPin size={14} />
-          City
-        </span>
-        <input name="city" list="canadian-city-suggestions" placeholder="All cities · type to search" aria-label="Canadian city" aria-describedby="city-search-help" maxLength={100} autoComplete="off" />
-        <datalist id="canadian-city-suggestions">
-          {suggestions.map((city) => <option value={city} key={city} />)}
-        </datalist>
-        <small id="city-search-help">Enter any Canadian city, or leave blank for all.</small>
-      </label>
-      <label className="budget-slider">
-        <span>MONTHLY BUDGET</span>
-        <output htmlFor="hero-budget">Up to {money(budget)} CAD</output>
-        <input id="hero-budget" name="max" type="range" min={0} max={10000} step={50} value={budget} onChange={(event) => setBudget(Number(event.target.value))} aria-label="Maximum monthly rent in Canadian dollars" aria-valuetext={`${budget.toLocaleString("en-CA")} Canadian dollars per month`} />
-        <span className="budget-endpoints" aria-hidden="true"><span>$0</span><span>$10,000</span></span>
-      </label>
-      <label>
-        <span>Room type</span>
-        <select name="room_type">
-          <option value="">Any room type</option>
-          {types.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-      </label>
-      <button className="button search-submit">
-        <Search size={18} />
-        Search rentals
-      </button>
-    </form>
-  );
-}
 export function Home() {
-  const { data, error, loading } = useLoad(
+  const { data } = useLoad(
     () =>
       configured
         ? api<Property[]>("/properties?sort=newest")
@@ -113,196 +55,53 @@ export function Home() {
     [],
   );
   return (
-    <>
-      <section className="saas-hero discovery-hero">
-        <div className="saas-intro">
-          <h1>
-            Tour your student rental<br />
-            <span>before you arrive.</span>
-          </h1>
-          <p>
-            {configured
-              ? "Find rentals near your campus and book a live video viewing in your time zone."
-              : "Explore sample rentals near your campus and try booking a virtual viewing in your time zone."}
-          </p>
-          <div className="hero-ctas">
-            <Link className="button" to="/browse">
-              Find a home <ArrowRight size={16} />
-            </Link>
-            {!configured && (
-              <Link className="button secondary" to={`/properties/${demoProperties[0].id}#viewing-times`}>
-                Try a demo viewing <Video size={16} />
-              </Link>
-            )}
-            {configured && (
-            <Link className="button secondary" to="/register?role=landlord">
-              List your property <ArrowUpRight size={16} />
-            </Link>
-            )}
-          </div>
-          <div className="saas-reassurance">
-            <span>
-              <Check size={13} />
-              Virtual & in-person viewings
-            </span>
-            <span>
-              <Check size={13} />
-              Your time zone, your schedule
-            </span>
-          </div>
-        </div>
-        <div className="landing-search">
+    <LandingV7
+      homes={data ?? []}
+      demo={!configured}
+      support={(
+        <section className="section faq-section">
           <div>
-            <h2>Search by city, budget, and room type.</h2>
+            <p className="eyebrow">BEFORE YOU MAKE YOUR MOVE</p>
+            <h2>Frequently asked questions</h2>
+            <Link className="safety-link" to="/safety">
+              <span>Rent smart. Stay informed.</span>
+              <p>Learn the warning signs and questions to ask.</p>
+              <span className="text-link">
+                Read our rental safety guide <ArrowUpRight size={17} />
+              </span>
+            </Link>
           </div>
-          <SearchBar cities={data?.map((home) => home.city)} />
-        </div>
-        <div className="campus-strip">
-          <span>Demo areas: North York & Hamilton. For students near</span>
-          <strong>York University · Seneca Polytechnic</strong>
-          <i />
-          <strong>McMaster University · Mohawk College</strong>
-        </div>
-      </section>
-      <DemoBanner />
-      <section className="section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">A SPACE THAT FEELS LIKE YOU</p>
-            <h2>Explore student rentals.</h2>
-            <p>
-              Explore fictional student rentals in North York and Hamilton.
-              Sample prices and photos are for demonstration only.
-            </p>
-          </div>
-          <Link className="text-link" to="/browse">
-            Browse all rentals <ArrowUpRight size={18} />
-          </Link>
-        </div>
-        {loading ? (
-          <Loading />
-        ) : error ? (
-          <Notice error>{error}</Notice>
-        ) : (
-          <div className="property-grid">
-            {data?.slice(0, 6).map((p) => (
-              <PropertyCard key={p.id} property={p} />
-            ))}
-          </div>
-        )}
-      </section>
-      <section className="steps-section">
-        <div className="section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">
-                HOW RABBITNEST WORKS
-              </p>
-              <h2>Find a rental. Book a viewing. Meet the landlord.</h2>
-            </div>
-            <span className="steps-caption">
-              Three steps, from anywhere.
-            </span>
-          </div>
-          <div className="steps-grid">
+          <div className="faq">
             {[
-              {
-                icon: Search,
-                title: "Find a rental",
-                text: "Compare rent, photos, and amenities near your campus. Narrow your search to places that fit your budget.",
-              },
-              {
-                icon: CalendarDays,
-                title: "Book a viewing",
-                text: "Book an available virtual or in-person viewing in your own time zone.",
-              },
-              {
-                icon: House,
-                title: "Meet the landlord",
-                text: "Visit virtually before you travel, or meet in person. Ask about the lease, utilities, and the home before deciding.",
-              },
-            ].map((v, i) => (
-              <div className="step" key={v.title}>
-                <div className="step-top">
-                  <v.icon size={25} />
-                  <span>0{i + 1}</span>
-                </div>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
-              </div>
+              [
+                "Can I view a home before arriving in Canada?",
+                "Yes. Choose a virtual viewing from the times a landlord has made available. Your appointment displays in your preferred time zone.",
+              ],
+              [
+                "Are properties and landlords verified?",
+                "No. RabbitNest does not verify landlords or guarantee listings. Always check the property, the person offering it, and the terms before making a commitment.",
+              ],
+              [
+                "Do I pay rent through RabbitNest?",
+                "No. RabbitNest is for discovering properties and booking viewings. We do not collect rent, deposits, or other rental payments.",
+              ],
+              [
+                "Can I cancel a viewing?",
+                "Yes. You can cancel an upcoming confirmed appointment from My viewings. The slot becomes available for other students.",
+              ],
+            ].map(([q, a]) => (
+              <FaqItem key={q} question={q} answer={a} />
             ))}
           </div>
-        </div>
-      </section>
-      <section className="section product-tour">
-        <div className="section-heading"><div><h2>Preview a rental</h2><p>Select a map pin to preview a home. Demo pins show approximate locations.</p></div></div>
-        <div className="discovery-stage">
-          {loading ? (
-            <Loading />
-          ) : error ? (
-            <Notice error>{error}</Notice>
-          ) : data?.length ? (
-            <DiscoveryPreview properties={data} />
-          ) : (
-            <Empty title="New homes are on the horizon.">
-              Check back soon for student-friendly rentals.
-            </Empty>
-          )}
-        </div>
-      </section>
-      <section className="landlord-banner">
-        <div>
-          <p className="eyebrow">FOR LANDLORDS</p>
-          <h2>Have a rental for students?</h2>
-          <p>
-            List your space and offer viewing times that work for you.
-          </p>
-        </div>
-        <Link className="button light" to="/register?role=landlord">
-          List your property <ArrowUpRight size={18} />
-        </Link>
-      </section>
-      <section className="section faq-section">
-        <div>
-          <p className="eyebrow">BEFORE YOU MAKE YOUR MOVE</p>
-          <h2>Frequently asked questions</h2>
-          <Link className="safety-link" to="/safety">
-            <span>Rent smart. Stay informed.</span>
-            <p>Learn the warning signs and questions to ask.</p>
-            <span className="text-link">
-              Read our rental safety guide <ArrowUpRight size={17} />
-            </span>
-          </Link>
-        </div>
-        <div className="faq">
-          {[
-            [
-              "Can I view a home before arriving in Canada?",
-              "Yes. Choose a virtual viewing from the times a landlord has made available. Your appointment displays in your preferred time zone.",
-            ],
-            [
-              "Are properties and landlords verified?",
-              "No. RabbitNest does not verify landlords or guarantee listings. Always check the property, the person offering it, and the terms before making a commitment.",
-            ],
-            [
-              "Do I pay rent through RabbitNest?",
-              "No. RabbitNest is for discovering properties and booking viewings. We do not collect rent, deposits, or other rental payments.",
-            ],
-            [
-              "Can I cancel a viewing?",
-              "Yes. You can cancel an upcoming confirmed appointment from My viewings. The slot becomes available for other students.",
-            ],
-          ].map(([q, a]) => (
-            <FaqItem key={q} question={q} answer={a} />
-          ))}
-        </div>
-      </section>
-    </>
+        </section>
+      )}
+    />
   );
 }
 export function Browse() {
   const [params, setParams] = useSearchParams();
   const [filterError, setFilterError] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
   const query = new URLSearchParams(params);
   query.delete("page");
@@ -389,14 +188,13 @@ export function Browse() {
   }
   return (
     <>
-      <DemoBanner />
       <div className="page">
-        <p className="eyebrow">YOUR NEW CHAPTER STARTS WITH A SEARCH</p>
-        <h1>Find a place to belong.</h1>
+        <h1>Search student rentals by city, budget, and room type</h1>
         <p className="subtitle">
           Explore student-friendly spaces, on your terms.
         </p>
-        <form key={key} className="filter-panel" onSubmit={filter}>
+        <button type="button" className="button secondary browse-filter-toggle" aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>Filters</button>
+        <form id="browse-filters" key={key} className="filter-panel browse-filters" data-open={filtersOpen} onSubmit={filter}>
           <label>
             City
             <input
@@ -448,7 +246,7 @@ export function Browse() {
               defaultValue={params.get("room_type") || ""}
             >
               <option value="">All types</option>
-              {types.map((t) => (
+              {roomTypes.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </select>
@@ -578,6 +376,7 @@ export function Browse() {
   );
 }
 export function PropertyDetails() {
+  const { hash } = useLocation();
   const { id } = useParams();
   const [mapSelection, setMapSelection] = useState<{ pageId: string; homeId: string }>();
   const { profile } = useAuth();
@@ -608,6 +407,22 @@ export function PropertyDetails() {
       configured ? api<Slot[]>(`/properties/${id}/slots`) : Promise.resolve([]),
     [id],
   );
+  useEffect(() => {
+    if (!p || p.id !== id) return;
+    document.title = `${p.title} · RabbitNest`;
+    document.querySelector('meta[name="description"]')?.setAttribute(
+      "content",
+      `Explore ${p.title} in ${p.city} on RabbitNest. See photos, review rental details, and choose a viewing time.`,
+    );
+  }, [id, p]);
+  useEffect(() => {
+    if (loading || !p || p.id !== id || hash !== "#viewing-times") return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("viewing-times")?.focus({ preventScroll: true });
+      document.getElementById("viewing-times")?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hash, id, loading, p]);
   const tz =
     profile?.preferred_timezone ||
     Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -639,7 +454,6 @@ export function PropertyDetails() {
   if (!p) return <NotFound />;
   return (
     <>
-      <DemoBanner />
       <div className="property-discover-page">
         <header className="rental-detail-header">
           <Link to="/browse" className="rental-back-link">← Back to homes</Link>
@@ -649,7 +463,7 @@ export function PropertyDetails() {
               <h1>{p.title}</h1>
               <p className="rental-location"><MapPin size={17} />{p.city}, {p.province}</p>
             </div>
-            <a href="#viewing-times" className="button">Book a viewing <ArrowRight size={16} /></a>
+            <a href="#viewing-times" className="button rental-book-mobile">Book a viewing <ArrowRight size={16} /></a>
           </div>
         </header>
         <div className="rental-media-grid">
@@ -659,6 +473,7 @@ export function PropertyDetails() {
               <p className="muted">{p.is_demo ? "Explore the surrounding area. This sample pin is approximate." : "Location provided by the property owner."}</p>
               <PropertyMap
                 key={p.id}
+                listingId={p.id}
                 properties={p.is_demo ? demoProperties : [p]}
                 initialCity={p.is_demo ? p.city : undefined}
                 selectedId={mapSelection?.pageId === p.id ? mapSelection.homeId : p.id}
@@ -724,35 +539,8 @@ export function PropertyDetails() {
                   <p className="eyebrow">KNOW WHO YOU RENT FROM</p>
                   <h3 id="owner-ratings-title">Owner ratings</h3>
                 </div>
-                <span className="tag">No reviews yet</span>
               </div>
-              <div className="owner-rating-summary">
-                <div className="owner-stars" aria-hidden="true">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} size={18} />
-                  ))}
-                </div>
-                <strong>Not rated yet</strong>
-                <span>No customer reviews are available for this owner.</span>
-              </div>
-              <dl className="owner-rating-categories">
-                {[
-                  "Communication",
-                  "Listing accuracy",
-                  "Viewing experience",
-                ].map((category) => (
-                  <div key={category}>
-                    <dt>{category}</dt>
-                    <dd>Not rated</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="owner-review-note">
-                Review collection isn’t available yet. When reviews are
-                supported, this section will help students compare owner
-                experiences. Ratings will not replace checking a listing
-                yourself.
-              </p>
+              <p className="owner-review-note">No reviews yet. Check the listing and ask the landlord questions before you commit.</p>
               <Link className="text-link" to="/safety">
                 What to check before renting <ArrowUpRight size={14} />
               </Link>
@@ -920,100 +708,116 @@ export function About() {
 }
 export function Safety() {
   return (
-    <div className="page narrow prose">
-      <p className="eyebrow">A CONFIDENT START</p>
-      <h1>
-        Rent smart.
-        <br />
-        Stay informed.
-      </h1>
-      <p className="lead">
-        A practical starting point for your Ontario housing search.
-      </p>
-      <Notice>
-        RabbitNest does not guarantee that listings or landlords are verified.
-        This guide is general education, not legal advice. We do not collect
-        rent or deposits.
-      </Notice>
-      <h2>Slow down when something feels off.</h2>
-      <ul>
-        <li>
-          A price far below similar rentals, pressure to send money immediately,
-          or a landlord who refuses a viewing can be warning signs.
-        </li>
-        <li>
-          Compare the same listing across sites. Inconsistent names, copied
-          photos, and conflicting addresses deserve a closer look.
-        </li>
-        <li>
-          Do not share identity documents or banking details until you
-          understand who is requesting them and why.
-        </li>
-      </ul>
-      <h2>See the property before paying.</h2>
-      <p>
-        Arrange a live viewing, ideally in person or with someone you trust.
-        During a virtual tour, ask to see the rooms and exterior in real time. A
-        viewing alone does not prove the person has authority to rent the
-        property: check that separately, and review the written lease before
-        sending money.
-      </p>
-      <h2>Bring a few good questions.</h2>
-      <ul>
-        <li>
-          Who owns or manages the property, and how can I confirm your authority
-          to rent it?
-        </li>
-        <li>
-          What is included in rent? Ask about utilities, internet, laundry,
-          furniture, and parking.
-        </li>
-        <li>
-          What are the lease dates, guest rules, maintenance arrangements, and
-          shared spaces?
-        </li>
-        <li>Can I review the lease and all requested deposits in writing?</li>
-      </ul>
-      <h2>Know where your rights start.</h2>
-      <p>
-        Ontario’s Residential Tenancies Act covers most private residential
-        rental units, but some arrangements have exceptions. For example,
-        sharing a kitchen or bathroom with the owner may affect whether the Act
-        applies. Check the rules for your specific situation with an official
-        source or a community legal clinic.
-      </p>
-      <p>
-        Most covered private tenancies use Ontario’s standard lease. Rules
-        govern deposits, repairs, rent increases, and ending a tenancy; read the
-        current guidance before signing.
-      </p>
-      <h2>Go to the source.</h2>
-      <div className="source-links">
-        <a
-          href="https://www.ontario.ca/page/renting-ontario-your-rights"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Ontario: Renting and your rights <ArrowUpRight size={17} />
-        </a>
-        <a
-          href="https://tribunalsontario.ca/ltb/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Landlord and Tenant Board <ArrowUpRight size={17} />
-        </a>
-        <a
-          href="https://www.communitysafety.utoronto.ca/fraud-prevention/types-of-frauds-and-scams/rental-and-landlord-scams/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          University of Toronto: Rental scam guidance <ArrowUpRight size={17} />
-        </a>
+    <div className="v7-page v7-safety">
+      <EditorialHero label="Rental safety · Ontario" title="Rent safely, even from far away.">
+        Five habits to help you check a rental. General education, not legal advice.
+      </EditorialHero>
+      <div className="v7-editorial-content v7-safety-content">
+        <ol className="v7-safety-steps">
+          <li>
+            <div>
+              <h2>Slow down when something feels off</h2>
+              <ul>
+                <li>
+                  A price far below similar rentals, pressure to send money immediately,
+                  or a landlord who refuses a viewing can be warning signs.
+                </li>
+                <li>
+                  Compare the same listing across sites. Inconsistent names, copied
+                  photos, and conflicting addresses deserve a closer look.
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h2>See the property before paying</h2>
+              <p>
+                Arrange a live viewing, ideally in person or with someone you trust.
+                During a virtual tour, ask to see the rooms and exterior in real time. A
+                viewing alone does not prove the person has authority to rent the
+                property: check that separately, and review the written lease before
+                sending money.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h2>Bring a few good questions</h2>
+              <ul>
+                <li>
+                  Who owns or manages the property, and how can I confirm your authority
+                  to rent it?
+                </li>
+                <li>
+                  What is included in rent? Ask about utilities, internet, laundry,
+                  furniture, and parking.
+                </li>
+                <li>
+                  What are the lease dates, guest rules, maintenance arrangements, and
+                  shared spaces?
+                </li>
+                <li>Can I review the lease and all requested deposits in writing?</li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h2>Protect your documents</h2>
+                <p>
+                  Do not share identity documents or banking details until you
+                  understand who is requesting them and why.
+                </p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h2>Know where your rights start</h2>
+              <p>
+                Ontario’s Residential Tenancies Act covers most private residential
+                rental units, but some arrangements have exceptions. For example,
+                sharing a kitchen or bathroom with the owner may affect whether the Act
+                applies. Check the rules for your specific situation with an official
+                source or a community legal clinic.
+              </p>
+              <p>
+                Most covered private tenancies use Ontario’s standard lease. Rules
+                govern deposits, repairs, rent increases, and ending a tenancy; read the
+                current guidance before signing.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <section className="v7-safety-sources" aria-labelledby="safety-sources-title">
+          <h2 id="safety-sources-title">Official resources</h2>
+          <div className="source-links">
+            <a
+              href="https://www.ontario.ca/page/renting-ontario-your-rights"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ontario: Renting and your rights <ArrowUpRight size={17} />
+            </a>
+            <a
+              href="https://tribunalsontario.ca/ltb/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Landlord and Tenant Board <ArrowUpRight size={17} />
+            </a>
+            <a
+              href="https://www.communitysafety.utoronto.ca/fraud-prevention/types-of-frauds-and-scams/rental-and-landlord-scams/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              University of Toronto: Rental scam guidance <ArrowUpRight size={17} />
+            </a>
+          </div>
+          <p className="muted">
+            Guide reviewed November 2026. Check official sources for changes.
+          </p>
+        </section>
       </div>
-      <p className="muted">
-        Guide reviewed November 2026. Check official sources for changes.
-      </p>
     </div>
   );
 }

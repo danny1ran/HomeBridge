@@ -35,7 +35,7 @@ export const demoProperties: Property[] = [
   id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
   landlord_id: "00000000-0000-4000-8000-000000000099",
   title: String(v[0]),
-  description: `A fictional ${String(v[1]).toLowerCase()} in the ${v[6]} area of ${v[7]}. A bright, comfortable space with room for studying and unwinding. Explore the layout in a virtual viewing and ask about utilities, lease terms, and transit. This sample is for demonstrating HomeBridge only; it is not a real rental.`,
+  description: `A fictional ${String(v[1]).toLowerCase()} in the ${v[6]} area of ${v[7]}. A bright, comfortable space with room for studying and unwinding. Explore the layout in a virtual viewing and ask about utilities, lease terms, and transit. This sample is for demonstrating RabbitNest only; it is not a real rental.`,
   city: String(v[7]),
   latitude: samplePoints[i][0],
   longitude: samplePoints[i][1],

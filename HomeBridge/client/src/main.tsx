@@ -1,9 +1,11 @@
+import { StartPage } from "./start-page";
 import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
+import { Landlords, RentalsMap } from "./v7-pages";
 import {
   Home,
   Browse,
@@ -45,6 +47,9 @@ function ScrollReset() {
     const titles: Record<string, string> = {
       "/": "Find your next home",
       "/browse": "Explore student homes",
+      "/map": "Map of student homes",
+      "/start": "Find your home",
+      "/landlords": "List your rental",
       "/about": "About RabbitNest",
       "/safety": "Rental safety guide",
       "/login": "Log in",
@@ -68,6 +73,14 @@ function ScrollReset() {
             ? "Edit your listing"
             : "Page not found");
     document.title = `${title} · RabbitNest`;
+    const descriptions: Record<string, string> = {
+      "/": "Discover student-friendly rentals in Canada and book property viewings before you arrive with RabbitNest.",
+      "/browse": "Compare Canadian student rentals on RabbitNest by city, campus, budget, and room type.",
+      "/saved": "Save student rentals on RabbitNest and compare your shortlist before booking a viewing.",
+      "/messages": "Find out when RabbitNest messaging will be available for students and landlords.",
+    };
+    const description = descriptions[pathname] ?? `${title} on RabbitNest. Explore student housing and plan your next step in Canada.`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     // Route changes start at the new page, without scrolling through old content.
     // In-page links and the back-to-top control use native smooth scrolling.
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -90,6 +103,9 @@ function App() {
               <Route path="/messages" element={<MessagesPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/browse" element={<Browse />} />
+              <Route path="/start" element={<StartPage />} />
+              <Route path="/map" element={<RentalsMap />} />
+              <Route path="/landlords" element={<Landlords />} />
               <Route path="/properties/:id" element={<PropertyDetails />} />
               <Route path="/about" element={<About />} />
               <Route path="/safety" element={<Safety />} />

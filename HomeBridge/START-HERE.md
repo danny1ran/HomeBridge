@@ -1,7 +1,7 @@
-# Open HomeBridge in Visual Studio Code
+# Open RabbitNest in Visual Studio Code
 
 1. Extract this ZIP to a normal folder.
-2. In VS Code, select File > Open Folder and choose HomeBridge (the folder containing package.json).
+2. In VS Code, select File > Open Folder and choose RabbitNest (the folder containing package.json).
 3. Install Node.js 22 and pnpm 11.25.0 if they are not already installed.
 4. Open Terminal > New Terminal and run:
 
@@ -34,7 +34,7 @@ pnpm test
 pnpm build
 ```
 
-This package includes the latest Discover property-page correction. Dependencies and generated builds are omitted; pnpm install restores dependencies from the included lockfile. The included .openai/hosting.json belongs to the existing hosted HomeBridge site; it is not needed to run locally.
+This package includes the latest Discover property-page correction. Dependencies and generated builds are omitted; pnpm install restores dependencies from the included lockfile. The included .openai/hosting.json belongs to the existing hosted RabbitNest site; it is not needed to run locally.
 
 ## Chat simulation
-The floating HomeBridge guide is a scripted UI demo. No messages are sent to AI services, no files are uploaded, and no contract analysis occurs. Edit client/src/chat-assistant.tsx to change the sample conversations.
+The floating RabbitNest guide is a scripted UI demo. No messages are sent to AI services, no files are uploaded, and no contract analysis occurs. Edit client/src/chat-assistant.tsx to change the sample conversations.

@@ -51,7 +51,7 @@ create index bookings_property on public.bookings(property_id);
 create function public.create_profile() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
  insert into public.profiles(id,full_name,email,role) values(new.id,
- left(coalesce(nullif(new.raw_user_meta_data->>'full_name',''),'HomeBridge member'),100), coalesce(new.email,''),
+ left(coalesce(nullif(new.raw_user_meta_data->>'full_name',''),'RabbitNest member'),100), coalesce(new.email,''),
  case when new.raw_user_meta_data->>'role' = 'landlord' then 'landlord' else 'student' end);
  return new;
 end; $$;

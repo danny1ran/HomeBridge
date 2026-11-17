@@ -1,4 +1,4 @@
-# HomeBridge — verified project status
+# RabbitNest — verified project status
 
 Reviewed November 8, 2026 against this repository. The separate “Review Homebridge Project” chat could not access the source and described planning only; that is not the current implementation status.
 

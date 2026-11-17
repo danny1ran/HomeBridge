@@ -15,12 +15,7 @@ export function ViewingWalkthrough({
   const [step, setStep] = useState(0);
   return (
     <section className="viewing-demo" aria-labelledby="viewing-demo-title">
-      <span className="tag">Interactive walkthrough · sample only</span>
       <h4 id="viewing-demo-title">Try the viewing journey</h4>
-      <p>
-        No real availability, reservation, or landlord notification. Your
-        choices reset when you leave this property.
-      </p>
       <ol className="viewing-demo-steps" aria-label="Walkthrough progress">
         {["Choose", "Review", "Landlord"].map((label, index) => (
           <li

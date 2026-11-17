@@ -1,4 +1,103 @@
 @import "tailwindcss";
+
+/* Homepage city explorer */
+.rental-areas { background: var(--soft); }
+.rental-areas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 20px;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.rental-areas-layout h2 { margin-block: 0 10px; font-size: clamp(1.65rem, 3vw, 2.5rem); }
+.rental-areas-layout p, .rental-areas-list small { color: var(--muted); }
+.rental-areas-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 7px; }
+.rental-areas-list button {
+  display: flex; width: 100%; min-height: 58px; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 9px 12px; text-align: left; border: 1px solid transparent;
+  border-radius: 10px; color: var(--text); cursor: pointer;
+}
+.rental-areas-list button:hover { background: var(--soft); }
+.rental-areas-list button[aria-pressed="true"] { background: var(--soft); border-color: var(--discovery-blue); }
+.rental-areas-list strong, .rental-areas-list small { display: block; }
+.rental-areas-list strong { font-size: 1rem; }
+.rental-areas-list small, .area-count { font-size: .8rem; }
+.area-count { flex: 0 0 auto; font-weight: 700; }
+.rental-area-map-panel { display: flex; flex-direction: column; min-width: 0; }
+.rental-area-map-panel > .geographic-map { flex: 1; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.rental-area-map-panel .geographic-map-canvas { flex: 1 0 auto; height: 340px; min-height: 340px; }
+.rental-area-map-panel .home-map-pin:focus-visible { outline: 3px solid #f5be54; }
+.rental-city-pin { display: grid; place-items: center; border-radius: 50%; border: 2px solid #fff; background: #14213D; cursor: pointer; box-shadow: 0 2px 6px #0005; }
+.rental-city-pin span { width: 8px; height: 8px; border-radius: 50%; background: #f4ede0; }
+.rental-city-pin:hover, .rental-city-pin.is-selected { background: #1252ae; outline: 3px solid #8dbbff; }
+.rental-city-pin:focus-visible { outline: 3px solid #f5be54; }
+.rental-city-label.leaflet-tooltip { color: var(--text); background: var(--surface); border-color: var(--line); font-weight: 700; }
+.rental-city-label.leaflet-tooltip::before { display: none; }
+.area-rental-results { margin-top: 28px; }
+.area-rental-results .section-heading { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 14px; }
+.area-rental-preview { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.area-selected-rental { grid-column: 1; grid-row: 1; min-width: 0; }
+.area-rental-choices { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.area-rental-choices h4 { margin: 0 0 10px; font-size: .9rem; }
+.area-rental-choices ul { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; max-height: 18rem; overflow: auto; }
+.area-rental-choices button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px;
+  padding: 6px; border: 1px solid transparent; border-radius: 8px; text-align: left; cursor: pointer;
+}
+.area-rental-choices button:hover { background: var(--soft); }
+.area-rental-choices button[aria-pressed="true"] { border-color: var(--discovery-blue); background: var(--soft); }
+.area-rental-choices button:focus-visible { outline: 2px solid var(--discovery-blue); outline-offset: -3px; }
+.area-rental-choices img { width: 50px; height: 44px; flex: 0 0 50px; border-radius: 5px; object-fit: cover; }
+.area-rental-choice-details { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.area-rental-choice-details strong { font-size: .85rem; line-height: 1.4; }
+.area-rental-choice-details small { color: var(--muted); font-size: .75rem; }
+@media (min-width: 960px) {
+  .area-selected-rental .property-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .area-selected-rental .property-image { height: 100%; min-height: 225px; }
+  .area-selected-rental .property-image > a { position: absolute; inset: 0; }
+  .area-selected-rental .property-image img { width: 100%; height: 100%; object-fit: cover; }
+  .area-selected-rental .property-meta { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .rental-areas-layout { grid-template-columns: minmax(0, 1fr); }
+  .rental-area-map-panel .geographic-map-canvas { height: 290px; min-height: 290px; }
+  .area-rental-preview { grid-template-columns: minmax(0, 1fr); }
+  .area-selected-rental { grid-column: auto; grid-row: auto; }
+}
+
+.browse-filter-toggle.button { display: none; }
+.preview-banner { font-size: 0.875rem; }
+.preview-banner button { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: inherit; cursor: pointer; }
+.section-heading:has(.browse-all-rentals) { align-items: baseline; }
+.steps-section .step, .faq-section .faq-item, .faq-section .faq details {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] { --preview-muted: #d0d8e6; }
+[data-theme="dark"] :is(.muted, .property-card small, .eyebrow, .geographic-map-note) {
+  color: var(--preview-muted);
+}
+.geographic-map .leaflet-control-attribution { max-width: 85%; }
+@media (min-width: 1025px) {
+  .browse-filters.filter-panel { gap: 10px 14px; padding: 14px; margin-block: 12px; }
+}
+@media (max-width: 1024px) {
+  .browse-filter-toggle.button { display: inline-flex; margin-block: 0 12px; }
+  .browse-filters.filter-panel[data-open="false"] { display: none; }
+}
+@media (max-width: 767px) {
+  .rental-book-mobile.button {
+    position: fixed;
+    z-index: 30;
+    left: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
+  }
+  .property-discover-page { padding-bottom: 72px; }
+  #viewing-times { scroll-margin-top: 90px; }
+}
 :root {
   font-family: "Be Vietnam Pro", system-ui, sans-serif;
   color: var(--text);
@@ -990,6 +1089,12 @@ footer {
 .empty > svg {
   margin: 0 auto 22px;
   color: var(--teal);
+}
+.empty > img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 16px;
 }
 .empty h2 {
   font-size: 24px;
@@ -4714,7 +4819,40 @@ html {
 .rental-location-section { margin: 32px 0; padding-top: 24px; border-top: 1px solid var(--line); }
 .rental-location-section .geographic-map { overflow: hidden; margin-top: 18px; border: 1px solid var(--line); border-radius: 18px; }
 .rental-location-section .geographic-map-canvas { height: 360px; min-height: 360px; }
-.rental-location-section .map-home-picker { display: none; }
+.rental-location-section .geographic-map-toolbar {
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+}
+.listing-map-area { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.listing-map-area > span, .listing-map-city { font-size: 12px; font-weight: 600; color: var(--muted); }
+.listing-map-area select {
+  min-width: 0;
+  width: auto;
+  min-height: 36px;
+  padding: 4px 9px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
+.listing-map-area select:focus-visible,
+.rental-location-section .home-map-pin:focus-visible { outline: 3px solid #80b4ff; outline-offset: 2px; }
+.rental-location-section .geographic-map-toolbar button { min-height: 36px; white-space: nowrap; }
+.rental-location-section .home-map-pin { border-width: 1px; font-size: 11px; }
+.rental-location-section .home-map-pin.is-selected { outline-width: 2px; }
+.rental-location-section .map-overview .home-map-pin:not(.is-selected) {
+  width: 18px !important;
+  height: 18px !important;
+  margin: -9px 0 0 -9px !important;
+}
+.rental-location-section .map-overview .home-map-pin:not(.is-selected) span { visibility: hidden; }
+.listing-map-note { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; }
+.listing-map-key { display: inline-flex; align-items: center; gap: 6px; }
+.listing-map-key::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1252ae; outline: 1px solid #80b4ff; }
 .rental-back-link:focus-visible, .rental-detail-header .button:focus-visible { outline: 3px solid #80b4ff; outline-offset: 4px; }
 @media (max-width: 900px) { .property-discover-page .detail-columns { grid-template-columns: minmax(0, 1fr); } .property-discover-page .booking-panel { position: static; } }
 @media (max-width: 600px) {
@@ -4830,6 +4968,28 @@ html {
   border-color: var(--action-hover);
 }
 .inbox-no-results { padding: 12px; font-size: 13px; }
+.rabbit-messages .messages-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.rabbit-messages .messages-heading h1 { margin: 0; }
+.rabbit-messages .inbox-contacts h2 { margin: 4px 10px 12px; font-size: 1rem; }
+.rabbit-messages .inbox-log { height: clamp(210px, 38vh, 360px); }
+.rabbit-messages .conversation small { font-size: 12px; }
+.rabbit-messages .inbox-bubble small { opacity: 1; font-size: 12px; }
+.rabbit-messages .conversation-avatar img { width: 30px; height: 30px; }
+.rabbit-messages .inbox-thread header { flex-wrap: wrap; }
+.rabbit-messages .inbox-bubble a { margin-top: 6px; }
+.rabbit-messages .inbox-compose .button { background: var(--button); color: var(--button-text); }
+.rabbit-messages .inbox-prompts button { min-height: 44px; }
+.rabbit-messages :is(button, a, input, [tabindex]):focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+.rabbit-messages .messages-coming-soon { margin: 12px 20px 0; color: var(--text); font-size: 13px; }
+.rabbit-messages .message-back, .rabbit-messages .messages-mobile-intro { display: none; }
+@media (max-width: 700px) {
+  .rabbit-messages .inbox-layout[data-thread-open="false"] .inbox-thread,
+  .rabbit-messages .inbox-layout[data-thread-open="true"] .inbox-contacts { display: none; }
+  .rabbit-messages .inbox-contacts { display: flex; flex-direction: column; }
+  .rabbit-messages .message-back { display: block; width: 100%; min-height: 44px; text-align: left; color: var(--text); cursor: pointer; }
+  .rabbit-messages .messages-mobile-intro { display: grid; order: -1; justify-items: center; gap: 8px; margin: 4px 0 18px; }
+  .rabbit-messages .messages-mobile-intro img { display: block; width: 96px; height: 96px; }
+}
 .favorites-count { display: flex; align-items: center; gap: 8px; color: var(--muted); margin-bottom: 24px; }
 .settings-page { max-width: 850px; }
 .settings-card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--line); background: var(--surface); border-radius: 18px; margin-top: 22px; }
@@ -5028,4 +5188,26 @@ html {
     width: 100%;
     margin-left: 0;
   }
+}
+
+/* RabbitNest header mark */
+.logo .logo-mark {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  margin-right: 7px;
+  background: transparent;
+  border-radius: 0;
+}
+.logo .logo-mark img { visibility: hidden; }
+.logo .logo-mark::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--text);
+  mask: url("/rabbitnest-wordmark.svg") center / contain no-repeat;
+}
+@media (max-width: 600px) {
+  .logo .logo-mark { flex-basis: 34px; width: 34px; height: 34px; }
 }
