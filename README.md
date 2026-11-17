@@ -1,8 +1,8 @@
-# HomeBridge
+# RabbitNest
 
 Find your next home, before you arrive.
 
-HomeBridge is a student housing MVP built with React, TypeScript, Vite, Tailwind CSS, Express, and Supabase (PostgreSQL, Auth, and Storage). It starts in Peterborough, Ontario, with city/province fields that support expansion across Canada.
+RabbitNest is a student housing MVP built with React, TypeScript, Vite, Tailwind CSS, Express, and Supabase (PostgreSQL, Auth, and Storage). It starts in Peterborough, Ontario, with city/province fields that support expansion across Canada.
 
 ## What works, and what still needs setup
 
@@ -35,7 +35,7 @@ Open the local URL Vite prints. Sample properties are fictional; photos are illu
 ## 2. Create and configure Supabase
 
 1. Create a dedicated development project at https://supabase.com/dashboard.
-2. Open SQL Editor and run `supabase/migrations/001_homebridge.sql` once in a new project. It creates all tables, indexes, RLS policies, profile provisioning, booking functions, and the `property-images` bucket.
+2. Open SQL Editor and run `supabase/migrations/001_RabbitNest.sql` once in a new project. It creates all tables, indexes, RLS policies, profile provisioning, booking functions, and the `property-images` bucket.
 3. In Project Settings / API, copy the project URL and public publishable key (or legacy anon key). Populate both frontend and server variables below.
 4. In Authentication / URL Configuration, set your Site URL to your frontend origin and add allowed redirect URLs, including `http://localhost:5173/dashboard`, `http://127.0.0.1:5173/dashboard`, and the production `/dashboard` URL.
 5. Keep email confirmation enabled for normal use. Configure your own SMTP provider before inviting real users; Supabase's default email delivery has development limits. The seed script creates confirmed development-only accounts.
@@ -84,9 +84,9 @@ pnpm seed --confirm-development
 
 Demo accounts use the password you chose:
 
-- `student@homebridge.example`
-- `landlord1@homebridge.example`
-- `landlord2@homebridge.example`
+- `student@RabbitNest.example`
+- `landlord1@RabbitNest.example`
+- `landlord2@RabbitNest.example`
 
 Do not reuse a real password. Reruns keep existing account passwords. Remove the service-role key from `.env` after seeding. No meeting links are invented; landlords can add a real HTTPS meeting URL when creating a new virtual slot. Photos and addresses are clearly labelled as fictional/illustrative.
 
@@ -135,7 +135,7 @@ shared/
   types.ts             Shared domain types
   demo.ts              Explicitly fictional browse-only sample records
 supabase/migrations/
-  001_homebridge.sql   Tables, permissions, RLS, atomic booking functions, storage
+  001_RabbitNest.sql   Tables, permissions, RLS, atomic booking functions, storage
 scripts/seed.ts        Guarded, development-only Auth/database seed
 tests/                PostgreSQL and API regression tests
 ```
@@ -193,4 +193,4 @@ The `.openai/hosting.json` manifest is for the companion private Sites preview o
 - Supabase RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
 - Supabase Storage access control: https://supabase.com/docs/guides/storage/security/access-control
 
-HomeBridge does not verify landlords or listings, guarantee housing, offer legal advice, or accept rental payments. The guide is educational and links to official sources for current rules.
+RabbitNest does not verify landlords or listings, guarantee housing, offer legal advice, or accept rental payments. The guide is educational and links to official sources for current rules.
