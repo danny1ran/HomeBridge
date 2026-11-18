@@ -40,6 +40,7 @@ const Availability = lazy(() =>
 );
 import { MessagesPage, SettingsPage, DemoFavorites } from "./workspace-pages";
 import "./styles.css";
+import "./motion.css";
 function ScrollReset() {
   const { pathname } = useLocation();
   const previous = useRef(pathname);

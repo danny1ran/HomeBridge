@@ -194,6 +194,7 @@ export function Browse() {
           Explore student-friendly spaces, on your terms.
         </p>
         <button type="button" className="button secondary browse-filter-toggle" aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>Filters</button>
+        <div className="browse-filter-motion" data-open={filtersOpen}><div className="motion-collapse-clip">
         <form id="browse-filters" key={key} className="filter-panel browse-filters" data-open={filtersOpen} onSubmit={filter}>
           <label>
             City
@@ -295,6 +296,7 @@ export function Browse() {
             </button>
           </div>
         </form>
+        </div></div>
         {filterError && <Notice error>{filterError}</Notice>}
         {activeFilters.length > 0 && (
           <div className="active-filters" aria-label="Active search filters">

@@ -129,8 +129,6 @@ export function Layout({ children }: { children: ReactNode }) {
               <NavLink to="/safety">Safety</NavLink>
               <NavLink to="/landlords">For landlords</NavLink>
               <Link to="/map?tab=saved" className={savedMap ? "active" : undefined} aria-current={savedMap ? "page" : undefined}><Heart size={17} />Saved</Link>
-              <Link className="mobile-nav-action" to="/messages">Messages</Link>
-              <Link className="mobile-nav-action" to="/settings">Settings</Link>
               <Link className="mobile-nav-action" to="/start">Start <ArrowRight size={15} /></Link>
             </> : <>
               <NavLink to="/" end><House size={17} />Home</NavLink>
@@ -229,7 +227,6 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
             <Link to="/bookings">My Appointment</Link>
-            {landing && <><Link to="/messages">Messages</Link><Link to="/settings">Settings</Link></>}
           </div>
 
         </div>

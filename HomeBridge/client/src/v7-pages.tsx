@@ -64,7 +64,7 @@ export function RentalsMap() {
   const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
 
   useEffect(() => {
-    if (searchOpen) filterPanel.current?.querySelector("select")?.focus();
+    if (searchOpen) filterPanel.current?.querySelector("select")?.focus({ preventScroll: true });
   }, [searchOpen]);
 
   function chooseCity(next: string) {
@@ -146,14 +146,14 @@ export function RentalsMap() {
             <span><strong>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</strong><small>Filter by city, budget, and room type</small></span>
             <ChevronDown size={17} aria-hidden="true" />
           </button>
-          <div ref={filterPanel} id="v7-map-filters" hidden={!searchOpen} onKeyDown={event => {
+          <div ref={filterPanel} id="v7-map-filters" className="motion-collapse" data-open={searchOpen} aria-hidden={!searchOpen} inert={!searchOpen} onKeyDown={event => {
             if (event.key === "Escape") {
               event.stopPropagation();
               setParams(current => { const query = new URLSearchParams(current); query.delete("search"); return query; }, { replace: true });
               searchToggle.current?.focus({ preventScroll: true });
             }
           }}>
-            {searchOpen && <form className="v7-map-filter-form" onSubmit={applyFilters} key={params.toString()}>
+            <div className="motion-collapse-clip"><form className="v7-map-filter-form" onSubmit={applyFilters} key={params.toString()}>
               <label>City
                 <select name="city" defaultValue={city}>
                   <option value="">All cities</option>
@@ -196,7 +196,7 @@ export function RentalsMap() {
               </label>
               {filterError && <div className="v7-map-filter-error"><Notice error>{filterError}</Notice></div>}
               <button className="button" type="submit"><Search size={16} />Apply filters</button>
-            </form>}
+            </form></div>
           </div>
           {filtered && <button type="button" className="v7-clear-filters" onClick={clearFilters}>Clear filters</button>}
         </div>

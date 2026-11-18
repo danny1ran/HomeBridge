@@ -197,7 +197,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       maxZoom: activeCity ? 13 : 10,
     };
     if (animated && animate()) {
-      instance.flyToBounds(bounds, { ...options, duration: 0.65 });
+      instance.flyToBounds(bounds, { ...options, duration: 0.767 });
     } else {
       instance.fitBounds(bounds, { ...options, animate: false });
     }
@@ -207,7 +207,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     const marker = markers.current.get(id);
     if (!map.current || !marker) return;
     map.current.stop();
-    map.current.setView(marker.getLatLng(), 13, { animate: animate(), duration: 0.3 });
+    map.current.setView(marker.getLatLng(), 13, { animate: animate(), duration: 0.354 });
     marker.openPopup();
   }
   useEffect(() => {
@@ -235,14 +235,14 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     if (listingPage) {
       const options = { padding: L.point(36, 30), maxZoom: 15 };
       if (animated) {
-        map.current.flyToBounds(bounds, { ...options, duration: 0.55 });
+        map.current.flyToBounds(bounds, { ...options, duration: 0.649 });
       } else {
         map.current.fitBounds(bounds, { ...options, animate: false });
       }
       return;
     }
     map.current.stop();
-    map.current.fitBounds(bounds, { padding: [45, 55], maxZoom: 13, animate: animated, duration: 0.3 });
+    map.current.fitBounds(bounds, { padding: [45, 55], maxZoom: 13, animate: animated, duration: 0.354 });
   }
 
   function changeMapArea(city: string) {

@@ -30,13 +30,22 @@ export function PageMotion({ children }: { children: ReactNode }) {
         },
         { threshold: 0, rootMargin: "0px 0px -24px 0px" },
       );
+      let frame = 0;
       const scan = () => {
+        frame = 0;
         element!
           .querySelectorAll(
-            ".section-heading, .step, .benefit, .property-card, .landlord-banner, .prose > h2",
+            [
+              ".section-heading", ".step", ".benefit", ".property-card",
+              ".landlord-banner", ".prose > h2", ".v7-statement > p",
+              ".v7-walkthrough h2", ".v7-steps li", ".v7-phone-wrap",
+              ".v7-cities > h2", ".v7-end > h2", ".v7-end > p",
+              ".faq-item", ".v7-landlord-steps > li", ".v7-landlord-card",
+              ".v7-safety-steps > li", ".gallery-heading", ".owner-ratings",
+            ].join(", "),
           )
           .forEach((node) => {
-            if (seen.has(node)) return;
+            if (seen.has(node) || node.closest(".v7-map-workspace")) return;
             seen.add(node);
             // Never hide content already visible, including restored scroll positions.
             if (node.getBoundingClientRect().top < innerHeight) return;
@@ -46,11 +55,15 @@ export function PageMotion({ children }: { children: ReactNode }) {
       };
       scan();
       // Lazy routes and fetched cards can arrive after the first render.
-      const changes = new MutationObserver(scan);
+      // Batch async content updates; never attach a scroll event handler.
+      const changes = new MutationObserver(() => {
+        if (!frame) frame = requestAnimationFrame(scan);
+      });
       changes.observe(element!, { childList: true, subtree: true });
       stop = () => {
         observer.disconnect();
         changes.disconnect();
+        cancelAnimationFrame(frame);
       };
     }
     configure();

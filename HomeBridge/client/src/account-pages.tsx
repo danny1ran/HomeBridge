@@ -333,6 +333,7 @@ export function Bookings() {
         ))}
       </div>
       {actionError && <Notice error>{actionError}</Notice>}
+      <div className="motion-content" key={tab}>
       {loading ? (
         <Loading />
       ) : error ? (
@@ -440,6 +441,7 @@ export function Bookings() {
             : "Explore a rental on the map and try its viewing flow. Your preview choices are not saved."}
         </Empty>
       )}
+      </div>
       </div>
     </div>
   );

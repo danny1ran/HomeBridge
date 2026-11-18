@@ -21,7 +21,10 @@ export function MessagesPage() {
   const draft = drafts[selected] || "";
 
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+    log.current?.scrollTo({
+      top: log.current.scrollHeight,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   }, [messages, selected]);
 
   function send(value: string) {

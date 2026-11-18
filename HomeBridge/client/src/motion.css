@@ -1,0 +1,281 @@
+/* Shared motion, loaded last so new and legacy pages move consistently.
+   Prefer opacity/translation; reserve layout changes for collapsible panels. */
+:root {
+  --motion-fast: 212.4ms;
+  --motion-base: 354ms;
+  --motion-slow: 542.8ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html {
+  scroll-behavior: smooth;
+}
+
+/* Animate the actual page as it mounts, including lazy-loaded routes. */
+.route-stage {
+  animation: none;
+}
+.route-stage > :is(.page, .auth-page, .v7-page, .v7-landing),
+.route-stage > .property-discover-page {
+  animation: motion-page-in var(--motion-slow) var(--motion-ease) backwards;
+}
+.route-stage > .v7-map-workspace {
+  animation-name: motion-fade-in;
+}
+@keyframes motion-page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A short reveal once, with native scrolling and no permanent layer promotion. */
+:root[data-motion-ready] .scroll-reveal {
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    translate var(--motion-slow) var(--motion-ease),
+    background-color var(--motion-base) ease,
+    color var(--motion-base) ease;
+}
+:root[data-motion-ready] .scroll-reveal:not(.is-visible):not(:focus-within) {
+  opacity: 0;
+  transform: none;
+  translate: 0 16px;
+}
+:root[data-motion-ready] .scroll-reveal:is(.is-visible, :focus-within) {
+  opacity: 1;
+  translate: none;
+}
+
+/* Grid collapses remain mounted to support both opening and closing.
+   Inert + aria-hidden prevent tabbing into collapsed controls. */
+.motion-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) ease;
+}
+.motion-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.motion-collapse-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+:root[data-motion-ready] .faq-answer {
+  transition:
+    grid-template-rows var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) ease;
+}
+:root[data-motion-ready] :is(.faq-trigger svg, .v7-map-search-link > svg) {
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+.v7-map-search-link[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+
+/* Theme changes cover editorial sections, map controls, chat and form surfaces. */
+:root[data-motion-ready]
+  :is(
+    .v7-landing,
+    .v7-page,
+    .v7-footer,
+    .v7-walkthrough,
+    .v7-phone,
+    .v7-phone-screen,
+    .v7-phone-brand,
+    .v7-phone-field,
+    .v7-map-mini,
+    .v7-landlord-steps,
+    .v7-landlord-card,
+    .v7-safety-steps,
+    .v7-safety-sources,
+    .v7-map-sidebar,
+    .v7-map-sidebar-top,
+    .v7-map-list-item,
+    .v7-map-cities,
+    .inbox-layout,
+    .inbox-contacts,
+    .inbox-thread,
+    .inbox-bubble,
+    .conversation,
+    .start-budget-note,
+    .gallery-thumbnails button
+  ) {
+  transition:
+    background-color var(--motion-base) ease,
+    color var(--motion-base) ease,
+    border-color var(--motion-base) ease;
+}
+:root[data-motion-ready]
+  :is(
+    .v7-button,
+    .v7-city-action,
+    .v7-map-cities button,
+    .v7-map-tabs button,
+    .v7-map-filter-toggle,
+    .v7-map-search-link,
+    .start-page button,
+    .slots button,
+    .tabs button,
+    .conversation,
+    .gallery-arrow
+  ) {
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    opacity var(--motion-fast) ease,
+    translate var(--motion-fast) var(--motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.v7-button, .gallery-arrow, .start-next):not(:disabled):hover {
+    translate: 0 -2px;
+  }
+  .start-option:hover {
+    border-color: var(--text);
+  }
+  .v7-button:hover > svg {
+    translate: 3px 0;
+  }
+}
+:is(.v7-button, .gallery-arrow, .start-next):not(:disabled):active {
+  translate: 0 0;
+}
+.v7-button > svg {
+  transition: translate var(--motion-fast) var(--motion-ease);
+}
+
+/* Switching steps and tabs animates their contents, never their controls. */
+.motion-content,
+.v7-phone-content {
+  animation: motion-page-in 424.8ms var(--motion-ease) backwards;
+}
+.start-question {
+  --question-offset: 18px;
+  animation: motion-question-in 424.8ms var(--motion-ease) backwards;
+}
+.start-question[data-direction="back"] {
+  --question-offset: -18px;
+}
+@keyframes motion-question-in {
+  from {
+    opacity: 0;
+    translate: var(--question-offset) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.start-form-panel progress::-webkit-progress-value {
+  transition: width var(--motion-base) ease;
+}
+.inbox-bubble {
+  animation: motion-page-in 283.2ms var(--motion-ease) backwards;
+}
+.inbox-thread {
+  animation: motion-fade-in var(--motion-base) ease;
+}
+.gallery-track {
+  transition: transform var(--motion-slow) var(--motion-ease);
+}
+
+/* Keep the mobile map header in one place as its filters expand. */
+@media (max-width: 820px) {
+  .v7-map-sidebar {
+    display: contents;
+  }
+  .v7-map-sidebar .v7-map-sidebar-top {
+    order: -2;
+  }
+}
+
+.browse-filter-motion {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+@media (max-width: 1024px) {
+  .browse-filter-motion {
+    transition:
+      grid-template-rows var(--motion-base) var(--motion-ease),
+      opacity var(--motion-base) ease;
+  }
+  .browse-filter-motion[data-open="false"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .browse-filter-motion .browse-filters.filter-panel {
+    display: grid;
+  }
+}
+
+/* Visibility prevents keyboard focus entering the closed mobile menu.
+   Keep it mounted so closing is as smooth as opening. */
+@media (max-width: 850px) {
+  :root[data-motion-ready] .header .nav {
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity var(--motion-fast) ease,
+      translate var(--motion-fast) var(--motion-ease),
+      visibility 0s var(--motion-fast),
+      background-color var(--motion-base) ease;
+  }
+  :root[data-motion-ready] .header .nav.open {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    translate: 0 0;
+    animation: none;
+    transition-delay: 0s;
+  }
+}
+@media (max-width: 600px) {
+  .header .nav {
+    top: 72px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .header .nav .mobile-nav-action {
+    display: inline-flex !important;
+  }
+}
+
+/* No artificial scroll inertia. Functional map/slider transforms stay intact. */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  :root[data-motion-ready] .scroll-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}

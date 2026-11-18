@@ -28,7 +28,7 @@ export function ViewingWalkthrough({
           </li>
         ))}
       </ol>
-      <div className="viewing-demo-stage" aria-live="polite">
+      <div className="viewing-demo-stage" aria-live="polite"><div className="motion-content" key={step}>
         {step === 0 ? (
           <>
             <h5>1. Choose an example time</h5>
@@ -125,7 +125,7 @@ export function ViewingWalkthrough({
             </button>
           </>
         )}
-      </div>
+      </div></div>
     </section>
   );
 }

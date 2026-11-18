@@ -40,7 +40,9 @@ function Walkthrough({ homes, demo }: { homes: Property[]; demo: boolean }) {
                   <span className="v7-step-number">{String(index + 1).padStart(2, "0")}</span>
                   <span>{item.title}</span>
                 </button>
-                <p id={`v7-step-${index}`} hidden={step !== index}>{item.description}</p>
+                <div id={`v7-step-${index}`} className="motion-collapse" data-open={step === index} aria-hidden={step !== index} inert={step !== index}>
+                  <div className="motion-collapse-clip"><p>{item.description}</p></div>
+                </div>
               </li>
             ))}
           </ol>
