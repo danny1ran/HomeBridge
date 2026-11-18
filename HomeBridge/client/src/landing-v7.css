@@ -374,9 +374,9 @@
 .landlord-signup > * { min-width: 0; }
 .landlord-signup .auth-story h1 { font-size: clamp(2.15rem,4vw,3.4rem); }
 
-.v7-map-workspace { display: grid; grid-template-columns: clamp(315px,30vw,400px) minmax(0,1fr); grid-template-rows: minmax(0,1fr); height: max(480px,calc(100svh - 88px)); }
+.v7-map-workspace { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); grid-template-rows: minmax(0,1fr); height: max(480px,calc(100svh - 88px)); }
 .v7-map-sidebar { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-inline-end: 1px solid var(--line); }
-.v7-map-sidebar-top { padding: 17px 18px 13px; border-bottom: 1px solid var(--line); }
+.v7-map-sidebar-top { padding: 17px 18px 13px; border-bottom: 1px solid var(--line); max-height: 65%; overflow-y: auto; flex-shrink: 0; }
 .v7-map-sidebar h1 { margin: 0 0 10px; font-size: clamp(1.55rem,2.15vw,2.15rem); }
 .v7-map-tabs { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
 .v7-map-tabs > * { color: var(--muted); padding: 6px 0; cursor: pointer; }
@@ -387,7 +387,7 @@
 .v7-map-search-link svg { flex-shrink: 0; }
 .v7-map-search-link[aria-expanded="true"] svg { transform: rotate(180deg); }
 .v7-map-filter-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 10px; row-gap: 8px; margin-top: 12px; }
-.v7-map-filter-form > :first-child,
+.v7-map-filter-error,
 .v7-map-filter-form > button { grid-column: 1 / -1; }
 .v7-map-filter-form label { min-width: 0; gap: 5px; font-size: .76rem; }
 .v7-map-filter-form :is(select, input) { min-width: 0; width: 100%; height: 38px; padding: 5px 7px; font-size: .79rem; }
@@ -416,10 +416,22 @@
 .v7-map-panel .geographic-map-canvas { height: auto; min-height: 0; flex: 1; }
 .v7-map-panel .geographic-map-toolbar { display: none; }
 .v7-map-panel .geographic-map-note { flex: none; background: var(--surface); }
-.v7-map-cities {
-  position: absolute; z-index: 1; inset: 12px auto auto 12px; max-width: calc(100% - 24px);
-  display: flex; overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: var(--shadow);
+.v7-map-toolbar {
+  position: absolute; z-index: 1; inset: 12px 12px auto;
+  display: flex; align-items: flex-start; gap: 8px; pointer-events: none;
 }
+.v7-map-cities {
+  min-width: 0; display: flex; overflow-x: auto; pointer-events: auto;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: var(--shadow);
+}
+.v7-map-filter-toggle {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  min-height: 38px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 7px;
+  color: var(--button-text); background: var(--button); box-shadow: var(--shadow); cursor: pointer; pointer-events: auto;
+  font-size: .8rem;
+}
+.v7-map-filter-toggle:hover { background: var(--button-hover); }
+.v7-map-filter-toggle:focus-visible { outline-offset: 2px; }
 .v7-map-cities button { white-space: nowrap; min-height: 36px; color: var(--text); padding: 5px 11px; cursor: pointer; font-size: .8rem; }
 .v7-map-cities button + button { border-inline-start: 1px solid var(--line); }
 .v7-map-cities button[aria-pressed="true"] { color: var(--button-text); background: var(--button); }
@@ -432,6 +444,7 @@
   .v7-map-workspace { height: auto; display: flex; flex-direction: column; }
   .v7-map-panel { order: -1; flex: none; height: clamp(300px,55svh,510px); }
   .v7-map-sidebar { border-inline-end: 0; }
+  .v7-map-sidebar-top { max-height: none; overflow-y: visible; }
   .v7-map-sidebar[data-search-open="true"] { display: contents; }
   .v7-map-sidebar[data-search-open="true"] .v7-map-sidebar-top { order: -2; }
   .v7-map-list { overflow: visible; }
@@ -474,4 +487,71 @@
   .v7-city-card { position: relative; top: auto; }
   .v7-city-card img { transition: none; }
   .v7-city-card:is(:hover,:focus-visible) img { transform: none; }
+}
+
+/* About, account access, and viewing schedules share the current page design. */
+.v7-about-story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 52px);
+  padding: clamp(22px, 4vw, 44px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.v7-about h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 14px; }
+.v7-about p { line-height: 1.75; }
+.v7-about-story .v7-label { color: var(--v7-accent-ink); margin: 0 0 14px; }
+.v7-about-story p:not(.v7-label), .v7-about-features p, .v7-about-landlords p { color: var(--muted); }
+.v7-about-story .button { margin-top: 12px; }
+.v7-about-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-block: clamp(32px, 5vw, 56px);
+}
+.v7-about-features svg { color: var(--v7-accent-ink); margin-bottom: 16px; }
+.v7-about-features h2 { font-size: 1.35rem; }
+.v7-about-features p { margin: 0; }
+.v7-about-landlords { display: flex; align-items: center; gap: 24px; padding: 24px; background: var(--soft); border-radius: 9px; }
+.v7-about-landlords > div { flex: 1; }
+.v7-about-landlords p { margin: 0; }
+.v7-about-landlords .button { flex-shrink: 0; }
+.v7-auth.auth-page {
+  width: min(calc(100% - 36px), 1120px);
+  max-width: none;
+  margin: clamp(24px, 5vw, 64px) auto;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  min-height: 580px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.v7-auth > * { min-width: 0; }
+.v7-auth .auth-story {
+  --text: #fffaf0;
+  --muted: #d6e0ea;
+  padding: clamp(24px, 4vw, 48px);
+  background: #18304b;
+  background-image: repeating-radial-gradient(ellipse at 9% 78%, transparent 0 25px, #ffffff0d 26px 27px, transparent 28px 47px);
+  color: var(--text);
+}
+.v7-auth .auth-story .eyebrow { color: #aabed0; }
+.v7-auth .auth-story h1 { font-size: clamp(2rem, 3.5vw, 3.2rem); color: inherit; line-height: 1.15; }
+.v7-auth .auth-story > p:not(.eyebrow), .v7-auth .auth-story > div { color: var(--muted); }
+.v7-auth .auth-story > div { padding-top: 30px; }
+.v7-auth .auth-form-wrap { padding: clamp(24px, 4vw, 48px); }
+.v7-auth .auth-form-wrap h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.v7-auth :is(input, select) { min-width: 0; width: 100%; }
+.v7-bookings-content { max-width: 1044px; min-height: 65svh; }
+.v7-bookings-content .v7-label { color: var(--v7-accent-ink); }
+.v7-bookings-content h1 { font-size: clamp(2.4rem, 4vw, 4rem); margin-block: 12px; }
+.v7-bookings-content .empty { border-style: solid; padding: clamp(28px, 5vw, 54px) 22px; }
+.v7-bookings-content .empty > img { width: 48px; height: 48px; }
+@media (max-width: 700px) {
+  .v7-about-story, .v7-about-features, .v7-auth.auth-page { grid-template-columns: minmax(0, 1fr); }
+  .v7-about-landlords { align-items: flex-start; flex-direction: column; }
+  .v7-auth .auth-story { padding-block: 30px; }
+  .v7-auth .auth-story > div { margin-top: 0; }
 }

@@ -1,8 +1,9 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, MapPin, Search } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { ArrowRight, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { demoProperties, photos } from "../../shared/demo";
 import type { Property } from "../../shared/types";
+import { filtersSchema } from "../../shared/validation";
 import { PropertyCard, PropertyImage } from "./components";
 import { api, configured, Loading, Notice, useAuth, useLoad } from "./lib";
 import { useLocalFavorites } from "./local-favorites";
@@ -20,6 +21,8 @@ export function RentalsMap() {
   const [params, setParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState("");
   const searchToggle = useRef<HTMLButtonElement>(null);
+  const filterPanel = useRef<HTMLDivElement>(null);
+  const [filterError, setFilterError] = useState("");
   const navigate = useNavigate();
   const { savedIds } = useAuth();
   const localFavorites = useLocalFavorites();
@@ -31,18 +34,38 @@ export function RentalsMap() {
   const parsedBudget = max ? Number(max) : NaN;
   const budget = Number.isInteger(parsedBudget) && parsedBudget >= 0 ? parsedBudget : null;
   const selectedRooms = params.getAll("room_type").filter(type => roomTypes.includes(type));
-  const roomType = selectedRooms[0] ?? "";
   const personalized = params.get("tab") === "for-you";
   const allView = params.get("tab") === "all";
   const move = params.get("move") ?? "";
   const campus = params.get("campus") ?? "";
-  const filtered = Boolean(city || budget !== null || roomType);
+  const filterKeys = ["city", "university", "min", "max", "room_type", "bedrooms", "available", "sort"];
+  const activeFilterCount = filterKeys.filter(key => key !== "sort" && Boolean(params.get(key))).length;
+  const filtered = activeFilterCount > 0;
+  const min = params.get("min")?.trim();
+  const university = params.get("university") ?? "";
+  const bedrooms = params.get("bedrooms");
+  const available = params.get("available") ?? "";
+  const sort = params.get("sort") ?? "price-low";
+  const universities = Array.from(new Set((data ?? []).map(home => home.university).filter(Boolean))).sort();
   const homes = (data ?? []).filter(home =>
     (!savedOnly || favorites.includes(home.id)) &&
-    (allView || budget === null || home.monthly_rent <= budget) &&
-    (allView || !selectedRooms.length || selectedRooms.includes(home.room_type)))
-    .sort((a, b) => (move && !allView ? Number(a.available_from > move) - Number(b.available_from > move) : 0) || a.monthly_rent - b.monthly_rent);
-  const cityHomes = homes.filter(home => allView || !city || home.city.trim().toLowerCase() === city.toLowerCase());
+    (!min || home.monthly_rent >= Number(min)) &&
+    (budget === null || home.monthly_rent <= budget) &&
+    (!selectedRooms.length || selectedRooms.includes(home.room_type)) &&
+    (!university || home.university === university) &&
+    (!bedrooms || home.bedrooms === Number(bedrooms)) &&
+    (!available || home.available_from <= available))
+    .sort((a, b) => {
+      if (sort === "newest") return b.created_at.localeCompare(a.created_at);
+      if (sort === "price-high") return b.monthly_rent - a.monthly_rent;
+      return (move && !allView ? Number(a.available_from > move) - Number(b.available_from > move) : 0)
+        || a.monthly_rent - b.monthly_rent;
+    });
+  const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
+
+  useEffect(() => {
+    if (searchOpen) filterPanel.current?.querySelector("select")?.focus();
+  }, [searchOpen]);
 
   function chooseCity(next: string) {
     setSelectedId("");
@@ -64,7 +87,8 @@ export function RentalsMap() {
     });
   }
 
-  function toggleSearch() {
+  function toggleSearch(event: MouseEvent<HTMLButtonElement>) {
+    searchToggle.current = event.currentTarget;
     setParams(current => {
       const query = new URLSearchParams(current);
       if (searchOpen) query.delete("search");
@@ -76,10 +100,17 @@ export function RentalsMap() {
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
+    const entries = Object.fromEntries(Array.from(values.entries()).filter(([, value]) => String(value).trim()));
+    const result = filtersSchema.safeParse(entries);
+    if (!result.success) {
+      setFilterError(result.error.issues[0].message);
+      return;
+    }
+    setFilterError("");
     setSelectedId("");
     setParams(current => {
       const query = new URLSearchParams(current);
-      for (const key of ["city", "max", "room_type"]) {
+      for (const key of filterKeys) {
         const value = String(values.get(key) ?? "").trim();
         if (value) query.set(key, value);
         else query.delete(key);
@@ -92,9 +123,10 @@ export function RentalsMap() {
 
   function clearFilters() {
     setSelectedId("");
+    setFilterError("");
     setParams(current => {
       const query = new URLSearchParams(current);
-      for (const key of ["city", "max", "room_type"]) query.delete(key);
+      for (const key of filterKeys) query.delete(key);
       return query;
     });
   }
@@ -103,34 +135,66 @@ export function RentalsMap() {
     <div className="v7-page v7-map-workspace">
       <section className="v7-map-sidebar" aria-labelledby="v7-map-title" data-search-open={searchOpen}>
         <div className="v7-map-sidebar-top">
-          <h1 id="v7-map-title">{savedOnly ? "Saved homes" : !allView && city ? `Homes in ${city}` : "Homes in Ontario"}</h1>
+          <h1 id="v7-map-title">{savedOnly ? "Saved homes" : city ? `Homes in ${city}` : "Homes in Ontario"}</h1>
           <nav className="v7-map-tabs" aria-label="Rental views">
             {campus && <button type="button" aria-pressed={personalized} onClick={() => setParams(current => { const query = new URLSearchParams(current); query.set("tab", "for-you"); return query; })}>For you</button>}
             <button type="button" aria-pressed={!savedOnly && !personalized} onClick={() => setSavedOnly(false)}>All</button>
             <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}>Saved</button>
           </nav>
           {campus && !allView && <div className="v7-preference-chips"><span>UP TO ${budget?.toLocaleString("en-CA")}</span><span>{campus}</span>{selectedRooms.map(room => <span key={room}>{room}</span>)}<Link to="/start">Edit answers</Link></div>}
-          <button ref={searchToggle} className="v7-map-search-link" type="button" aria-expanded={searchOpen} aria-controls="v7-map-filters" onClick={toggleSearch}>
-            <span><strong>Find homes that fit you</strong><small>Filter by city, budget, and room type</small></span>
+          <button className="v7-map-search-link" type="button" aria-expanded={searchOpen} aria-controls="v7-map-filters" onClick={toggleSearch}>
+            <span><strong>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</strong><small>Filter by city, budget, and room type</small></span>
             <ChevronDown size={17} aria-hidden="true" />
           </button>
-          <div id="v7-map-filters" hidden={!searchOpen}>
-            {searchOpen && <form className="v7-map-filter-form" onSubmit={applyFilters} key={JSON.stringify([city, budget, roomType])}>
+          <div ref={filterPanel} id="v7-map-filters" hidden={!searchOpen} onKeyDown={event => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              setParams(current => { const query = new URLSearchParams(current); query.delete("search"); return query; }, { replace: true });
+              searchToggle.current?.focus({ preventScroll: true });
+            }
+          }}>
+            {searchOpen && <form className="v7-map-filter-form" onSubmit={applyFilters} key={params.toString()}>
               <label>City
                 <select name="city" defaultValue={city}>
                   <option value="">All cities</option>
                   {mapCities.map(name => <option key={name}>{name}</option>)}
                 </select>
               </label>
+              <label>University
+                <select name="university" defaultValue={university}>
+                  <option value="">All universities</option>
+                  {universities.map(name => <option key={name}>{name}</option>)}
+                </select>
+              </label>
+              <label>Min monthly rent (CAD)
+                <input type="number" name="min" min="0" step="1" defaultValue={min ?? ""} placeholder="No minimum" />
+              </label>
               <label>Max monthly rent (CAD)
                 <input type="number" name="max" min="0" step="1" defaultValue={budget ?? ""} placeholder="Any budget" />
               </label>
               <label>Room type
-                <select name="room_type" defaultValue={roomType}>
+                <select name="room_type" defaultValue={selectedRooms[0] ?? ""}>
                   <option value="">All room types</option>
                   {roomTypes.map(type => <option key={type}>{type}</option>)}
                 </select>
               </label>
+              <label>Bedrooms
+                <select name="bedrooms" defaultValue={bedrooms ?? ""}>
+                  <option value="">Any</option>
+                  {[0, 1, 2, 3, 4].map(count => <option key={count} value={count}>{count === 0 ? "Studio" : count}</option>)}
+                </select>
+              </label>
+              <label>Available by
+                <input type="date" name="available" defaultValue={available} />
+              </label>
+              <label>Sort by
+                <select name="sort" defaultValue={sort}>
+                  <option value="price-low">Price: low to high</option>
+                  <option value="price-high">Price: high to low</option>
+                  <option value="newest">Newest first</option>
+                </select>
+              </label>
+              {filterError && <div className="v7-map-filter-error"><Notice error>{filterError}</Notice></div>}
               <button className="button" type="submit"><Search size={16} />Apply filters</button>
             </form>}
           </div>
@@ -150,15 +214,21 @@ export function RentalsMap() {
         </div>
       </section>
       <section className="v7-map-panel" aria-label="Map of rental areas">
-        <div className="v7-map-cities" role="group" aria-label="Filter map by city">
+        <div className="v7-map-toolbar">
+          <div className="v7-map-cities" role="group" aria-label="Filter map by city">
           <button type="button" aria-pressed={!city} onClick={() => chooseCity("")}>All</button>
           {mapCities.map(name => <button type="button" key={name} aria-pressed={city === name} onClick={() => chooseCity(name)}>{name}</button>)}
+          </div>
+          <button className="v7-map-filter-toggle" type="button" aria-expanded={searchOpen} aria-controls="v7-map-filters" onClick={toggleSearch}>
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+          </button>
         </div>
         <PropertyMap
-          properties={allView ? (data ?? []) : homes}
+          properties={homes}
           selectedId={cityHomes.some(home => home.id === selectedId) ? selectedId : ""}
           onSelect={setSelectedId}
-          onDetails={id => navigate(`/properties/${id}`)}
+          onDetails={id => navigate(`/properties/${id}`, { state: { mapReturnTo: `/map?${params}` } })}
           cityExplorer={{
             areas: rentalMapAreas,
             selectedCity: city,

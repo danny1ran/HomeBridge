@@ -87,7 +87,7 @@ export function Home() {
               ],
               [
                 "Can I cancel a viewing?",
-                "Yes. You can cancel an upcoming confirmed appointment from My viewings. The slot becomes available for other students.",
+                "Yes. You can cancel an upcoming confirmed appointment from My Appointment. The slot becomes available for other students.",
               ],
             ].map(([q, a]) => (
               <FaqItem key={q} question={q} answer={a} />
@@ -376,7 +376,10 @@ export function Browse() {
   );
 }
 export function PropertyDetails() {
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
+  const mapReturnTo = typeof state?.mapReturnTo === "string" && /^\/map(?:\?|$)/.test(state.mapReturnTo)
+    ? state.mapReturnTo
+    : "/map";
   const { id } = useParams();
   const [mapSelection, setMapSelection] = useState<{ pageId: string; homeId: string }>();
   const { profile } = useAuth();
@@ -456,7 +459,7 @@ export function PropertyDetails() {
     <>
       <div className="property-discover-page">
         <header className="rental-detail-header">
-          <Link to="/browse" className="rental-back-link">← Back to homes</Link>
+          <Link to={mapReturnTo} className="rental-back-link">← Back to map</Link>
           <div className="rental-heading-row">
             <div>
               <p className="eyebrow">{p.city} · {p.room_type}</p>
@@ -480,7 +483,7 @@ export function PropertyDetails() {
                 onSelect={(homeId) => setMapSelection({ pageId: p.id, homeId })}
                 onDetails={(homeId) => {
                   if (homeId !== p.id) {
-                    nav(`/properties/${homeId}`);
+                    nav(`/properties/${homeId}`, { state: { mapReturnTo } });
                     return;
                   }
                   document.getElementById("property-information")?.scrollIntoView({
@@ -522,11 +525,6 @@ export function PropertyDetails() {
               {p.university || "local campuses"}
             </p>
 
-            <Notice>
-              RabbitNest does not verify listings or landlords.{" "}
-              <Link to="/safety">Read the rental safety guide</Link> before
-              making any commitment.
-            </Notice>
             <section
               className="owner-ratings"
               aria-labelledby="owner-ratings-title"
@@ -660,52 +658,46 @@ export function PropertyDetails() {
 }
 export function About() {
   return (
-    <div className="page narrow prose">
-      <p className="eyebrow">WELCOME TO RABBITNEST</p>
-      <h1>
-        A bridge to your
-        <br />
-        next beginning.
-      </h1>
-      <p className="lead">
-        Finding a place to live should be one less unknown when you move to a
-        new country.
-      </p>
-      <p>
-        RabbitNest connects international students with rental housing in
-        Canada, starting with North York and Hamilton, for students attending York
-        University, Seneca Polytechnic, McMaster University, and Mohawk College. We are an independent platform, not
-        affiliated with either institution.
-      </p>
-      <h2>See the space. Meet the person.</h2>
-      <p>
-        Browse homes, compare the details, and reserve a time to meet the
-        landlord virtually or in person. Every appointment is displayed in your
-        selected time zone, wherever you are starting from.
-      </p>
-      {features.map((f) => (
-        <section key={f.title}>
-          <f.icon />
-          <h3>{f.title}</h3>
-          <p>{f.text}</p>
+    <div className="v7-page v7-about">
+      <EditorialHero label="About RabbitNest" title="Find your student rental before you arrive.">
+        <p>Compare homes near Ontario campuses, meet the landlord, and choose a viewing time in your own time zone.</p>
+      </EditorialHero>
+      <div className="v7-editorial-content">
+        <section className="v7-about-story" aria-labelledby="about-purpose">
+          <div>
+            <p className="v7-label">Why we are building RabbitNest</p>
+            <h2 id="about-purpose">See the space. Meet the person.</h2>
+            <p>Finding a place to live should be one less unknown when you move to a new country.</p>
+            <p>RabbitNest helps students compare rental housing in Canada, starting with North York and Hamilton. Our preview also includes homes in Toronto, Mississauga, and Waterloo.</p>
+          </div>
+          <div>
+            <h2>Plan a viewing from wherever you are.</h2>
+            <p>Browse homes, compare the details, and choose a time to meet the landlord virtually or in person. Viewings display in your selected time zone.</p>
+            <p>We are an independent platform and are not affiliated with the universities or colleges shown on the site.</p>
+            <Link className="button" to="/map">Explore student rentals <ArrowRight size={17} /></Link>
+          </div>
         </section>
-      ))}
-      <h2>A clearer calendar for landlords.</h2>
-      <p>
-        Create a listing, upload photos, and publish viewing times. Students
-        reserve those times directly, and the same reservation appears on both
-        dashboards.
-      </p>
-      <Notice>
-        RabbitNest does not verify listings or landlords, collect rental
-        payments, or guarantee tenancy.
-      </Notice>
-      <Link className="button" to="/browse">
-        Find your next home <ArrowRight size={17} />
-      </Link>
+        <div className="v7-about-features">
+          {features.map(feature => (
+            <section key={feature.title}>
+              <feature.icon size={23} aria-hidden="true" />
+              <h2>{feature.title}</h2>
+              <p>{feature.text}</p>
+            </section>
+          ))}
+        </div>
+        <section className="v7-about-landlords" aria-labelledby="about-landlords">
+          <div>
+            <h2 id="about-landlords">A clearer calendar for landlords.</h2>
+            <p>Create a listing, add photos, and offer viewing times. Students can find a time that works for them before they travel.</p>
+          </div>
+          <Link className="button secondary" to="/landlords">For landlords <ArrowRight size={17} /></Link>
+        </section>
+      </div>
     </div>
   );
 }
+
 export function Safety() {
   return (
     <div className="v7-page v7-safety">

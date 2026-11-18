@@ -50,12 +50,12 @@ function ScrollReset() {
       "/map": "Map of student homes",
       "/start": "Find your home",
       "/landlords": "List your rental",
-      "/about": "About RabbitNest",
+      "/about": "About us",
       "/safety": "Rental safety guide",
       "/login": "Log in",
       "/register": "Create your account",
       "/dashboard": "Your dashboard",
-      "/bookings": "Your viewings",
+      "/bookings": "My Appointment",
       "/saved": "Favorites",
       "/messages": "Messages",
       "/settings": "Settings",
@@ -77,6 +77,10 @@ function ScrollReset() {
       "/": "Discover student-friendly rentals in Canada and book property viewings before you arrive with RabbitNest.",
       "/browse": "Compare Canadian student rentals on RabbitNest by city, campus, budget, and room type.",
       "/saved": "Save student rentals on RabbitNest and compare your shortlist before booking a viewing.",
+      "/about": "Learn how RabbitNest helps students compare rentals near Ontario campuses and plan viewings before arriving in Canada.",
+      "/bookings": "Manage upcoming and past property viewings with RabbitNest, with appointment times in your preferred time zone.",
+      "/login": "Sign in to RabbitNest to manage saved student rentals and property viewings.",
+      "/register": "Create your RabbitNest account to compare student rentals and plan property viewings in Canada.",
       "/messages": "Find out when RabbitNest messaging will be available for students and landlords.",
     };
     const description = descriptions[pathname] ?? `${title} on RabbitNest. Explore student housing and plan your next step in Canada.`;
@@ -122,9 +126,7 @@ function App() {
               <Route
                 path="/bookings"
                 element={
-                  <Protected>
-                    <Bookings />
-                  </Protected>
+                  configured ? <Protected><Bookings /></Protected> : <Bookings />
                 }
               />
               <Route

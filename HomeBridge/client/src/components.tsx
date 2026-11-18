@@ -62,9 +62,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation();
   const landing = pathname === "/";
   const onMap = pathname === "/map";
+  const propertyDetails = pathname.startsWith("/properties/");
   const savedMap = onMap && new URLSearchParams(search).get("tab") === "saved";
   const landlordSignup = pathname === "/register" && new URLSearchParams(search).get("role") === "landlord";
-  const editorial = landing || landlordSignup || ["/start", "/map", "/safety", "/landlords"].includes(pathname);
+  const editorial = landing || propertyDetails || landlordSignup || ["/start", "/map", "/safety", "/landlords", "/about", "/bookings", "/login", "/register"].includes(pathname);
   const landlordPath = profile?.role === "landlord" ? "/listings/new" : "/landlords";
   useEffect(() => {
     setMenu(false);
@@ -124,7 +125,7 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => setMenu(false)}
           >
             {editorial ? <>
-              <Link to="/map" className={onMap && !savedMap ? "active" : undefined} aria-current={onMap && !savedMap ? "page" : undefined}>Map</Link>
+              <Link to="/map" className={(onMap && !savedMap) || propertyDetails ? "active" : undefined} aria-current={(onMap && !savedMap) || propertyDetails ? "page" : undefined}>Map</Link>
               <NavLink to="/safety">Safety</NavLink>
               <NavLink to="/landlords">For landlords</NavLink>
               <Link to="/map?tab=saved" className={savedMap ? "active" : undefined} aria-current={savedMap ? "page" : undefined}><Heart size={17} />Saved</Link>
@@ -134,7 +135,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </> : <>
               <NavLink to="/" end><House size={17} />Home</NavLink>
               <NavLink to="/messages"><MessageCircle size={17} />Messages</NavLink>
-              <NavLink to="/browse" className={pathname.startsWith("/properties/") ? "active" : undefined}><Compass size={17} />Discover</NavLink>
+              <NavLink to="/browse"><Compass size={17} />Discover</NavLink>
               <Link to="/map?tab=saved"><Heart size={17} />Saved</Link>
               <NavLink to="/settings"><Settings size={17} />Settings</NavLink>
             <Link
@@ -199,7 +200,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <BackToTop />
-      {!editorial && <DemoBanner />}
+      {(!editorial || propertyDetails || ["/about", "/bookings", "/login", "/register"].includes(pathname)) && <DemoBanner />}
       <main id="main" tabIndex={-1}>
         <PageMotion>{children}</PageMotion>
       </main>
@@ -217,17 +218,17 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div>
-            <h3>{landing ? "Explore" : "Make yourself at home"}</h3>
-            <Link to="/browse">Explore rentals</Link>
+            <h3>{editorial ? "Explore" : "Make yourself at home"}</h3>
+            <Link to={editorial ? "/map" : "/browse"}>Explore rentals</Link>
             {editorial && <><Link to="/map">Map of homes</Link><Link to="/map?tab=saved">Saved homes</Link></>}
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
           </div>
           <div>
-            <h3>{landing ? "RabbitNest" : "For our community"}</h3>
+            <h3>{editorial ? "RabbitNest" : "For our community"}</h3>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
-            <Link to="/bookings">My viewings</Link>
+            <Link to="/bookings">My Appointment</Link>
             {landing && <><Link to="/messages">Messages</Link><Link to="/settings">Settings</Link></>}
           </div>
 
@@ -275,6 +276,8 @@ export function PropertyCard({
   onSave?: () => void;
 }) {
   const { profile, savedIds, refreshSaved } = useAuth();
+  const location = useLocation();
+  const detailState = location.pathname === "/map" ? { mapReturnTo: `/map${location.search}` } : undefined;
   const localFavorites = useLocalFavorites();
   saved = saved || (!configured ? localFavorites.includes(p.id) : savedIds.includes(p.id));
   const nav = useNavigate();
@@ -300,7 +303,7 @@ export function PropertyCard({
   return (
     <article className="property-card">
       <div className="property-image">
-        <Link to={`/properties/${p.id}`}>
+        <Link to={`/properties/${p.id}`} state={detailState}>
           <PropertyImage
             src={p.property_images[0]?.image_url || "/room.svg"}
             alt={`${p.room_type} interior${p.is_demo ? " — illustrative sample photo" : ""}`}
@@ -325,7 +328,7 @@ export function PropertyCard({
           <MapPin size={13} />
           {p.city}, ON{p.is_demo && <span className="sample-tag">SAMPLE</span>}
         </div>
-        <Link className="property-title" to={`/properties/${p.id}`}>
+        <Link className="property-title" to={`/properties/${p.id}`} state={detailState}>
           {p.title}
         </Link>
         {p.university && (
@@ -356,6 +359,7 @@ export function PropertyCard({
           </div>
           <Link
             to={`/properties/${p.id}`}
+            state={detailState}
             aria-label={`View ${p.title}`}
             className="round-link"
           >
@@ -415,7 +419,7 @@ export function DashboardNav() {
         </>
       ) : (
         <>
-          <NavLink to="/bookings">My viewings</NavLink>
+          <NavLink to="/bookings">My Appointment</NavLink>
           <NavLink to="/saved">Saved homes</NavLink>
         </>
       )}

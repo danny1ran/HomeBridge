@@ -84,15 +84,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       </div>
     );
   return (
-    <div className={landlord ? "auth-page landlord-signup" : "auth-page"}>
+    <div className={landlord ? "v7-page auth-page v7-auth landlord-signup" : "v7-page auth-page v7-auth"}>
       <div className="auth-story">
-        <p className="eyebrow">{landlord ? "FOR LANDLORDS" : "YOUR NEXT CHAPTER IS CALLING"}</p>
+        <p className="eyebrow">{landlord ? "FOR LANDLORDS" : "YOUR RABBITNEST ACCOUNT"}</p>
         <h1>
-          {landlord ? "Meet students before they land." : <>A new city.
-          <br />A fresh start.
-          <br /><em>A place for you.</em></>}
+          {landlord ? "Meet students before they land." : "Your homes and viewings, in one place."}
         </h1>
-        <p>{landlord ? "Add your rental and set viewing times that work for you." : "Find your next home, before you arrive."}</p>
+        <p>{landlord ? "Add your rental and set viewing times that work for you." : "Save rentals near your campus and keep track of your viewing times."}</p>
         <div>
           <Globe size={18} /> {landlord ? "Viewings in your time zone." : "Built for students crossing borders."}
         </div>
@@ -100,7 +98,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {landlord ? "Create a landlord account." : register ? "Let’s make yourself at home." : "Good to see you again."}
+          {landlord ? "Create a landlord account." : register ? "Create your RabbitNest account." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
         </h2>
         <p className="muted">
           {landlord ? "Get ready to publish your listing and offer viewings." : register
@@ -109,8 +107,8 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </p>
         {!configured && (
           <Notice>
-            Sample browsing is available. Account access will work once Supabase
-            and the API are configured.
+            {register ? "Account registration" : "Account sign-in"} is unavailable in this preview.{" "}
+            <Link to="/map">Browse student rentals</Link> to explore the homes.
           </Notice>
         )}
         <form className="form-stack" onSubmit={submit}>
@@ -159,7 +157,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           </label>
           {error && <Notice error>{error}</Notice>}
           {success && <Notice>{success}</Notice>}
-          <button className="button full" disabled={busy}>
+          <button className="button full" disabled={busy || !configured}>
             {busy ? "Please wait…" : register ? "Create account" : "Log in"}
             <ArrowRight size={17} />
           </button>
@@ -277,7 +275,7 @@ export function Bookings() {
   const { profile } = useAuth();
   const [params] = useSearchParams();
   const { data, error, loading, reload } = useLoad(
-    () => api<Appointment[]>("/bookings"),
+    () => configured ? api<Appointment[]>("/bookings") : Promise.resolve([]),
     [],
   );
   const [tab, setTab] = useState("upcoming"),
@@ -303,16 +301,19 @@ export function Bookings() {
       : a.status !== "confirmed" || Date.parse(a.end_time) <= Date.now(),
   );
   return (
-    <div className="page">
-      <DashboardNav />
-      <p className="eyebrow">MAKE TIME FOR YOUR NEXT CHAPTER</p>
+    <div className="v7-page">
+      <div className="page v7-bookings-content">
+      {configured && <DashboardNav />}
+      <p className="v7-label">Your viewing schedule</p>
       <h1>
-        {profile?.role === "landlord" ? "Your appointments." : "Your viewings."}
+        {profile?.role === "landlord" ? "Your appointments." : "My Appointment"}
       </h1>
       <p className="subtitle">
-        All times shown in {profile?.preferred_timezone}.
+        {configured
+          ? `All times shown in ${profile?.preferred_timezone || "America/Toronto"}.`
+          : "Your upcoming and past viewing appointments will appear here."}
       </p>
-      {params.has("booked") && (
+      {configured && params.has("booked") && (
         <Notice>
           Your viewing is confirmed and saved. The landlord can see this same
           reservation in their dashboard.
@@ -322,6 +323,8 @@ export function Bookings() {
         {["upcoming", "past"].map((t) => (
           <button
             key={t}
+            type="button"
+            aria-pressed={tab === t}
             className={tab === t ? "active" : ""}
             onClick={() => setTab(t)}
           >
@@ -427,14 +430,17 @@ export function Bookings() {
               ? "No upcoming viewings yet."
               : "No viewing history yet."
           }
-          link={profile?.role === "student" ? "/browse" : "/listings"}
+          link={profile?.role === "landlord" ? "/listings" : "/map"}
           label={
-            profile?.role === "student" ? "Explore homes" : "Manage listings"
+            profile?.role === "landlord" ? "Manage listings" : "Explore rentals"
           }
         >
-          Your appointments will appear here once a viewing is reserved.
+          {configured
+            ? "Choose a rental and book a viewing to add it to your schedule."
+            : "Explore a rental on the map and try its viewing flow. Your preview choices are not saved."}
         </Empty>
       )}
+      </div>
     </div>
   );
 }
