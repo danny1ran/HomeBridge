@@ -163,7 +163,8 @@
   margin: 0;
   max-width: 13ch;
   font-size: clamp(3.25rem, 1.2rem + 8vw, 10rem);
-  line-height: .91;
+  /* Leave room for ascenders/descenders and native selection highlights. */
+  line-height: 1.15;
   text-wrap: balance;
 }
 .v7-hero h1 em { color: var(--v7-accent-ink); display: block; }
@@ -367,9 +368,14 @@
 [data-theme="dark"] .v7-footer { background: var(--surface); }
 .v7-footer .footer-grid { grid-template-columns: 1.3fr 1fr 1fr; }
 
-/* Preserve native selection without an opaque rectangle over the hero photo. */
-.v7-hero ::selection { background: #f4d9cf47; color: #fffaf0; text-shadow: none; }
-.v7-hero ::-moz-selection { background: #f4d9cf47; color: #fffaf0; text-shadow: none; }
+/* Body copy keeps its highlight; the oversized headline uses colour only.
+   Transparent selection prevents adjacent line highlights painting over glyphs. */
+.v7-hero ::selection { background: #f4d9cf38; color: #fffaf0; text-shadow: none; }
+.v7-hero ::-moz-selection { background: #f4d9cf38; color: #fffaf0; text-shadow: none; }
+.v7-hero h1::selection,
+.v7-hero h1 *::selection { background: transparent; color: #ffe0b5; text-shadow: none; }
+.v7-hero h1::-moz-selection,
+.v7-hero h1 *::-moz-selection { background: transparent; color: #ffe0b5; text-shadow: none; }
 footer.v7-footer { padding: 32px clamp(20px,3vw,64px) 0; }
 .v7-footer .footer-grid { max-width: 1440px; gap: clamp(24px,4vw,64px); }
 .v7-footer .footer-grid .logo { font-size: clamp(1.5rem,1.2rem + .4vw,1.875rem); }
