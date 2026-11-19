@@ -31,3 +31,7 @@
 .start-meta button:focus-visible, .start-budget input:focus-visible { outline: 3px solid var(--v7-accent-ink); outline-offset: 3px; }
 @media(max-width:900px) { .start-page { grid-template-columns: minmax(0,34fr) minmax(0,66fr); height: calc(100vh - 76px); height: calc(100svh - 76px); } .start-form-panel { padding: 24px; } }
 @media(max-width:620px) { .start-page { display: block; height: auto; min-height: 0; } .start-photo { height: 180px; min-height: 180px; } .start-form-panel { overflow: visible; padding: 24px 16px 32px; scrollbar-gutter: auto; } .start-options.single { max-height: min(360px,55vh); } .start-option strong { font-size: .9375rem; } }
+
+/* Back occupies the former Continue button position below the answers. */
+.start-back { background: var(--button); color: var(--button-text); }
+.start-back:focus-visible { outline: 3px solid var(--v7-accent-ink); outline-offset: 3px; }

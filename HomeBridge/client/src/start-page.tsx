@@ -222,9 +222,7 @@ export function StartPage() {
       <section className="start-form-panel">
         <form onSubmit={next} aria-busy={pending}>
           <div className="start-meta">
-            <button type="button" onClick={back}>
-              <ArrowLeft size={15} /> Back
-            </button>
+            <span aria-hidden="true" />
             <span>Question {step + 1} of 6</span>
           </div>
           <progress aria-label="Onboarding progress" value={step + 1} max={6} />
@@ -351,6 +349,11 @@ export function StartPage() {
                 </p>
               </div>
             )}
+          </div>
+          <div className="start-actions">
+            <button type="button" className="start-next start-back" onClick={back}>
+              <ArrowLeft size={16} aria-hidden="true" /> Back
+            </button>
           </div>
           <p className="start-privacy">
             {storageError
