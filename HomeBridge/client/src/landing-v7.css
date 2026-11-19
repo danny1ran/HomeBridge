@@ -80,14 +80,21 @@
   color-scheme: dark;
 }
 .v7-wrap { width: min(100% - clamp(36px, 8vw, 112px), 1200px); margin-inline: auto; }
-.v7-landing :is(h1, h2, .v7-city-card h3, .v7-phone h3), .v7-statement > p {
+.v7-landing :where(h1, h2, .v7-city-card h3, .v7-phone h3), .v7-statement > p {
   font-family: var(--v7-display);
   font-weight: 300;
   letter-spacing: -.045em;
   line-height: 1;
   color: inherit;
 }
-.v7-landing h2 { font-size: clamp(2.6rem, 1.5rem + 3.5vw, 5.4rem); margin: 0; }
+.v7-landing h2 {
+  font-size: clamp(2.6rem, 1.5rem + 3.5vw, 5.4rem);
+  margin: 0;
+  /* Large serif headings need clear word spacing, including fallback fonts. */
+  letter-spacing: 0;
+  word-spacing: .04em;
+  line-height: 1.15;
+}
 .v7-label {
   font: 600 .72rem/1.5 ui-monospace, monospace;
   letter-spacing: .14em;
