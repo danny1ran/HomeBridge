@@ -1,5 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400..700&display=swap");
 
+
+/* Full-width header: brand on the left, one navigation group on the right. */
+.header .nav-wrap {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(16px, 2.5vw, 64px);
+  justify-content: flex-start;
+  gap: clamp(12px, 1.6vw, 32px);
+}
+.header .nav-wrap > .logo { margin-inline-end: auto; flex-shrink: 0; }
+.header .nav-actions { flex-shrink: 0; }
+
 .header.v7-header {
   position: absolute;
   top: 0;
