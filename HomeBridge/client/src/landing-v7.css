@@ -367,6 +367,19 @@
 [data-theme="dark"] .v7-footer { background: var(--surface); }
 .v7-footer .footer-grid { grid-template-columns: 1.3fr 1fr 1fr; }
 
+/* Preserve native selection without an opaque rectangle over the hero photo. */
+.v7-hero ::selection { background: #f4d9cf47; color: #fffaf0; text-shadow: none; }
+.v7-hero ::-moz-selection { background: #f4d9cf47; color: #fffaf0; text-shadow: none; }
+footer.v7-footer { padding: 32px clamp(20px,3vw,64px) 0; }
+.v7-footer .footer-grid { max-width: 1440px; gap: clamp(24px,4vw,64px); }
+.v7-footer .footer-grid .logo { font-size: clamp(1.5rem,1.2rem + .4vw,1.875rem); }
+.v7-footer .footer-grid p { font-size: 1rem; line-height: 1.6; margin: 12px 0; }
+.v7-footer .footer-location { font-size: .875rem; line-height: 1.5; gap: 8px; align-items: flex-start; }
+.v7-footer .footer-location svg { flex-shrink: 0; margin-top: .2em; }
+.v7-footer .footer-grid h3 { font-size: 1rem; margin: 0 0 8px; }
+.v7-footer .footer-grid > div:not(:first-child) > a { font-size: clamp(1rem,.9rem + .15vw,1.125rem); line-height: 1.5; padding-block: 5px; margin-bottom: 2px; }
+.v7-footer .footer-bottom { max-width: 1440px; margin-top: 20px; padding-block: 16px; font-size: .875rem; line-height: 1.5; flex-wrap: wrap; }
+
 .v7-page h1, .v7-page h2, .landlord-signup h1, .landlord-signup h2 {
   font-family: "Fraunces", Georgia, serif;
   font-weight: 450;

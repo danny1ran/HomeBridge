@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/rabbitnest.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#14213D" />
+    <meta name="theme-color" content="#F4EDE0" />
     <meta
       name="description"
       content="RabbitNest helps you discover student-friendly rentals in Canada and book property viewings before you arrive."
@@ -18,7 +18,7 @@
     <script>
       // Apply the saved palette before the first paint, avoiding a light flash.
       (() => {
-        let theme = "dark";
+        let theme = "light";
         try {
           const saved = localStorage.getItem("homebridge-theme");
           if (saved === "light" || saved === "dark") theme = saved;
