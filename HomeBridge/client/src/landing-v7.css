@@ -440,6 +440,73 @@
 .v7-map-city-badge > span { padding: 5px 7px; display: grid; line-height: 1.15; }
 .v7-map-city-badge small { color: var(--muted); font-size: 10px; }
 .v7-map-city-marker:focus-visible, .v7-map-cities button:focus-visible { outline: 2px solid var(--discovery-blue); outline-offset: -2px; }
+/* Scale the rental reading panel with the viewport on large desktop displays.
+   Keep the 40/60 list-map split and cap sizes for very wide 4K windows. */
+@media (min-width: 1440px) {
+  .v7-map-workspace {
+    --map-body-size: clamp(1rem, .75rem + .25vw, 1.375rem);
+    --map-meta-size: clamp(.875rem, .65rem + .25vw, 1.25rem);
+    --map-thumbnail-width: clamp(112px, 1.125rem + 6.5vw, 216px);
+  }
+  .v7-map-sidebar-top {
+    padding: clamp(20px, 1.25vw, 44px);
+  }
+  .v7-map-sidebar h1 {
+    font-size: clamp(2.25rem, 1rem + 1.3vw, 4rem);
+    line-height: 1.15;
+    margin-bottom: .5em;
+  }
+  .v7-map-tabs { font-size: var(--map-body-size); gap: 1.15em; }
+  .v7-map-search-link {
+    font-size: var(--map-body-size);
+    padding: .8em 1em;
+  }
+  .v7-map-search-link small { font-size: var(--map-meta-size); line-height: 1.5; }
+  .v7-map-filter-form { column-gap: 1rem; row-gap: .75rem; }
+  .v7-map-filter-form label { font-size: var(--map-meta-size); }
+  .v7-map-filter-form :is(input, select) {
+    font-size: var(--map-body-size);
+    height: auto;
+    min-height: 2.75em;
+    padding: .5em .65em;
+  }
+  .v7-map-filter-form > button,
+  .v7-clear-filters { font-size: var(--map-meta-size); }
+  .v7-map-count { font-size: var(--map-meta-size); margin: .8em .5em; }
+  .v7-map-list { padding-inline: clamp(12px, .8vw, 28px); }
+  .v7-map-list .property-card {
+    grid-template-columns: var(--map-thumbnail-width) minmax(0, 1fr);
+    gap: clamp(14px, .8vw, 28px);
+    padding: clamp(14px, .85vw, 30px) 8px;
+  }
+  .v7-map-list .property-image img {
+    height: auto;
+    aspect-ratio: 1.2;
+  }
+  .v7-map-list .property-body { padding-inline-end: clamp(48px, 2vw, 72px); }
+  .v7-map-list .property-title {
+    font-size: clamp(1.25rem, .85rem + .45vw, 2rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .v7-map-list .property-bottom strong {
+    font-size: clamp(1.125rem, .75rem + .4vw, 1.75rem);
+  }
+  .v7-map-list .property-bottom span { font-size: var(--map-meta-size); }
+  .v7-map-list .campus-label {
+    font-size: var(--map-body-size);
+    line-height: 1.5;
+    gap: .4em;
+    margin-top: .4em;
+  }
+  .v7-map-list .campus-label svg { width: 1.1em; height: 1.1em; }
+  .v7-map-list .save-button {
+    width: clamp(44px, 1.6vw, 60px);
+    height: clamp(44px, 1.6vw, 60px);
+  }
+  .v7-map-list .save-button svg { width: 50%; height: 50%; }
+}
+
 @media (max-width: 820px) {
   .v7-map-workspace { height: auto; display: flex; flex-direction: column; }
   .v7-map-panel { order: -1; flex: none; height: clamp(300px,55svh,510px); }
