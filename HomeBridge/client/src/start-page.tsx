@@ -52,43 +52,21 @@ type Answers = {
   country: string;
   campus: string;
   month: string;
-  budget: number;
-  rooms: string[];
+  budget: number | null;
+  rooms: string[] | null;
   viewing: string;
 };
 const empty: Answers = {
   country: "",
   campus: "",
   month: "",
-  budget: 1500,
-  rooms: [],
-  viewing: "Either is fine",
+  budget: null,
+  rooms: null,
+  viewing: "",
 };
-function restore(): Answers {
-  try {
-    const a = JSON.parse(
-      localStorage.getItem("rabbitnest-onboarding") || "null",
-    );
-    if (
-      a &&
-      typeof a.country === "string" &&
-      typeof a.campus === "string" &&
-      typeof a.month === "string" &&
-      typeof a.budget === "number" &&
-      a.budget >= 600 &&
-      a.budget <= 3000 &&
-      Array.isArray(a.rooms) &&
-      a.rooms.every((r: string) => types.includes(r)) &&
-      typeof a.viewing === "string"
-    )
-      return a;
-  } catch {
-    /* Browser storage may be disabled. */
-  }
-  return empty;
-}
 export function StartPage() {
-  const [answers, setAnswers] = useState<Answers>(restore);
+  // Every new questionnaire starts blank; Back keeps this session's choices.
+  const [answers, setAnswers] = useState<Answers>(() => ({ ...empty }));
   const [step, setStep] = useState(0);
   const [storageError, setStorageError] = useState(false);
   const [pending, setPending] = useState(false);
@@ -133,6 +111,10 @@ export function StartPage() {
     }
   }
   function showMatches(next: Answers) {
+    if (
+      !next.country || !next.campus || !next.month || next.budget === null ||
+      next.rooms === null || !next.viewing
+    ) return;
     const city = campuses.find((c) => c[0] === next.campus)?.[1] || "";
     const query = new URLSearchParams({
       city,
@@ -174,7 +156,7 @@ export function StartPage() {
   }
   function next(event: FormEvent) {
     event.preventDefault();
-    if (step === 3) choose("budget", answers.budget);
+    if (step === 3 && answers.budget !== null) choose("budget", answers.budget);
   }
   function option(
     label: string,
@@ -265,8 +247,8 @@ export function StartPage() {
                     type,
                     "",
                     type === "Any room type"
-                      ? !answers.rooms.length
-                      : answers.rooms.includes(type),
+                      ? answers.rooms !== null && answers.rooms.length === 0
+                      : answers.rooms?.includes(type) === true,
                     () =>
                       choose("rooms", type === "Any room type" ? [] : [type]),
                   ),
@@ -284,10 +266,12 @@ export function StartPage() {
             </div>
             {step === 3 && (
               <div className="start-budget">
-                <output htmlFor="rent-budget">
-                  ${answers.budget.toLocaleString("en-CA")}
+                <output htmlFor="rent-budget" data-unanswered={answers.budget === null}>
+                  {answers.budget === null
+                    ? "Choose a budget"
+                    : `$${answers.budget.toLocaleString("en-CA")}`}
                 </output>
-                <p>per month</p>
+                <p>per month · CAD</p>
                 <div
                   className="start-budget-presets"
                   role="group"
@@ -312,7 +296,10 @@ export function StartPage() {
                   min="600"
                   max="3000"
                   step="50"
-                  value={answers.budget}
+                  value={answers.budget ?? 1500}
+                  aria-valuetext={answers.budget === null
+                    ? "No budget selected. Adjust the slider to choose an amount."
+                    : `$${answers.budget.toLocaleString("en-CA")} CAD per month`}
                   disabled={pending}
                   onChange={(e) =>
                     setAnswers((a) => ({
@@ -339,13 +326,9 @@ export function StartPage() {
                   <span>$3,000</span>
                 </div>
                 <p className="start-budget-note">
-                  {
-                    demoProperties.filter(
-                      (p) => p.monthly_rent <= answers.budget,
-                    ).length
-                  }{" "}
-                  of {demoProperties.length} sample homes are within this
-                  budget.
+                  {answers.budget === null
+                    ? "Choose an amount above or adjust the slider to see homes within your budget."
+                    : `${demoProperties.filter((p) => p.monthly_rent <= answers.budget!).length} of ${demoProperties.length} sample homes are within this budget.`}
                 </p>
               </div>
             )}

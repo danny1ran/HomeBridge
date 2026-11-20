@@ -35,3 +35,6 @@
 /* Back occupies the former Continue button position below the answers. */
 .start-back { background: var(--button); color: var(--button-text); }
 .start-back:focus-visible { outline: 3px solid var(--v7-accent-ink); outline-offset: 3px; }
+
+/* A slider has a starting position, but no budget is selected until interaction. */
+.start-budget output[data-unanswered="true"] { font-size: clamp(1.5rem, 2.5vw, 2rem); }
