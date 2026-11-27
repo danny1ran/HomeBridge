@@ -371,10 +371,6 @@
   .v7-end-arrow svg { transition: transform 212.4ms ease; }
   .v7-end-button:hover .v7-end-arrow svg { transform: translateX(2px); }
 }
-.v7-footer { background: var(--soft); color: var(--text); }
-[data-theme="dark"] .v7-footer { background: var(--surface); }
-.v7-footer .footer-grid { grid-template-columns: 1.3fr 1fr 1fr; }
-
 /* Body copy keeps its highlight; the oversized headline uses colour only.
    Transparent selection prevents adjacent line highlights painting over glyphs. */
 .v7-hero ::selection { background: #f4d9cf38; color: #fffaf0; text-shadow: none; }
@@ -383,15 +379,54 @@
 .v7-hero h1 *::selection { background: transparent; color: #ffe0b5; text-shadow: none; }
 .v7-hero h1::-moz-selection,
 .v7-hero h1 *::-moz-selection { background: transparent; color: #ffe0b5; text-shadow: none; }
-footer.v7-footer { padding: 32px clamp(20px,3vw,64px) 0; }
-.v7-footer .footer-grid { max-width: 1440px; gap: clamp(24px,4vw,64px); }
-.v7-footer .footer-grid .logo { font-size: clamp(1.5rem,1.2rem + .4vw,1.875rem); }
-.v7-footer .footer-grid p { font-size: 1rem; line-height: 1.6; margin: 12px 0; }
-.v7-footer .footer-location { font-size: .875rem; line-height: 1.5; gap: 8px; align-items: flex-start; }
-.v7-footer .footer-location svg { flex-shrink: 0; margin-top: .2em; }
-.v7-footer .footer-grid h3 { font-size: 1rem; margin: 0 0 8px; }
-.v7-footer .footer-grid > div:not(:first-child) > a { font-size: clamp(1rem,.9rem + .15vw,1.125rem); line-height: 1.5; padding-block: 5px; margin-bottom: 2px; }
-.v7-footer .footer-bottom { max-width: 1440px; margin-top: 20px; padding-block: 16px; font-size: .875rem; line-height: 1.5; flex-wrap: wrap; }
+.v7-footer { background: var(--soft); color: var(--text); }
+[data-theme="dark"] .v7-footer { background: var(--surface); }
+
+footer.v7-footer {
+  padding: clamp(18px, 2vw, 24px) clamp(16px, 3vw, 48px) 0;
+}
+.v7-footer .footer-grid {
+  max-width: 1440px;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 16px clamp(12px, 2.5vw, 40px);
+}
+.v7-footer .footer-grid .logo { font-size: 1.25rem; }
+.v7-footer .logo .logo-mark { flex-basis: 28px; width: 28px; height: 28px; }
+.v7-footer .footer-grid > div:first-child p {
+  font-size: .875rem;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+.v7-footer .footer-location {
+  font-size: .8125rem;
+  line-height: 1.4;
+  gap: 6px;
+  align-items: flex-start;
+}
+.v7-footer .footer-location svg { flex-shrink: 0; margin-top: .15em; }
+.v7-footer .footer-grid h3 { font-size: .9375rem; line-height: 1.4; margin: 0 0 4px; }
+.v7-footer .footer-grid > div:not(:first-child) > a {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding-block: 3px;
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.v7-footer .footer-bottom {
+  max-width: 1440px;
+  margin-top: 12px;
+  padding-block: 10px;
+  gap: 4px 16px;
+  flex-flow: row wrap;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  .v7-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v7-footer .footer-grid > div:first-child { grid-column: 1 / -1; }
+}
 
 .v7-page h1, .v7-page h2, .landlord-signup h1, .landlord-signup h2 {
   font-family: "Fraunces", Georgia, serif;
@@ -602,7 +637,7 @@ footer.v7-footer { padding: 32px clamp(20px,3vw,64px) 0; }
   .v7-hero-row { align-items: start; }
   .v7-hero-actions { gap: 10px 16px; }
   .v7-hero-actions .v7-button { min-height: 47px; padding-inline: 12px; }
-  .v7-statement ul, .v7-footer .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .v7-statement ul { grid-template-columns: minmax(0, 1fr); }
   .v7-city-card { position: relative; top: auto; }
   .v7-city-content { align-items: start; flex-direction: column; }
   .v7-phone { min-width: min(245px, 100%); }

@@ -22,7 +22,6 @@ import {
   Globe,
   CalendarDays,
   GraduationCap,
-  MessageCircle, Compass, Settings,
 } from "lucide-react";
 import type { Property } from "../../shared/types";
 import {
@@ -64,9 +63,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const onMap = pathname === "/map";
   const propertyDetails = pathname.startsWith("/properties/");
   const savedMap = onMap && new URLSearchParams(search).get("tab") === "saved";
-  const landlordSignup = pathname === "/register" && new URLSearchParams(search).get("role") === "landlord";
-  const editorial = landing || propertyDetails || landlordSignup || ["/start", "/map", "/safety", "/landlords", "/about", "/bookings", "/login", "/register"].includes(pathname);
-  const landlordPath = profile?.role === "landlord" ? "/listings/new" : "/landlords";
+  const mapActive = (onMap && !savedMap) || propertyDetails || pathname === "/browse";
+  const savedActive = savedMap || pathname === "/saved";
   useEffect(() => {
     setMenu(false);
   }, [pathname]);
@@ -124,25 +122,11 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label="Main navigation"
             onClick={() => setMenu(false)}
           >
-            {editorial ? <>
-              <Link to="/map" className={(onMap && !savedMap) || propertyDetails ? "active" : undefined} aria-current={(onMap && !savedMap) || propertyDetails ? "page" : undefined}>Map</Link>
-              <NavLink to="/safety">Safety</NavLink>
-              <NavLink to="/landlords">For landlords</NavLink>
-              <Link to="/map?tab=saved" className={savedMap ? "active" : undefined} aria-current={savedMap ? "page" : undefined}><Heart size={17} />Saved</Link>
-              <Link className="mobile-nav-action" to="/start">Start <ArrowRight size={15} /></Link>
-            </> : <>
-              <NavLink to="/" end><House size={17} />Home</NavLink>
-              <NavLink to="/messages"><MessageCircle size={17} />Messages</NavLink>
-              <NavLink to="/browse"><Compass size={17} />Discover</NavLink>
-              <Link to="/map?tab=saved"><Heart size={17} />Saved</Link>
-              <NavLink to="/settings"><Settings size={17} />Settings</NavLink>
-            <Link
-              className="mobile-nav-action"
-              to={landlordPath}
-            >
-              List your property <ArrowUpRight size={15} />
-            </Link>
-            </>}
+            <Link to="/map" className={mapActive ? "active" : undefined} aria-current={mapActive ? "page" : undefined}>Map</Link>
+            <NavLink to="/safety">Safety</NavLink>
+            <NavLink to="/landlords">For landlords</NavLink>
+            <Link to="/map?tab=saved" className={savedActive ? "active" : undefined} aria-current={savedActive ? "page" : undefined}><Heart size={17} />Saved</Link>
+            <Link className="mobile-nav-action" to="/start">Start <ArrowRight size={15} /></Link>
             {session && (
               <button
                 className="mobile-nav-action text-button"
@@ -179,11 +163,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 Log in
               </Link>
             )}
-            {editorial ? <Link className="button small nav-cta v7-start" to="/start">Start <ArrowRight size={16} /></Link> : (
-            <Link className="button small nav-cta" to={landlordPath}>
-              List your property <ArrowUpRight size={16} />
-            </Link>
-            )}
+            <Link className="button small nav-cta v7-start" to="/start">Start <ArrowRight size={16} /></Link>
             <button
               ref={menuButtonRef}
               aria-controls="primary-navigation"
@@ -198,11 +178,11 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <BackToTop />
-      {(!editorial || propertyDetails || ["/about", "/bookings", "/login", "/register"].includes(pathname)) && <DemoBanner />}
+      {!["/", "/start", "/map", "/safety", "/landlords"].includes(pathname) && <DemoBanner />}
       <main id="main" tabIndex={-1}>
         <PageMotion>{children}</PageMotion>
       </main>
-      <footer className={editorial ? "v7-footer" : undefined}>
+      <footer className="v7-footer">
         <div className="footer-grid">
           <div>
             <Logo />
@@ -216,14 +196,14 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div>
-            <h3>{editorial ? "Explore" : "Make yourself at home"}</h3>
-            <Link to={editorial ? "/map" : "/browse"}>Explore rentals</Link>
-            {editorial && <><Link to="/map">Map of homes</Link><Link to="/map?tab=saved">Saved homes</Link></>}
+            <h3>Explore</h3>
+            <Link to="/map">Explore rentals</Link>
+            <Link to="/map?tab=saved">Saved homes</Link>
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
           </div>
           <div>
-            <h3>{editorial ? "RabbitNest" : "For our community"}</h3>
+            <h3>RabbitNest</h3>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
             <Link to="/bookings">My Appointment</Link>
@@ -382,16 +362,18 @@ export function Empty({
   children,
   link,
   label,
+  primaryHeading = false,
 }: {
   title: string;
   children: ReactNode;
   link?: string;
   label?: string;
+  primaryHeading?: boolean;
 }) {
   return (
     <div className="empty">
       <img src="/rabbitnest.svg" alt="" width="40" height="40" />
-      <h2>{title}</h2>
+      {primaryHeading ? <h1>{title}</h1> : <h2>{title}</h2>}
       <p>{children}</p>
       {link && (
         <Link className="button" to={link}>

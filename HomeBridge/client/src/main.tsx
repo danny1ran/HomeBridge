@@ -17,6 +17,9 @@ import {
 const AuthPage = lazy(() =>
   import("./account-pages").then((m) => ({ default: m.AuthPage })),
 );
+const PasswordRecoveryPage = lazy(() =>
+  import("./password-recovery-page").then((m) => ({ default: m.PasswordRecoveryPage })),
+);
 const Dashboard = lazy(() =>
   import("./account-pages").then((m) => ({ default: m.Dashboard })),
 );
@@ -55,6 +58,8 @@ function ScrollReset() {
       "/safety": "Rental safety guide",
       "/login": "Log in",
       "/register": "Create your account",
+      "/forgot-password": "Request a password reset",
+      "/reset-password": "Set a new password",
       "/dashboard": "Your dashboard",
       "/bookings": "My Appointment",
       "/saved": "Favorites",
@@ -116,6 +121,8 @@ function App() {
               <Route path="/safety" element={<Safety />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage register />} />
+              <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
+              <Route path="/reset-password" element={<PasswordRecoveryPage reset />} />
               <Route
                 path="/dashboard"
                 element={

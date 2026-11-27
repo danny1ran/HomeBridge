@@ -36,6 +36,8 @@ export async function api<T = unknown>(
       ...options.headers,
     },
   });
+  if (r.headers.get("content-type")?.includes("text/html"))
+    throw new Error("RabbitNest could not reach its API. Please try again later.");
   const body = r.status === 204 ? null : await r.json().catch(() => null);
   if (!r.ok)
     throw new Error(
@@ -45,6 +47,7 @@ export async function api<T = unknown>(
 }
 const AuthContext = createContext<{
   session: Session | null;
+  recovering: boolean;
   profile: Profile | null;
   loading: boolean;
   error: string;
@@ -53,6 +56,7 @@ const AuthContext = createContext<{
   refreshSaved: () => Promise<void>;
 }>({
   session: null,
+  recovering: false,
   profile: null,
   loading: true,
   error: "",
@@ -65,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [profile, setProfile] = useState<Profile | null>(null),
     [loading, setLoading] = useState(configured),
     [error, setError] = useState("");
+  const [recovering, setRecovering] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   async function refreshSaved() {
     const rows = await api<{ property_id: string }[]>("/saved");
@@ -86,9 +91,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, s) => {
+    } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === "PASSWORD_RECOVERY" && s && window.location.pathname === "/reset-password")
+        setRecovering(true);
       if (!s) {
+        setRecovering(false);
         setProfile(null);
         setLoading(false);
         setError("");
@@ -121,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         session,
+        recovering,
         profile,
         loading,
         error,

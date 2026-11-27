@@ -7,7 +7,7 @@ import { filtersSchema } from "../../shared/validation";
 import { PropertyCard, PropertyImage } from "./components";
 import { api, configured, Loading, Notice, useAuth, useLoad } from "./lib";
 import { useLocalFavorites } from "./local-favorites";
-import { PropertyMap } from "./property-map";
+import { PropertyMap } from "./lazy-property-map";
 import { rentalMapAreas } from "./rental-areas";
 
 const mapCities = ["North York", "Toronto", "Mississauga", "Hamilton", "Waterloo"];
@@ -35,14 +35,13 @@ export function RentalsMap() {
   const budget = Number.isInteger(parsedBudget) && parsedBudget >= 0 ? parsedBudget : null;
   const selectedRooms = params.getAll("room_type").filter(type => roomTypes.includes(type));
   const personalized = params.get("tab") === "for-you";
-  const allView = params.get("tab") === "all";
   const move = params.get("move") ?? "";
   const campus = params.get("campus") ?? "";
   const filterKeys = ["city", "university", "min", "max", "room_type", "bedrooms", "available", "sort"];
   const activeFilterCount = filterKeys.filter(key => key !== "sort" && Boolean(params.get(key))).length;
   const filtered = activeFilterCount > 0;
   const min = params.get("min")?.trim();
-  const university = params.get("university") ?? "";
+  const university = params.get("university") || (personalized ? campus : "");
   const bedrooms = params.get("bedrooms");
   const available = params.get("available") ?? "";
   const sort = params.get("sort") ?? "price-low";
@@ -58,7 +57,7 @@ export function RentalsMap() {
     .sort((a, b) => {
       if (sort === "newest") return b.created_at.localeCompare(a.created_at);
       if (sort === "price-high") return b.monthly_rent - a.monthly_rent;
-      return (move && !allView ? Number(a.available_from > move) - Number(b.available_from > move) : 0)
+      return (move && personalized ? Number(a.available_from > move) - Number(b.available_from > move) : 0)
         || a.monthly_rent - b.monthly_rent;
     });
   const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
@@ -141,7 +140,14 @@ export function RentalsMap() {
             <button type="button" aria-pressed={!savedOnly && !personalized} onClick={() => setSavedOnly(false)}>All</button>
             <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}>Saved</button>
           </nav>
-          {campus && !allView && <div className="v7-preference-chips"><span>UP TO ${budget?.toLocaleString("en-CA")}</span><span>{campus}</span>{selectedRooms.map(room => <span key={room}>{room}</span>)}<Link to="/start">Edit answers</Link></div>}
+          {campus && personalized && (
+            <div className="v7-preference-chips">
+              {budget !== null && <span>UP TO ${budget.toLocaleString("en-CA")}</span>}
+              <span>{university}</span>
+              {selectedRooms.map(room => <span key={room}>{room}</span>)}
+              <Link to="/start">Retake questionnaire</Link>
+            </div>
+          )}
           <button className="v7-map-search-link" type="button" aria-expanded={searchOpen} aria-controls="v7-map-filters" onClick={toggleSearch}>
             <span><strong>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</strong><small>Filter by city, budget, and room type</small></span>
             <ChevronDown size={17} aria-hidden="true" />
@@ -161,8 +167,8 @@ export function RentalsMap() {
                 </select>
               </label>
               <label>University
-                <select name="university" defaultValue={university}>
-                  <option value="">All universities</option>
+                <select name="university" defaultValue={params.get("university") ?? ""}>
+                  <option value="">{personalized && campus ? `Use my campus (${campus})` : "All universities"}</option>
                   {universities.map(name => <option key={name}>{name}</option>)}
                 </select>
               </label>

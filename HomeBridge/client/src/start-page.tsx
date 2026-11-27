@@ -42,7 +42,7 @@ const questions = [
 ];
 const hints = [
   "Choose your home time zone for planning viewings.",
-  "We look for homes in your campus city.",
+  "We look for homes near the campus you choose.",
   "Homes available by then will show first.",
   "Choose an amount, or release the slider to use your budget. Prices are in CAD.",
   "Choose a room type, or select any room type to keep your options open.",

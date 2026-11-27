@@ -162,6 +162,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             <ArrowRight size={17} />
           </button>
         </form>
+        {!register && <p className="auth-switch"><Link to="/forgot-password">Forgot your password?</Link></p>}
         <p className="auth-switch">
           {register ? "Already have an account?" : "New to RabbitNest?"}{" "}
           <Link

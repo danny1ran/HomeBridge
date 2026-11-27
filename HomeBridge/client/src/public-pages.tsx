@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { demoProperties } from "../../shared/demo";
 import type { Property, Slot } from "../../shared/types";
+import { timezone as timezoneSchema } from "../../shared/validation";
 import {
   api,
   configured,
@@ -43,7 +44,7 @@ import { FaqItem } from "./motion";
 import { ViewingWalkthrough } from "./viewing-walkthrough";
 import { LandingV7 } from "./landing-v7";
 import { EditorialHero, roomTypes } from "./v7-pages";
-import { PropertyMap } from "./property-map";
+import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
 
 export function Home() {
@@ -383,10 +384,25 @@ export function PropertyDetails() {
     ? state.mapReturnTo
     : "/map";
   const { id } = useParams();
+  return <PropertyDetailPage key={id} id={id} hash={hash} mapReturnTo={mapReturnTo} />;
+}
+
+function PropertyDetailPage({
+  id,
+  hash,
+  mapReturnTo,
+}: {
+  id: string | undefined;
+  hash: string;
+  mapReturnTo: string;
+}) {
+  const preferences = new URLSearchParams(mapReturnTo.split("?")[1]);
+  const preferredTimezone = timezoneSchema.safeParse(preferences.get("timezone"));
+  const requestedViewing = preferences.get("viewing");
   const [mapSelection, setMapSelection] = useState<{ pageId: string; homeId: string }>();
   const { profile } = useAuth();
   const nav = useNavigate();
-  const [viewing, setViewing] = useState("virtual"),
+  const [viewing, setViewing] = useState(requestedViewing === "In person" ? "in-person" : "virtual"),
     [selected, setSelected] = useState(""),
     [confirm, setConfirm] = useState(false),
     [busy, setBusy] = useState(false),
@@ -429,7 +445,7 @@ export function PropertyDetails() {
     return () => cancelAnimationFrame(frame);
   }, [hash, id, loading, p]);
   const tz =
-    profile?.preferred_timezone ||
+    (preferredTimezone.success ? preferredTimezone.data : profile?.preferred_timezone) ||
     Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function book() {
     setBusy(true);
@@ -505,7 +521,7 @@ export function PropertyDetails() {
                 {p.bedrooms === 1 ? "bedroom" : p.bedrooms ? "bedrooms" : ""}
               </span>
               <span>
-                <Bath /> {p.bathrooms} bathrooms
+                <Bath /> {p.bathrooms} {p.bathrooms === 1 ? "bathroom" : "bathrooms"}
               </span>
               <span>
                 <House /> {p.room_type}
@@ -820,7 +836,8 @@ export function NotFound() {
     <div className="page">
       <Empty
         title="This door doesn’t lead anywhere."
-        link="/browse"
+        primaryHeading
+        link="/map"
         label="Explore homes"
       >
         We couldn’t find that page. Let’s get you back to your home search.

@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 
+// A fictional winter day at 10:00 AM, 2:00 PM and 4:30 PM in Toronto.
+const sampleSlots = [
+  "2027-01-15T15:00:00Z",
+  "2027-01-15T19:00:00Z",
+  "2027-01-15T21:30:00Z",
+];
+
 /** Demonstrates the workflow without calling the booking API or storing data. */
 export function ViewingWalkthrough({
   title,
@@ -13,6 +20,20 @@ export function ViewingWalkthrough({
 }) {
   const [time, setTime] = useState("");
   const [step, setStep] = useState(0);
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, month: "short", day: "numeric" });
+  const torontoDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric" });
+  const baseDay = torontoDay.format(new Date(sampleSlots[0]));
+  const hours = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+  function formatSlot(instant: string) {
+    const date = new Date(instant);
+    const day = localDay.format(date);
+    return `${hours.format(date).toUpperCase()}${day === baseDay ? "" : ` (${day})`}`;
+  }
   return (
     <section className="viewing-demo" aria-labelledby="viewing-demo-title">
       <h4 id="viewing-demo-title">Try the viewing journey</h4>
@@ -32,9 +53,9 @@ export function ViewingWalkthrough({
         {step === 0 ? (
           <>
             <h5>1. Choose an example time</h5>
-            <p>Example day · displayed in {timezone}</p>
+            <p>Example day in Toronto: {baseDay} · times shown in {timezone}</p>
             <div className="slots">
-              {["10:00 AM", "2:00 PM", "4:30 PM"].map((value) => (
+              {sampleSlots.map((value) => (
                 <button
                   type="button"
                   key={value}
@@ -42,7 +63,7 @@ export function ViewingWalkthrough({
                   className={time === value ? "selected" : ""}
                   onClick={() => setTime(value)}
                 >
-                  {value}
+                  {formatSlot(value)}
                 </button>
               ))}
             </div>
@@ -70,7 +91,7 @@ export function ViewingWalkthrough({
               <div>
                 <dt>Example time</dt>
                 <dd>
-                  {time} · {timezone}
+                  {formatSlot(time)} · {timezone}
                 </dd>
               </div>
             </dl>
@@ -102,7 +123,7 @@ export function ViewingWalkthrough({
                 <strong>Example appointment card</strong>
                 <span>{title}</span>
                 <span>
-                  {viewing === "virtual" ? "Virtual" : "In person"} · {time}
+                  {viewing === "virtual" ? "Virtual" : "In person"} · {formatSlot(time)}
                 </span>
                 <small>Preview only — not saved or confirmed</small>
               </div>

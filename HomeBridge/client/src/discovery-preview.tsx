@@ -11,7 +11,7 @@ import {
 import type { Property } from "../../shared/types";
 import { PropertyImage } from "./components";
 import { money } from "./lib";
-import { PropertyMap } from "./property-map";
+import { PropertyMap } from "./lazy-property-map";
 
 export function DiscoveryPreview({
   properties,

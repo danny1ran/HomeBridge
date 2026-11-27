@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { Property } from "../../shared/types";
 import { PropertyCard, PropertyImage } from "./components";
 import { money } from "./lib";
-import { PropertyMap } from "./property-map";
+import { PropertyMap } from "./lazy-property-map";
 
 export const rentalMapAreas = [
   { city: "Waterloo", campuses: "University of Waterloo · Wilfrid Laurier University", point: [43.465, -80.52] },
