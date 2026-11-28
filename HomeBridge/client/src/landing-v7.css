@@ -96,7 +96,7 @@
   line-height: 1.15;
 }
 .v7-label {
-  font: 600 .72rem/1.5 ui-monospace, monospace;
+  font: 600 .72rem/1.5 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   letter-spacing: .14em;
   text-transform: uppercase;
   margin: 0;
@@ -196,7 +196,7 @@
   justify-items: center;
   writing-mode: vertical-rl;
   color: var(--text);
-  font: 600 .65rem ui-monospace, monospace;
+  font: 600 .65rem ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -257,7 +257,7 @@
   font: 400 clamp(1.15rem, .9rem + 1vw, 1.8rem)/1.2 var(--v7-display);
 }
 .v7-steps button:hover, .v7-steps button[aria-expanded="true"] { color: var(--text); }
-.v7-step-number { color: var(--v7-accent-ink); font: .75rem ui-monospace, monospace; }
+.v7-step-number { color: var(--v7-accent-ink); font: .75rem ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
 .v7-steps p { margin: 6px 0 4px 44px; color: var(--muted); }
 .v7-phone-wrap { margin: 0; display: grid; justify-items: center; gap: 14px; }
 .v7-phone-wrap figcaption { color: var(--muted); font-size: .75rem; }
