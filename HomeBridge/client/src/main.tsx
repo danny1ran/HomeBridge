@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
 import { Landlords, RentalsMap } from "./v7-pages";
+const PlanPage = lazy(() => import("./plan-page").then((m) => ({ default: m.PlanPage })));
 import {
   Home,
   Browse,
@@ -52,7 +53,7 @@ function ScrollReset() {
       "/": "Find your next home",
       "/browse": "Explore student homes",
       "/map": "Map of student homes",
-      "/start": "Find your home",
+      "/start": "Build your plan",
       "/landlords": "List your rental",
       "/about": "About us",
       "/safety": "Rental safety guide",
@@ -75,6 +76,8 @@ function ScrollReset() {
         ? "Property details"
         : pathname.endsWith("/availability")
           ? "Viewing availability"
+          : /^\/u\/[a-z]+$/.test(pathname)
+            ? "Your plan"
           : pathname.endsWith("/edit")
             ? "Edit your listing"
             : "Page not found");
@@ -114,6 +117,7 @@ function App() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/browse" element={<Browse />} />
               <Route path="/start" element={<StartPage />} />
+              <Route path="/u/:uni" element={<PlanPage />} />
               <Route path="/map" element={<RentalsMap />} />
               <Route path="/landlords" element={<Landlords />} />
               <Route path="/properties/:id" element={<PropertyDetails />} />

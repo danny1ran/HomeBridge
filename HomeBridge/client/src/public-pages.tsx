@@ -44,6 +44,7 @@ import { FaqItem } from "./motion";
 import { ViewingWalkthrough } from "./viewing-walkthrough";
 import { LandingV7 } from "./landing-v7";
 import { EditorialHero, roomTypes } from "./v7-pages";
+import { PlanReturnLink } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
 
@@ -477,7 +478,10 @@ function PropertyDetailPage({
     <>
       <div className="property-discover-page">
         <header className="rental-detail-header">
-          <Link to={mapReturnTo} className="rental-back-link">← Back to map</Link>
+          <div className="v7-back-row">
+            <Link to={mapReturnTo} className="rental-back-link">← Back to map</Link>
+            <PlanReturnLink />
+          </div>
           <div className="rental-heading-row">
             <div>
               <p className="eyebrow">{p.city} · {p.room_type}</p>

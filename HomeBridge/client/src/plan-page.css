@@ -1,0 +1,363 @@
+/* My plan (/u/:uni). Built only from the v7 tokens and patterns in landing-v7.css:
+   the photo hero, the hairline rows, the numbered serif steps. No new colours or fonts. */
+
+.v7-plan-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The hero is the homepage hero with one still photo, below the standard header. */
+.v7-plan-hero {
+  min-height: max(560px, calc(100svh - 132px));
+  padding-block: clamp(56px, 8vw, 104px) clamp(30px, 4vw, 52px);
+}
+/* The page's own ink, kept so the facts can leave the photo on a phone. */
+.v7-plan {
+  --page-text: var(--text);
+  --page-muted: var(--muted);
+  --page-line: var(--line);
+  --page-accent: var(--v7-accent-ink);
+}
+.v7-plan-hero {
+  align-content: end;
+  row-gap: clamp(22px, 3vw, 34px);
+}
+.v7-plan-hero .v7-hero-images img {
+  animation: none;
+  opacity: 1;
+}
+/* Text runs higher up the photo here than on the homepage, so the shadow starts higher. */
+.v7-plan-hero::before {
+  background: linear-gradient(
+    180deg,
+    #0c141c40 0%,
+    #0c141c8c 30%,
+    #0c141cc4 62%,
+    #0c141ce6 100%
+  );
+}
+.v7-landing .v7-plan-hero h1 {
+  max-width: 15ch;
+  font-size: clamp(2.9rem, 1rem + 6.6vw, 8.25rem);
+}
+.v7-landing .v7-plan-hero h1[data-long] {
+  max-width: 19ch;
+  font-size: clamp(2.5rem, 1rem + 4.8vw, 6rem);
+}
+
+.v7-plan-facts {
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px clamp(20px, 4vw, 56px);
+  color: var(--text);
+}
+.v7-plan-facts li {
+  min-width: 0;
+}
+.v7-plan-facts .v7-label {
+  display: block;
+  color: var(--v7-accent-ink);
+}
+.v7-plan-facts strong {
+  display: block;
+  margin: 8px 0;
+  font: 300 clamp(1.8rem, 1.2rem + 1.5vw, 2.7rem)/1.12 var(--v7-display);
+  letter-spacing: -0.025em;
+}
+.v7-plan-facts strong small {
+  font:
+    400 0.95rem/1.4 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  color: inherit;
+  white-space: nowrap;
+}
+.v7-plan-facts p {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.v7-plan-facts a,
+.v7-plan-tasks a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Stages: the homepage's numbered serif steps, with a checklist inside the open one. */
+.v7-plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 7vw, 100px);
+  align-items: start;
+}
+.v7-plan-intro h2 {
+  margin: 18px 0 20px;
+  text-wrap: balance;
+}
+.v7-plan-progress {
+  margin: 0;
+  color: var(--muted);
+}
+.v7-plan-steps > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.v7-plan-now {
+  display: inline-block;
+  margin-inline-start: 14px;
+  vertical-align: middle;
+}
+.v7-plan-tasks {
+  list-style: none;
+  margin: 8px 0 10px 44px;
+  padding: 0;
+}
+.v7-plan-tasks > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 11px 0;
+}
+/* Drawn, not native: Chrome fills an unticked box grey when the accent is light (dark mode). */
+.v7-plan-tasks input[type="checkbox"] {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 3px;
+  background: transparent center / 16px 16px no-repeat;
+  cursor: pointer;
+}
+.v7-plan-tasks input[type="checkbox"]:checked {
+  border-color: var(--button);
+  background-color: var(--button);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .v7-plan-tasks input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2314213d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+.v7-plan-tasks input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--v7-accent-ink);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  .v7-plan-tasks input[type="checkbox"] {
+    appearance: auto;
+  }
+}
+.v7-plan-tasks label {
+  display: block;
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.v7-plan-tasks input:checked + div label {
+  color: var(--muted);
+}
+.v7-plan-tasks summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.v7-plan-tasks summary::-webkit-details-marker {
+  display: none;
+}
+.v7-plan-tasks summary:hover {
+  color: var(--text);
+}
+.v7-plan-tasks details[open] summary {
+  color: var(--text);
+}
+.v7-plan-tasks details p {
+  margin: 4px 0 8px;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.v7-plan-source {
+  font-size: 0.85em;
+}
+.v7-plan-facts .v7-plan-source {
+  font-size: 1em;
+}
+.v7-landing .v7-plan-tasks :is(input, summary):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Three plain links, set like the city names. */
+.v7-plan-next {
+  padding-block: clamp(56px, 9vw, 120px);
+}
+.v7-plan-next > .v7-label {
+  color: var(--v7-accent-ink);
+  margin-bottom: 18px;
+}
+.v7-plan-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.v7-plan-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 20px;
+  padding: clamp(18px, 2.4vw, 28px) 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.v7-plan-links strong {
+  font: 300 clamp(2rem, 1.1rem + 3vw, 4rem)/1.12 var(--v7-display);
+  letter-spacing: -0.035em;
+}
+.v7-plan-links span {
+  grid-column: 1;
+  color: var(--muted);
+}
+.v7-plan-links svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.v7-plan-links a:hover strong {
+  color: var(--v7-accent-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v7-plan-links svg {
+    transition: transform 212.4ms ease;
+  }
+  .v7-plan-links a:hover svg {
+    transform: translateX(3px);
+  }
+}
+@media (max-width: 900px) {
+  .v7-plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  /* On a phone the photo holds only the headline and the one action;
+     the three facts follow on the paper as hairline rows, sources set small. */
+  .v7-plan-hero {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .v7-plan-hero::before,
+  .v7-plan-hero::after {
+    content: none;
+  }
+  .v7-plan-head {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: min(540px, calc(100svh - 170px));
+    padding-block: 44px 34px;
+  }
+  .v7-plan-head::before,
+  .v7-plan-head::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .v7-plan-head::before {
+    background: linear-gradient(
+      180deg,
+      #0c141c33 0%,
+      #0c141c66 40%,
+      #0c141cd9 100%
+    );
+  }
+  .v7-plan-head::after {
+    background: linear-gradient(
+      180deg,
+      #14213db8 0%,
+      #14213d55 28%,
+      #14213dcf 55%,
+      #14213dfa 100%
+    );
+    opacity: 0;
+  }
+  [data-theme="dark"] .v7-plan-head::before {
+    opacity: 0;
+  }
+  [data-theme="dark"] .v7-plan-head::after {
+    opacity: 1;
+  }
+  .v7-plan-facts-wrap {
+    --text: var(--page-text);
+    --line: var(--page-line);
+    --v7-accent-ink: var(--page-accent);
+    color: var(--text);
+    padding-block: 10px 0;
+  }
+  .v7-plan-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  .v7-plan-facts li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .v7-plan-facts li:last-child {
+    border-bottom: 0;
+  }
+  .v7-plan-facts strong {
+    margin: 6px 0 4px;
+    font-size: 1.75rem;
+  }
+  .v7-plan-facts p {
+    color: var(--page-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .v7-plan-facts strong small {
+    white-space: normal;
+  }
+  .v7-plan-tasks {
+    margin-inline-start: 0;
+  }
+  .v7-plan-now {
+    display: block;
+    margin: 4px 0 0;
+  }
+}
+
+/* Phones: the client's floating "Back to top" button sits over the footer's last
+   line once you reach the end of a plan page. Give that line room to clear it. */
+@media (max-width: 600px) {
+  body:has(.v7-plan) .v7-footer .footer-bottom {
+    padding-bottom: 72px;
+  }
+}
