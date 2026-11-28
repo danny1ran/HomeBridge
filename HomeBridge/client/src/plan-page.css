@@ -354,6 +354,474 @@
   }
 }
 
+/* ---------- The three pages My plan links to: housing, scam check, housemates ----------
+   They open with the client's navy editorial band (as /safety, /about and /landlords do),
+   so only My plan and the homepage carry a photo. Below it: the label + serif heading
+   column, hairline rows, and the map list's compact home row. No new colours or fonts. */
+
+/* The band's text lines up with the page's content instead of the narrow /safety column. */
+.v7-plan-band {
+  padding: clamp(46px, 6vw, 90px) 0 clamp(46px, 6vw, 84px);
+}
+.v7-plan-band[data-card] {
+  padding-bottom: clamp(96px, 9vw, 135px);
+}
+.v7-plan-band > .v7-wrap {
+  width: min(100% - clamp(36px, 8vw, 112px), 1200px);
+}
+.v7-plan-band .v7-label a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.v7-landing .v7-plan-band h1 {
+  max-width: 20ch;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.v7-plan-band h1 em {
+  display: block;
+  color: var(--v7-rose);
+  font-weight: 400;
+}
+
+/* The scam check sits in a card that overlaps the band, like the /safety card. */
+.v7-plan-card-wrap {
+  position: relative;
+  margin-top: -58px;
+  padding-bottom: clamp(56px, 8vw, 104px);
+}
+.v7-plan-card {
+  max-width: 760px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+/* Under the band, section headings step down to the FAQ size: the band carries the page title. */
+.v7-plan-sub {
+  padding-block: clamp(56px, 8vw, 104px);
+}
+.v7-landing .v7-plan-sub h2 {
+  font-size: clamp(2rem, 1.2rem + 2.5vw, 3.3rem);
+}
+
+.v7-plan-intro .v7-label {
+  color: var(--v7-accent-ink);
+}
+.v7-plan-progress a,
+.v7-plan-quiet a,
+.v7-plan-res a,
+.v7-plan-signs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Residences: hairline rows, the name in the serif. */
+.v7-plan-res {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.v7-plan-res > li {
+  display: grid;
+  gap: 6px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.v7-plan-res strong {
+  font: 400 clamp(1.25rem, 1rem + 0.8vw, 1.7rem)/1.2 var(--v7-display);
+  letter-spacing: -0.01em;
+}
+.v7-plan-res span {
+  color: var(--text);
+}
+.v7-plan-res .v7-plan-source {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.v7-plan-more summary,
+.v7-plan-text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.v7-plan-more summary::-webkit-details-marker {
+  display: none;
+}
+.v7-plan-more summary:hover,
+.v7-plan-text-button:hover,
+.v7-plan-more[open] summary {
+  color: var(--text);
+}
+.v7-plan-more[open] summary {
+  margin-bottom: 4px;
+}
+.v7-plan-more .v7-plan-res > li:first-child {
+  border-top: 1px solid var(--line);
+}
+
+/* Homes nearby: the client's PropertyCard, set as the compact row it is on /map. */
+.v7-plan-near {
+  padding-block: clamp(65px, 10vw, 145px);
+}
+
+/* "Choose budget and room type": the client's budget and room-type questions, one line until opened. */
+.v7-plan-narrow {
+  margin-top: 6px;
+}
+.v7-plan-narrow .v7-plan-fields {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.v7-plan-narrow .v7-plan-fields label:first-child {
+  grid-column: auto;
+}
+.v7-plan-narrow .v7-plan-fields .v7-plan-progress {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+.v7-plan-narrow .v7-plan-text-button {
+  min-height: 32px;
+}
+.v7-plan-homes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.v7-plan-homes > li {
+  border-top: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.v7-plan-homes .property-card {
+  display: grid;
+  grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+  gap: 18px;
+  position: relative;
+  padding: 16px 0 8px;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+.v7-plan-homes .property-image {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+.v7-plan-homes .property-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.2;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.v7-plan-homes .save-button {
+  inset: 16px 0 auto auto;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.v7-plan-homes .property-body {
+  min-width: 0;
+  padding: 0 56px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.v7-plan-homes .property-title {
+  font-family: var(--v7-display);
+  font-size: clamp(1.25rem, 1rem + 0.6vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.v7-plan-homes .property-bottom {
+  order: 1;
+  padding: 0;
+  border: 0;
+  margin: 4px 0 0;
+}
+.v7-plan-homes .property-bottom strong {
+  font-size: 1.125rem;
+}
+.v7-plan-homes .campus-label {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.v7-plan-homes
+  :is(
+    .property-location,
+    .property-meta,
+    .property-bottom .round-link,
+    .image-tag
+  ) {
+  display: none;
+}
+.v7-plan-homes li > p {
+  margin: 0 0 0 150px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.v7-plan-homes li > p .v7-label {
+  display: inline;
+  margin-inline-end: 10px;
+  color: var(--v7-accent-ink);
+}
+
+/* Forms: the client's fields, a navy button and a plain text button. */
+.v7-plan-form {
+  display: grid;
+  gap: 10px;
+}
+.v7-plan-form label {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.v7-plan-form textarea {
+  min-height: 11rem;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.v7-plan-form :is(input, select) {
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.v7-plan-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 6px;
+}
+.v7-landing .v7-plan-button {
+  min-height: 52px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--button);
+  color: var(--button-text);
+  font:
+    700 1rem/1.2 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.v7-landing .v7-plan-button:hover {
+  background: var(--button-hover);
+}
+.v7-landing .v7-plan-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.v7-landing
+  :is(
+    .v7-plan-form textarea,
+    .v7-plan-form input,
+    .v7-plan-form select,
+    .v7-plan-button,
+    .v7-plan-text-button,
+    .v7-plan-more summary,
+    .v7-plan-result
+  ):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.v7-plan-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.v7-plan-fields label:first-child,
+.v7-plan-fields .v7-plan-form-row {
+  grid-column: 1 / -1;
+}
+
+/* Scam check results. */
+.v7-plan-result {
+  margin-top: 30px;
+}
+.v7-plan-result:empty {
+  margin-top: 0;
+}
+.v7-plan-result h3 {
+  margin: 0 0 8px;
+  font: 400 clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem)/1.2 var(--v7-display);
+  letter-spacing: -0.015em;
+}
+.v7-plan-signs {
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.v7-plan-signs > li {
+  grid-template-columns: 2rem minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  padding: 12px 0 6px;
+}
+.v7-plan-signs .v7-step-number {
+  padding-top: 0.35em;
+}
+.v7-plan-sign {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.v7-plan-quiet {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Housemates: calm cards, the landlord page's surface and hairline. */
+.v7-plan-near-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 30px;
+  margin-bottom: clamp(26px, 4vw, 48px);
+}
+.v7-plan-near-head .v7-label {
+  color: var(--v7-accent-ink);
+  margin-bottom: 18px;
+}
+.v7-plan-near-head h2:focus {
+  outline: none;
+}
+.v7-plan-intro h2:focus {
+  outline: none;
+}
+.v7-plan-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+}
+.v7-plan-people > li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.v7-plan-people .v7-label {
+  color: var(--v7-accent-ink);
+}
+.v7-plan-person-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin-bottom: 4px;
+}
+.v7-plan-people h3 {
+  margin: 0;
+  font: 400 clamp(1.9rem, 1.3rem + 1.4vw, 2.6rem)/1.1 var(--v7-display);
+  letter-spacing: -0.02em;
+}
+.v7-plan-people p {
+  margin: 0;
+  color: var(--text);
+}
+.v7-plan-people .v7-plan-person-about {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.v7-plan-nowrap {
+  white-space: nowrap;
+}
+.v7-plan-me {
+  border-style: dashed;
+}
+.v7-plan-person-actions {
+  display: flex;
+  gap: 20px;
+}
+
+/* /safety: one quiet link to the check, inside the hero line. */
+.v7-safety-check-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .v7-plan-people {
+    gap: 12px;
+  }
+  .v7-plan-people > li {
+    gap: 2px;
+    padding: 16px 18px;
+  }
+  .v7-plan-people h3 {
+    font-size: 1.65rem;
+  }
+  .v7-plan-people p {
+    line-height: 1.45;
+  }
+  .v7-plan-people .v7-plan-person-about {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .v7-plan-homes .property-card {
+    grid-template-columns: minmax(0, 92px) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .v7-plan-homes li > p {
+    margin-left: 104px;
+  }
+  .v7-plan-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v7-plan-form-row .v7-plan-button {
+    width: 100%;
+  }
+  .v7-safety-check-link {
+    white-space: normal;
+  }
+}
+
 /* Phones: the client's floating "Back to top" button sits over the footer's last
    line once you reach the end of a plan page. Give that line room to clear it. */
 @media (max-width: 600px) {
