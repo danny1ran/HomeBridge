@@ -254,7 +254,11 @@ export function PropertyCard({
 }) {
   const { profile, savedIds, refreshSaved } = useAuth();
   const location = useLocation();
-  const detailState = location.pathname === "/map" ? { mapReturnTo: `/map${location.search}` } : undefined;
+  const detailState = location.pathname === "/map"
+    ? { mapReturnTo: `/map${location.search}` }
+    : /^\/u\/[a-z]+\/housing$/.test(location.pathname)
+      ? { mapReturnTo: location.pathname }
+      : undefined;
   const localFavorites = useLocalFavorites();
   saved = saved || (!configured ? localFavorites.includes(p.id) : savedIds.includes(p.id));
   const nav = useNavigate();

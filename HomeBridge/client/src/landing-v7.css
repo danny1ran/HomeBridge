@@ -509,6 +509,8 @@ footer.v7-footer {
 .v7-map-list .save-button { inset: 7px 3px auto auto; background: var(--surface); }
 .v7-map-list .property-body { min-width: 0; padding: 0 34px 0 0; }
 .v7-map-list .property-title { font-family: var(--v7-display); font-size: 1rem; line-height: 1.25; margin: 0; letter-spacing: 0; }
+/* A home's own page sets its title in the same serif as the map list and the v7 page headings. */
+.rental-heading-row h1 { font-family: "Fraunces", Georgia, serif; font-weight: 450; letter-spacing: -.035em; }
 .v7-map-list .property-bottom { order: 1; padding: 0; border: 0; margin: 0; }
 .v7-map-list .property-bottom strong { font-size: .9rem; }
 .v7-map-list .campus-label { order: 2; margin: 4px 0 0; font-size: .72rem; }
@@ -724,3 +726,70 @@ footer.v7-footer {
   .v7-auth .auth-story { padding-block: 30px; }
   .v7-auth .auth-story > div { margin-top: 0; }
 }
+
+/* The personal plan on the homepage: the picker in the hero and the "what you get" section.
+   Same tokens, radii and type as the rest of v7. */
+.v7-plan-picker {
+  --field-bg: #fffaf2;
+  --field-text: #172d44;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+[data-theme="dark"] .v7-plan-picker { --field-bg: #1b2b49; --field-text: #f4ede0; }
+.v7-plan-picker label { display: grid; gap: 8px; min-width: 0; color: var(--text); }
+.v7-plan-picker select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 54px;
+  padding: 0 40px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background-color: var(--field-bg);
+  color: var(--field-text);
+  font: 600 1rem/1.2 "Instrument Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.v7-plan-picker label:first-child select { width: min(22rem, 100%); }
+.v7-plan-picker select:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.v7-plan-picker .v7-button { cursor: pointer; font-size: 1rem; }
+.v7-hero-row > .v7-underlined { margin-bottom: 15px; }
+
+.v7-plan-parts > li { padding: 16px 0; }
+.v7-plan-parts h3 {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 12px;
+  align-items: baseline;
+  margin: 0;
+  color: var(--text);
+  font: 400 clamp(1.15rem, .9rem + 1vw, 1.8rem)/1.2 var(--v7-display);
+  letter-spacing: 0;
+}
+.v7-plan-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 640px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+/* The statement block that used to space the cities is gone, so they carry their own top space. */
+.v7-cities { padding-top: clamp(56px, 9vw, 120px); }
+/* Five city panels, a little shorter, so the page is fewer screens. */
+.v7-city-card { min-height: clamp(280px, 48svh, 460px); }
+@media (max-width: 900px) {
+  .v7-plan-photo { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 600px) {
+  .v7-plan-picker, .v7-plan-picker label, .v7-plan-picker label:first-child select { width: 100%; }
+  .v7-plan-picker .v7-button { width: 100%; min-height: 54px; }
+  .v7-hero-row > .v7-underlined { margin-bottom: 0; }
+}
+
+/* One quiet way back to the student's plan on the client's own pages (/map, a home's page),
+   set like their "← Back to map" link. Shown only when a plan is saved in this browser. */
+.v7-back-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; }
+.v7-map-sidebar .v7-map-plan-link { margin-bottom: 4px; }
