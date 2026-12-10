@@ -542,6 +542,12 @@ footer.v7-footer {
 .v7-map-city-badge > span { padding: 5px 7px; display: grid; line-height: 1.15; }
 .v7-map-city-badge small { color: var(--muted); font-size: 10px; }
 .v7-map-city-marker:focus-visible, .v7-map-cities button:focus-visible { outline: 2px solid var(--discovery-blue); outline-offset: -2px; }
+/* Phones: the list panel's Filters button sits right above the map, so the map toolbar does not repeat it,
+   and the city row fades at its edge to show that it scrolls. */
+@media (max-width: 900px) {
+  .v7-map-filter-toggle { display: none; }
+  .v7-map-cities { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+}
 /* Scale the rental reading panel with the viewport on large desktop displays.
    Keep the 40/60 list-map split and cap sizes for very wide 4K windows. */
 @media (min-width: 1440px) {
@@ -723,11 +729,4 @@ footer.v7-footer {
   .v7-about-landlords { align-items: flex-start; flex-direction: column; }
   .v7-auth .auth-story { padding-block: 30px; }
   .v7-auth .auth-story > div { margin-top: 0; }
-}
-
-/* Phones: the list panel's Filters button sits right above the map, so the map toolbar does not repeat it,
-   and the city row fades at its edge to show that it scrolls. */
-@media (max-width: 900px) {
-  .v7-map-filter-toggle { display: none; }
-  .v7-map-cities { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 }
