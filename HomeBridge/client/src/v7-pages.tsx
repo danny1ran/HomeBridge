@@ -9,6 +9,7 @@ import { api, configured, Loading, Notice, useAuth, useLoad } from "./lib";
 import { useLocalFavorites } from "./local-favorites";
 import { PropertyMap } from "./lazy-property-map";
 import { rentalMapAreas } from "./rental-areas";
+import { PlanReturnLink } from "./plan-return";
 
 const mapCities = ["North York", "Toronto", "Mississauga", "Hamilton", "Waterloo"];
 export const roomTypes = ["Private room", "Shared room", "Studio", "Entire apartment"];
@@ -134,6 +135,7 @@ export function RentalsMap() {
     <div className="v7-page v7-map-workspace">
       <section className="v7-map-sidebar" aria-labelledby="v7-map-title" data-search-open={searchOpen}>
         <div className="v7-map-sidebar-top">
+          <PlanReturnLink className="v7-map-plan-link" />
           <h1 id="v7-map-title">{savedOnly ? "Saved homes" : city ? `Homes in ${city}` : "Homes in Ontario"}</h1>
           <nav className="v7-map-tabs" aria-label="Rental views">
             {campus && <button type="button" aria-pressed={personalized} onClick={() => setParams(current => { const query = new URLSearchParams(current); query.set("tab", "for-you"); return query; })}>For you</button>}

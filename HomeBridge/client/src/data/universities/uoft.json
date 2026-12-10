@@ -1,0 +1,631 @@
+{
+  "id": "uoft",
+  "name": "University of Toronto",
+  "short": "U of T",
+  "campus": "St. George",
+  "city": "Toronto",
+  "centroid": {
+    "lat": 43.6629,
+    "lng": -79.3957
+  },
+  "accent": "#1E3765",
+  "accent_source": "https://archive.brand.utoronto.ca/guidelines/",
+  "official": {
+    "housing_url": "https://studentlife.utoronto.ca/department/housing/",
+    "off_campus_url": "https://www.studentlife.utoronto.ca/service/off-campus-housing-finder/",
+    "international_office_url": "https://internationalexperience.utoronto.ca/"
+  },
+  "levels": [
+    "undergrad",
+    "masters",
+    "phd",
+    "exchange"
+  ],
+  "residences": [
+    {
+      "name": "CampusOne Student Residence",
+      "for_levels": [],
+      "type": "suite",
+      "room_types": [
+        "2-bed to 5-bed suites (shared bathrooms)"
+      ],
+      "fee_text": "$29,089 - $33,965 for 12 months including meal plans (Sept 2026 - Aug 2027 occupancy; meal plan figures are 2025-26)",
+      "meal_plan": "required",
+      "how_to_apply": "See live-campusone.ca (linked from the official U of T fee comparison page).",
+      "deadline_text": null,
+      "lat": 43.6582,
+      "lng": -79.3984,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Who it is for by level is not stated on the official pages checked; confirm with the residence."
+    },
+    {
+      "name": "Chestnut Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double"
+      ],
+      "fee_text": "$22,858 - $27,120 per academic year (2026-27, Sept-April) including meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6545,
+      "lng": -79.3858,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Modified dormitory; open to students from all U of T faculties and colleges (future.utoronto.ca)."
+    },
+    {
+      "name": "Graduate House",
+      "for_levels": [
+        "masters",
+        "phd"
+      ],
+      "type": "graduate",
+      "room_types": [
+        "regular single",
+        "regular double",
+        "premium single"
+      ],
+      "fee_text": "$957.62/month - $1,477.20/month; $13,491.48 - $16,356.52 for Sept 1, 2025 - Aug 23, 2026 (latest year shown on the U of T comparison page; 2026-27 rates not verified); $350 application fee; $1,650 confirmation deposit",
+      "meal_plan": "none",
+      "how_to_apply": "Online residence application through the StarRez portal; application is complete only once the $350 application fee is paid.",
+      "deadline_text": "Graduate residences 2026-27: application window January 15, 2026 - December 2027; offers June - August 2026.",
+      "lat": 43.6627,
+      "lng": -79.4011,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Reserved for master's and doctoral students and second-entry professional faculties (dentistry, law, medicine, nursing, pharmacy), per https://gradhouse.utoronto.ca/prospective-students (also the source for room types and the StarRez application). No meal plan (kitchens; optional plans via U of T Food Services). Graduate House publishes a 2026-27 fee page at https://gradhouse.utoronto.ca/prospective-students/fees/ but it returned a server error on 2026-11-25, so those figures are not included."
+    },
+    {
+      "name": "Innis College Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "apartment",
+      "room_types": [
+        "standard single bedroom",
+        "premium single bedroom",
+        "double bedroom"
+      ],
+      "fee_text": "$9,000 - $17,500 per academic year (2026-27, Sept-April); no meal plan",
+      "meal_plan": "none",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6649,
+      "lng": -79.399,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Knox Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double"
+      ],
+      "fee_text": "$18,772 - $20,358 per academic year (2026-27, Sept-April) including meal plan; new-resident rates",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6617,
+      "lng": -79.3982,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Open to students from all U of T faculties and colleges (future.utoronto.ca)."
+    },
+    {
+      "name": "New College Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "economy double (bed over desk)",
+        "double",
+        "single"
+      ],
+      "fee_text": "$14,965 - $20,770 per academic year (2026-27, Sept-April) including meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6624,
+      "lng": -79.4004,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Oak House",
+      "for_levels": [
+        "undergrad",
+        "masters",
+        "phd"
+      ],
+      "type": "apartment",
+      "room_types": [
+        "dormitory single (economy/standard/premium)",
+        "suite single (economy/standard/premium)"
+      ],
+      "fee_text": "$24,335 - $29,700 (2026-27): dormitory rooms 8 months incl. meal plan; suite rooms 12-month stay, $2,368.99 - $2,521.78/month, no meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "Undergraduates: U of T Residence Portal (first-year or General Residence Application). Graduate students: graduate residences application on the Residence Portal.",
+      "deadline_text": "Graduate residences 2026-27: application window January 15, 2026 - December 2027; Oak House sends offers June - August 2026.",
+      "lat": 43.665,
+      "lng": -79.403,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Meal plan required for dormitory rooms only; suites have kitchens. Undergraduate and graduate students (Oak House is named among graduate residences on the dates page)."
+    },
+    {
+      "name": "St. Michael's College Residence",
+      "for_levels": [
+        "undergrad",
+        "masters",
+        "phd"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double",
+        "triple",
+        "economy single",
+        "economy double",
+        "graduate suite (Loretto Women's Residence)"
+      ],
+      "fee_text": "$18,035 - $24,538 per academic year (2026-27, Sept-April) including meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6665,
+      "lng": -79.3897,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "Graduate level only via the graduate suite in Loretto Women's Residence listed on the fee page."
+    },
+    {
+      "name": "Trinity College Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double",
+        "triple"
+      ],
+      "fee_text": "$22,668 - $25,068 per academic year (2026-27, Sept-April) including Trinity meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6652,
+      "lng": -79.3953,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "First-year and upper-year students (future.utoronto.ca)."
+    },
+    {
+      "name": "University College Residence (Morrison, Whitney, Sir Daniel Wilson halls)",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double (Whitney Hall only)"
+      ],
+      "fee_text": "$16,548 - $21,236 per academic year (2026-27, Sept-April) including meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.664,
+      "lng": -79.397,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Victoria College Residence (Annesley, Margaret Addison, Burwash, Rowell Jackman)",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double",
+        "triple",
+        "super single",
+        "economy loft double/triple",
+        "rooms with bath",
+        "limited apartments"
+      ],
+      "fee_text": "$15,800 - $23,819 per academic year (2026-27, Sept-April) including meal plan",
+      "meal_plan": "required",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.667,
+      "lng": -79.392,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25",
+      "note": "First-year and upper-year students (future.utoronto.ca)."
+    },
+    {
+      "name": "Woodsworth College Residence",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "apartment",
+      "room_types": [
+        "apartment bedroom"
+      ],
+      "fee_text": "Room fees: $14,615 per academic year (2026-27, Sept-April); no meal plan",
+      "meal_plan": "none",
+      "how_to_apply": "First-year: apply on the U of T Residence Portal (residence.utoronto.ca); first-year residence guarantee for new full-time first-year students. Upper-year: St. George General Residence Application on the same portal.",
+      "deadline_text": "First-year guarantee (fall 2027 entry): submit the Residence Portal application by March 31 and accept an offer of admission by June 1 (2027-28 guarantee page). Upper-year 2026-27: General Residence Application open March 1, 2026 - February 2027.",
+      "lat": 43.6672,
+      "lng": -79.4001,
+      "source_url": "https://studentlife.utoronto.ca/task/compare-u-of-t-residence-fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "University Family Housing (30 & 35 Charles Street West)",
+      "for_levels": [
+        "undergrad",
+        "masters",
+        "phd"
+      ],
+      "type": "family",
+      "room_types": [
+        "apartments: Standard, Updated Kitchen, Updated Kitchen and Bathroom (studio, 1- and 2-bedroom)"
+      ],
+      "fee_text": null,
+      "meal_plan": "none",
+      "how_to_apply": "Apply online via the 'Apply now' link on the UFH page, as early as possible; academic acceptance is needed only when an apartment is offered, and financial, immigration and family-status documents are required before an offer is confirmed. Full-time student families have priority (students with children for two-bedroom units); international students get priority.",
+      "deadline_text": "No deadline: applications accepted on an ongoing basis.",
+      "lat": 43.6687,
+      "lng": -79.3874,
+      "source_url": "https://universityfamilyhousing.utoronto.ca/applying-to-live-at-ufh-for-student-families/",
+      "checked_on": "2026-11-25",
+      "note": "Rent figures not published on the page checked."
+    }
+  ],
+  "campus_guide": [
+    {
+      "category": "library",
+      "name": "Robarts Library",
+      "what": "Main humanities and social sciences library, 130 St. George St.",
+      "lat": 43.6644,
+      "lng": -79.3994,
+      "source_url": "https://library.utoronto.ca/library/robarts",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "international office",
+      "name": "Centre for International Experience (Cumberland House)",
+      "what": "International student advising, immigration, UHIP and orientation; 33 St. George St.",
+      "lat": 43.6597,
+      "lng": -79.3966,
+      "source_url": "https://internationalexperience.utoronto.ca/contact-us",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "other",
+      "name": "Housing Services (Student Life)",
+      "what": "Off-campus housing advice, Off-Campus Housing Finder, URent workshops; 800 Bay St., 5th floor.",
+      "lat": 43.6609,
+      "lng": -79.3861,
+      "source_url": "https://studentlife.utoronto.ca/department/housing/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "health",
+      "name": "Health & Wellness Centre",
+      "what": "Student medical and mental health services; 700 Bay St. (floors 12 and 14).",
+      "lat": 43.6581,
+      "lng": -79.3858,
+      "source_url": "https://studentlife.utoronto.ca/department/health-wellness/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Royal Care Medical Centre",
+      "what": "Medical clinic, 295 College St.",
+      "lat": 43.65756,
+      "lng": -79.40127,
+      "source_url": "https://www.openstreetmap.org/node/2581991908",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Metro (Bloor St. W.)",
+      "what": "Supermarket, 425 Bloor St. W.",
+      "lat": 43.66618,
+      "lng": -79.40489,
+      "source_url": "https://www.openstreetmap.org/way/22199522",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "T&T Supermarket (College St.)",
+      "what": "Asian supermarket, 301 College St.",
+      "lat": 43.65746,
+      "lng": -79.40156,
+      "source_url": "https://www.openstreetmap.org/node/4625687051",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Shoppers Drug Mart (Bloor St. W.)",
+      "what": "Pharmacy, 236 Bloor St. W.",
+      "lat": 43.66831,
+      "lng": -79.39684,
+      "source_url": "https://www.openstreetmap.org/node/1314233495",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Discovery Pharmacy",
+      "what": "Pharmacy, 144 College St.",
+      "lat": 43.6599,
+      "lng": -79.39166,
+      "source_url": "https://www.openstreetmap.org/node/13149570906",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "CIBC (College St.)",
+      "what": "Bank branch, 268 College St.",
+      "lat": 43.6581,
+      "lng": -79.40045,
+      "source_url": "https://www.openstreetmap.org/node/207715089",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "BMO (Bloor St. W.)",
+      "what": "Bank branch, 242 Bloor St. W.",
+      "lat": 43.66824,
+      "lng": -79.39722,
+      "source_url": "https://www.openstreetmap.org/node/871501524",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Freedom Mobile (Bloor St. W.)",
+      "what": "Phone and SIM store, 344 Bloor St. W.",
+      "lat": 43.66669,
+      "lng": -79.4044,
+      "source_url": "https://www.openstreetmap.org/node/5353571921",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "iTech Mobile",
+      "what": "Phone shop, 296 College St.",
+      "lat": 43.65787,
+      "lng": -79.40155,
+      "source_url": "https://www.openstreetmap.org/node/2806099857",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "transit card",
+      "name": "Shoppers Drug Mart (College & University)",
+      "what": "PRESTO cards are sold at all Shoppers Drug Mart locations (TTC).",
+      "lat": 43.65892,
+      "lng": -79.39054,
+      "source_url": "https://www.ttc.ca/Fares-and-passes",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "transit card",
+      "name": "St. George station fare vending machines",
+      "what": "Buy a PRESTO card ($4) or load funds at fare vending machines in TTC subway stations.",
+      "lat": 43.66844,
+      "lng": -79.39884,
+      "source_url": "https://www.ttc.ca/Fares-and-passes",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Ideal Catering (food truck, St. George St.)",
+      "what": "Food truck on campus tagged halal in OpenStreetMap.",
+      "lat": 43.66289,
+      "lng": -79.39803,
+      "source_url": "https://www.openstreetmap.org/node/10900941547",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "The Halal Guys (Yonge St.)",
+      "what": "Halal Middle Eastern fast food, 563 Yonge St.",
+      "lat": 43.66521,
+      "lng": -79.38452,
+      "source_url": "https://www.openstreetmap.org/node/692160874",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Dear Saigon",
+      "what": "Vietnamese restaurant, 185 College St.",
+      "lat": 43.65883,
+      "lng": -79.39439,
+      "source_url": "https://www.openstreetmap.org/node/1155319537",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Pho Le Vietnamese Noodle Soup",
+      "what": "Pho restaurant, 51 Baldwin St.",
+      "lat": 43.65579,
+      "lng": -79.39394,
+      "source_url": "https://www.openstreetmap.org/node/11799852223",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Veda (campus)",
+      "what": "Indian fast food on campus.",
+      "lat": 43.65999,
+      "lng": -79.3953,
+      "source_url": "https://www.openstreetmap.org/node/2684503408",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Bhoj Indian Cuisine",
+      "what": "Indian restaurant, 673 Spadina Ave.",
+      "lat": 43.66459,
+      "lng": -79.40242,
+      "source_url": "https://www.openstreetmap.org/node/1403928431",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "transit": [
+    {
+      "stop": "St. George",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "Line 2 Bloor-Danforth"
+      ],
+      "lat": 43.66844,
+      "lng": -79.39884,
+      "source_url": "https://www.openstreetmap.org/node/34710071",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Museum",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.66685,
+      "lng": -79.39335,
+      "source_url": "https://www.openstreetmap.org/node/5320293827",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Queen's Park",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.65968,
+      "lng": -79.39019,
+      "source_url": "https://www.openstreetmap.org/node/280372903",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Spadina",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "Line 2 Bloor-Danforth"
+      ],
+      "lat": 43.66854,
+      "lng": -79.4047,
+      "source_url": "https://www.openstreetmap.org/node/5320293105",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Bay",
+      "mode": "subway",
+      "lines": [
+        "Line 2 Bloor-Danforth"
+      ],
+      "lat": 43.67019,
+      "lng": -79.39027,
+      "source_url": "https://www.openstreetmap.org/node/25991314",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "St. Patrick",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.65482,
+      "lng": -79.38827,
+      "source_url": "https://www.openstreetmap.org/node/26240971",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "College",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.66066,
+      "lng": -79.3828,
+      "source_url": "https://www.openstreetmap.org/node/34710078",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Wellesley",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.66552,
+      "lng": -79.3838,
+      "source_url": "https://www.openstreetmap.org/node/34710079",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "arrival_tips": [
+    {
+      "title": "First-year residence deadline is March 31",
+      "text": "New full-time first-year students are guaranteed residence if they apply on the U of T Residence Portal by March 31 and accept an offer of admission by June 1 (2027-28). You do not need an admission offer to apply.",
+      "source_url": "https://studentlife.utoronto.ca/task/1st-year-residence-guarantee/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Graduate students apply separately",
+      "text": "Graduate and second-entry students use the graduate residences application (Graduate House, Oak House and others); for 2026-27 offers went out June - August. The first-year guarantee does not cover graduate or family housing.",
+      "source_url": "https://studentlife.utoronto.ca/task/residence-application-dates-and-deadlines/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Family housing: apply as early as possible",
+      "text": "University Family Housing accepts applications on an ongoing basis through its online 'Apply now' form; international student families get priority, and Standard and Updated Kitchen apartments are increasingly limited.",
+      "source_url": "https://universityfamilyhousing.utoronto.ca/applying-to-live-at-ufh-for-student-families/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Use Housing Services for off-campus searches",
+      "text": "Student Life Housing Services (800 Bay St.) runs the Off-Campus Housing Finder, housing advice and URent workshops on safe, affordable rentals.",
+      "source_url": "https://studentlife.utoronto.ca/department/housing/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "UHIP health insurance is automatic",
+      "text": "Registered international and exchange students are automatically enrolled in UHIP (Sept 1 - Aug 31); new students can get bridge coverage from August 10 for urgent care. Your card is available from September 1.",
+      "source_url": "https://internationalexperience.utoronto.ca/international-student-services/university-health-insurance-plan-uhip",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Getting around on the TTC",
+      "text": "A PRESTO card costs $4 at subway fare machines or Shoppers Drug Mart; adult fare is $3.30, or tap a credit/debit card. Trips within two hours of your first tap are free. A Post-Secondary Student Monthly Pass is $128.15.",
+      "source_url": "https://www.ttc.ca/Fares-and-passes",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "attribution": [
+    "Housing facts: University of Toronto official pages (studentlife.utoronto.ca, future.utoronto.ca, gradhouse.utoronto.ca, universityfamilyhousing.utoronto.ca, internationalexperience.utoronto.ca), checked 2026-11-25",
+    "Fares and PRESTO outlets: Toronto Transit Commission (ttc.ca)",
+    "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL)",
+    "Residence coordinates are approximate, placed from the published street addresses"
+  ],
+  "gaps": [
+    "No official housing page found specifically for incoming exchange students; no residence is marked exchange.",
+    "CampusOne level eligibility not stated on official pages checked.",
+    "University Family Housing rents not published on the page checked (fee_text null).",
+    "Graduate House 2026-27 fees not verified: the official fee page (gradhouse.utoronto.ca/prospective-students/fees/) returned HTTP 500 on 2026-11-25; Sept 2025 - Aug 2026 figures from the U of T comparison page are shown instead, labelled with that year.",
+    "OSM halal tagging is sparse; only two places tagged halal near campus."
+  ]
+}

@@ -95,6 +95,7 @@
     bottom: calc(14px + env(safe-area-inset-bottom));
     box-shadow: var(--shadow);
   }
+  .rental-heading-row > .rental-book-mobile.button { right: 16px; width: auto; }
   .property-discover-page { padding-bottom: 72px; }
   #viewing-times { scroll-margin-top: 90px; }
 }

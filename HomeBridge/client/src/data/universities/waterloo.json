@@ -1,0 +1,629 @@
+{
+  "id": "waterloo",
+  "name": "University of Waterloo",
+  "short": "Waterloo",
+  "campus": "Main campus",
+  "city": "Waterloo, Ontario",
+  "centroid": {
+    "lat": 43.4723,
+    "lng": -80.5449
+  },
+  "accent": "#EAAB00",
+  "accent_source": "https://uwaterloo.ca/brand/how-express-our-brand/colour",
+  "official": {
+    "housing_url": "https://uwaterloo.ca/campus-housing/",
+    "off_campus_url": "https://uwaterloo.ca/off-campus-housing/",
+    "international_office_url": "https://uwaterloo.ca/international-experience/"
+  },
+  "levels": [
+    "undergrad",
+    "masters",
+    "phd",
+    "exchange"
+  ],
+  "residences": [
+    {
+      "name": "Village 1",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "interconnecting double",
+        "double"
+      ],
+      "fee_text": "2026/27: single $4,600 per term ($9,200 for 8 months); interconnecting double $4,390 per term ($8,780); double $4,127 per term ($8,254). Meal plan extra (8-month totals with Traditional B meal plan: $17,240 / $16,820 / $16,294).",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.47159,
+      "lng": -80.54999,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Listed in the first-year residence guarantee (first-year-transfer page). Coordinates from OSM (Student Village 1 Central Complex)."
+    },
+    {
+      "name": "Ron Eydt Village",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double"
+      ],
+      "fee_text": "2026/27: double $4,127 per term ($8,254 for 8 months); $16,294 for 8 months with Traditional B meal plan.",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.46955,
+      "lng": -80.55383,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Claudette Millar Hall",
+      "for_levels": [
+        "first-year",
+        "upper-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "semi-private double"
+      ],
+      "fee_text": "2026/27: single $5,046 per term ($10,092 for 8 months); semi-private double $4,808 per term ($9,616). With Traditional B meal plan: $18,132 / $17,656 for 8 months.",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement. Upper-year: Campus Housing Application (online portal): choose contract, roommates, building, room and bed, accept contract and pay $500 non-refundable deposit. Upper-year and exchange spots are not guaranteed.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.4703,
+      "lng": -80.53583,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Upper-year page: some limited traditional-style spots for upper-year students."
+    },
+    {
+      "name": "New Residence Building (opens 2027)",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double",
+        "single in 2-bedroom suite"
+      ],
+      "fee_text": "2026/27 published rates: traditional single $5,416 per term ($10,832 for 8 months); traditional double $5,048 per term ($10,096); suite single (2-bedroom suite) $5,908 per term ($11,817).",
+      "meal_plan": "optional",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": null,
+      "lng": null,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Fees page: meal plan optional but strongly recommended for traditional-style rooms. Has both traditional and suite rooms. Location not sourced, so coordinates are null."
+    },
+    {
+      "name": "Mackenzie King Village",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "suite",
+      "room_types": [
+        "single in 4-bedroom suite"
+      ],
+      "fee_text": "2026/27: $5,492 per term ($10,984 for 8 months); $17,864 for 8 months with optional Advantage C meal plan.",
+      "meal_plan": "optional",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.47136,
+      "lng": -80.55243,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "UW Place",
+      "for_levels": [
+        "first-year",
+        "upper-year",
+        "exchange",
+        "graduate"
+      ],
+      "type": "suite",
+      "room_types": [
+        "single in 2-bedroom suite",
+        "single in 3- or 4-bedroom suite",
+        "double in 2-bedroom suite"
+      ],
+      "fee_text": "2026/27: single (2-bed suite) $4,962 per term ($9,924 for 8 months); single (3- or 4-bed suite) $4,697 per term ($9,394); double (2-bed suite) $4,334 per term ($8,668). Meal plan optional.",
+      "meal_plan": "optional",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement. Upper-year/exchange/graduate: Campus Housing Application (online portal): choose contract, roommates, building, room and bed, accept contract and pay $500 non-refundable deposit. Upper-year and exchange spots are not guaranteed.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.4707,
+      "lng": -80.53516,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Upper-year and exchange students usually live here (upper-year page). Graduate pilot: some newly admitted grads in 3-bedroom apartments, fall 2026, 2-term non-renewable contract (graduate page)."
+    },
+    {
+      "name": "Minota Hagey Residence",
+      "for_levels": [
+        "first-year",
+        "upper-year"
+      ],
+      "type": "suite",
+      "room_types": [
+        "single"
+      ],
+      "fee_text": "2026/27: single $4,797 per term ($9,594 for 8 months); $16,474 with optional Advantage C meal plan.",
+      "meal_plan": "optional",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement. Upper-year: Campus Housing Application (online portal): choose contract, roommates, building, room and bed, accept contract and pay $500 non-refundable deposit. Upper-year and exchange spots are not guaranteed.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.46581,
+      "lng": -80.54255,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Fees page lists it under suite-style (meal plan optional); the upper-year page calls its spots traditional-style. Check before relying on the type."
+    },
+    {
+      "name": "Columbia Lake Village South",
+      "for_levels": [
+        "first-year",
+        "upper-year",
+        "exchange",
+        "graduate"
+      ],
+      "type": "suite",
+      "room_types": [
+        "single in 4-bedroom suite (townhouse)"
+      ],
+      "fee_text": "2026/27: single (4-bedroom suite) $4,387 per term ($8,774 for 8 months); $15,654 with optional Advantage C meal plan.",
+      "meal_plan": "optional",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement. Upper-year/exchange/graduate: Campus Housing Application (online portal): choose contract, roommates, building, room and bed, accept contract and pay $500 non-refundable deposit. Upper-year and exchange spots are not guaranteed.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.47077,
+      "lng": -80.56252,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Coordinates are approximate (OSM Columbia Lake Village Community Centre, 350 Columbia Street West)."
+    },
+    {
+      "name": "Columbia Lake Village North (graduate townhouses)",
+      "for_levels": [
+        "graduate"
+      ],
+      "type": "graduate",
+      "room_types": [
+        "single in 2-bedroom graduate townhouse"
+      ],
+      "fee_text": "2026/27: single $4,387 per term ($8,774 for 8 months); graduate students only.",
+      "meal_plan": "optional",
+      "how_to_apply": "Campus Housing Application for graduate students; $500 non-refundable deposit. CLV North is typically only for students who first lived in CLV South or UW Place for at least two terms. Newly admitted PhD students are guaranteed housing; most other grads are not.",
+      "deadline_text": "PhD housing guarantee, winter 2027 start: apply through the Campus Housing Application by October 1 (2026), 11:59 p.m. ET, selecting winter and spring 2027 (two-term package). Fall 2027 and winter 2028 deadlines not yet posted.",
+      "lat": 43.47077,
+      "lng": -80.56252,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Eligibility from the graduate-housing page (https://uwaterloo.ca/campus-housing/graduate-housing). Deadline from the PhD housing guarantee page (https://uwaterloo.ca/future-graduate-students/funding/living-costs-and-housing/phd-housing-guarantee), which offers CLV and UW Place single grad housing; students with a spouse or children are not covered. Coordinates approximate (CLV Community Centre)."
+    },
+    {
+      "name": "Columbia Lake Village North (family housing)",
+      "for_levels": [
+        "family"
+      ],
+      "type": "family",
+      "room_types": [
+        "2-bedroom family townhouse (unfurnished, up to 4 people)"
+      ],
+      "fee_text": "2026/27: $1,650 per month (family housing only).",
+      "meal_plan": null,
+      "how_to_apply": "Join the family housing waitlist through the Housing Hub; offers are first-come, first-served by vacancy and the waitlist does not guarantee an offer. After a conditional offer, submit family eligibility documents within one week and pay a non-refundable deposit (first month's fees).",
+      "deadline_text": null,
+      "lat": 43.47077,
+      "lng": -80.56252,
+      "source_url": "https://uwaterloo.ca/campus-housing/fees-contracts/residence",
+      "checked_on": "2026-11-25",
+      "note": "Fee from the fees page; application process and unit details (2 bedrooms, 1.5 baths, unfurnished, up to 4 people) from the family housing page (https://uwaterloo.ca/campus-housing/family-housing), re-checked 2026-11-25. That page's intro also says 'up to three family members', so confirm occupancy with Campus Housing."
+    },
+    {
+      "name": "Renison University College residence",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "traditional double",
+        "traditional single",
+        "link double",
+        "link single",
+        "single-occupancy double (very limited)"
+      ],
+      "fee_text": "2026-2027 (includes all-you-can-eat meal plan): traditional double $15,701 for 2 terms (Fall 2026 $9,415 + Winter/Spring 2027 $6,286); traditional single $17,311; link double $16,118; link single $17,523; single-occupancy double $18,103.",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.46892,
+      "lng": -80.54737,
+      "source_url": "https://uwaterloo.ca/renison-student-experience/node/51",
+      "checked_on": "2026-11-25",
+      "note": "Meal plan included in residence fees. Part of the first-year residence guarantee."
+    },
+    {
+      "name": "St. Jerome's University residences (J.R. Finn; Siegfried and Ryan Hall)",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "single",
+        "double"
+      ],
+      "fee_text": "2026-2027 (meal plan included): single $18,974.47 total (Fall $11,194.68 + Winter or Spring $7,779.79); double $17,374.47 total (Fall $10,394.68 + Winter or Spring $6,979.79).",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.46929,
+      "lng": -80.54668,
+      "source_url": "https://uwaterloo.ca/st-jeromes/facts-and-figures",
+      "checked_on": "2026-11-25",
+      "note": "Page: 'Meal plan required (included in residence fees)'. Part of the first-year residence guarantee."
+    },
+    {
+      "name": "United College residence",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "traditional double",
+        "double with ensuite",
+        "traditional single",
+        "single with ensuite"
+      ],
+      "fee_text": "2026-2027 (room and all-you-can-eat meal plan): double rooms $9,440 Fall 2026, $6,301 Winter or Spring 2027; traditional single $10,320 Fall / $6,890 Winter or Spring; single with ensuite $11,669 Fall / $7,787 Winter or Spring.",
+      "meal_plan": "required",
+      "how_to_apply": "New Student Residence Application (Campus Housing) after accepting your Offer of Admission; $500 non-refundable deposit. Part 2 is completed after placement.",
+      "deadline_text": "2026 entry: application open February 9 to June 8, 2026, 11:59 p.m. ET (application and deposit) for the first-year residence guarantee. Dates for 2027 entry not confirmed on the fetched page.",
+      "lat": 43.46765,
+      "lng": -80.54641,
+      "source_url": "https://uwaterloo.ca/united-college/live-at-united/undergraduate-residence/undergraduate-residence-fees",
+      "checked_on": "2026-11-25",
+      "note": "Meal plan included in fee. Part of the first-year residence guarantee."
+    },
+    {
+      "name": "Conrad Grebel University College residence",
+      "for_levels": [
+        "unspecified"
+      ],
+      "type": "traditional",
+      "room_types": [],
+      "fee_text": "2026-27: $16,320 for an 8-month contract; $8,160 for a 4-month contract.",
+      "meal_plan": null,
+      "how_to_apply": "Apply directly to Conrad Grebel (not part of the Waterloo first-year residence guarantee). Application page not fetched.",
+      "deadline_text": null,
+      "lat": 43.46708,
+      "lng": -80.5454,
+      "source_url": "https://uwaterloo.ca/grebel/housing-student-life/current-students/fees",
+      "checked_on": "2026-11-25",
+      "note": "Room types and meal plan rules not stated on the fees page."
+    },
+    {
+      "name": "Conrad Grebel University College apartments",
+      "for_levels": [
+        "unspecified"
+      ],
+      "type": "apartment",
+      "room_types": [],
+      "fee_text": "2026-27: $8,360 for an 8-month contract (includes Community Supper, snack nights and Term End Banquets); $4,180 for a 4-month contract.",
+      "meal_plan": null,
+      "how_to_apply": "Apply directly to Conrad Grebel. Application page not fetched.",
+      "deadline_text": null,
+      "lat": 43.46708,
+      "lng": -80.5454,
+      "source_url": "https://uwaterloo.ca/grebel/housing-student-life/current-students/fees",
+      "checked_on": "2026-11-25",
+      "note": "Eligibility (level) not stated on the fees page."
+    }
+  ],
+  "campus_guide": [
+    {
+      "category": "library",
+      "name": "Dana Porter Library",
+      "what": "Main arts, humanities and social sciences library on main campus.",
+      "lat": 43.46972,
+      "lng": -80.54226,
+      "source_url": "https://www.openstreetmap.org/way/43250626",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "international office",
+      "name": "International Experience Centre (Needles Hall, 1st floor)",
+      "what": "Free immigration consulting, SIN clinics, international orientation and peer support; Mon to Fri 8:30 a.m. to 4:30 p.m.",
+      "lat": 43.46983,
+      "lng": -80.54356,
+      "source_url": "https://uwaterloo.ca/international-experience/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "student centre",
+      "name": "Student Life Centre",
+      "what": "Student hub; home of the Turnkey Desk and Student Health Pharmacy.",
+      "lat": 43.47202,
+      "lng": -80.54507,
+      "source_url": "https://www.openstreetmap.org/way/43250627",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "health",
+      "name": "University of Waterloo Health Services",
+      "what": "On-campus primary care for current students living in Ontario; book at 519-888-4096, press 1.",
+      "lat": 43.47049,
+      "lng": -80.54608,
+      "source_url": "https://uwaterloo.ca/campus-wellness/health-services",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Waterloo Walk-in Clinic",
+      "what": "Walk-in clinic in the University Ave W plaza (170 University Avenue West).",
+      "lat": 43.47188,
+      "lng": -80.53905,
+      "source_url": "https://www.openstreetmap.org/way/39606061",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Student Health Pharmacy",
+      "what": "Pharmacy inside the Student Life Centre.",
+      "lat": 43.47196,
+      "lng": -80.54532,
+      "source_url": "https://www.openstreetmap.org/node/1584710927",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Pharmasave (170 University Avenue West)",
+      "what": "Pharmacy in the plaza east of campus.",
+      "lat": 43.47183,
+      "lng": -80.53896,
+      "source_url": "https://www.openstreetmap.org/way/39606062",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Waterloo Central Supermarket",
+      "what": "Closest supermarket to main campus, on University Avenue West.",
+      "lat": 43.47303,
+      "lng": -80.53511,
+      "source_url": "https://www.openstreetmap.org/way/555850424",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "T&T Supermarket (50 Westmount Road North)",
+      "what": "Large Asian supermarket south of campus.",
+      "lat": 43.46245,
+      "lng": -80.53816,
+      "source_url": "https://www.openstreetmap.org/node/1654542143",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Sobeys (450 Columbia Street West)",
+      "what": "Full-size supermarket west of campus near Columbia Lake Village.",
+      "lat": 43.46868,
+      "lng": -80.56812,
+      "source_url": "https://www.openstreetmap.org/node/295792119",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Kishki Halal Supermarket (464 Albert Street)",
+      "what": "Halal grocery north-east of campus.",
+      "lat": 43.48639,
+      "lng": -80.5396,
+      "source_url": "https://www.openstreetmap.org/node/6772549534",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Aunty's Kitchen (160 University Avenue West)",
+      "what": "Indian restaurant tagged halal-only in OpenStreetMap.",
+      "lat": 43.47222,
+      "lng": -80.53726,
+      "source_url": "https://www.openstreetmap.org/way/39606010",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Kismet (160 University Avenue West)",
+      "what": "Indian restaurant tagged halal-only in OpenStreetMap.",
+      "lat": 43.4726,
+      "lng": -80.53723,
+      "source_url": "https://www.openstreetmap.org/way/39606014",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Pho Ahn Vu Waterloo",
+      "what": "Vietnamese pho restaurant near the University Ave W plaza.",
+      "lat": 43.4721,
+      "lng": -80.53923,
+      "source_url": "https://www.openstreetmap.org/node/11301408244",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "iPho",
+      "what": "Vietnamese restaurant near University Avenue West.",
+      "lat": 43.47264,
+      "lng": -80.5361,
+      "source_url": "https://www.openstreetmap.org/way/555850422",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Reni Chettinand (170 University Avenue West)",
+      "what": "South Indian restaurant in the plaza east of campus.",
+      "lat": 43.4723,
+      "lng": -80.53899,
+      "source_url": "https://www.openstreetmap.org/way/39606057",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Charminar House (280 Lester Street)",
+      "what": "Indian restaurant in the Lester Street student area.",
+      "lat": 43.47579,
+      "lng": -80.53563,
+      "source_url": "https://www.openstreetmap.org/node/5368660991",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "CIBC (near Student Life Centre)",
+      "what": "Bank branch mapped beside the Student Life Centre.",
+      "lat": 43.47156,
+      "lng": -80.54559,
+      "source_url": "https://www.openstreetmap.org/node/1666625112",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "TD (450 Columbia Street West)",
+      "what": "Bank branch at the Columbia Street plaza with Sobeys.",
+      "lat": 43.46735,
+      "lng": -80.56835,
+      "source_url": "https://www.openstreetmap.org/way/154388528",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "University Wireless (280 Lester Street)",
+      "what": "Phone shop near campus (spelled 'Universty Wireless' in OSM).",
+      "lat": 43.47527,
+      "lng": -80.53555,
+      "source_url": "https://www.openstreetmap.org/node/5368660997",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Rogers",
+      "what": "Carrier store east of campus.",
+      "lat": 43.46998,
+      "lng": -80.51557,
+      "source_url": "https://www.openstreetmap.org/node/4526546254",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "transit card",
+      "name": "Turnkey Desk (Student Life Centre)",
+      "what": "Sells GRT fare cards and tickets, and FedBus tickets. Full-time students' U-Pass is on the WatCard.",
+      "lat": 43.47202,
+      "lng": -80.54507,
+      "source_url": "https://uwaterloo.ca/sustainable-transportation/getting-to-campus/public-transit",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "transit": [
+    {
+      "stop": "University of Waterloo Station (ION)",
+      "mode": "ION",
+      "lines": [
+        "301 ION"
+      ],
+      "lat": 43.47336,
+      "lng": -80.54128,
+      "source_url": "https://www.openstreetmap.org/node/4211159080"
+    },
+    {
+      "stop": "University of Waterloo Station (bus platforms)",
+      "mode": "bus",
+      "lines": [
+        "9",
+        "13",
+        "19"
+      ],
+      "lat": 43.47425,
+      "lng": -80.54021,
+      "source_url": "https://www.grt.ca/media/tduhmp41/ptt_rt_019_20260427-web.pdf",
+      "note": "Routes 9, 13 and 19 timetables (2026) name University of Waterloo Station. Search also suggested 30, 31 and 201 iXpress, not confirmed."
+    },
+    {
+      "stop": "University of Waterloo Terminal (GO bus, east campus)",
+      "mode": "GO bus",
+      "lines": [],
+      "lat": 43.47425,
+      "lng": -80.54021,
+      "source_url": "https://www.gotransit.com/en/find-a-station-or-stop/02800/routes-departures",
+      "note": "UW says main campus is served at the east campus terminal by GO Transit buses. Route numbers not confirmed (departures did not load). Coordinates assumed same as UW Station bus platforms."
+    },
+    {
+      "stop": "Research and Technology Station",
+      "mode": "ION",
+      "lines": [
+        "301 ION"
+      ],
+      "lat": 43.48144,
+      "lng": -80.54514,
+      "source_url": "https://www.openstreetmap.org/node/4211598215"
+    },
+    {
+      "stop": "Laurier-Waterloo Park Station",
+      "mode": "ION",
+      "lines": [
+        "301 ION"
+      ],
+      "lat": 43.46901,
+      "lng": -80.53467,
+      "source_url": "https://www.openstreetmap.org/node/4211146895"
+    },
+    {
+      "stop": "Waterloo Public Square Station",
+      "mode": "ION",
+      "lines": [
+        "301 ION"
+      ],
+      "lat": 43.46419,
+      "lng": -80.5228,
+      "source_url": "https://www.openstreetmap.org/node/6538626461"
+    }
+  ],
+  "arrival_tips": [
+    {
+      "title": "Apply by the residence guarantee deadline",
+      "text": "New first-year students who accept their offer and submit the New Student Residence Application and $500 deposit by the deadline are guaranteed a space (June 8, 2026, 11:59 p.m. ET for 2026 entry).",
+      "source_url": "https://uwaterloo.ca/campus-housing/first-year-transfer"
+    },
+    {
+      "title": "Upper-year, exchange and most grad spots are not guaranteed",
+      "text": "Apply early through the Campus Housing portal; newly admitted PhD students are guaranteed housing.",
+      "source_url": "https://uwaterloo.ca/campus-housing/upper-year"
+    },
+    {
+      "title": "Start an off-campus search 3 to 6 months ahead",
+      "text": "Waterloo's Off-Campus Housing page suggests exploring listings 3 to 6 months before move-in. Have your passport, proof of enrolment and bank statements ready.",
+      "source_url": "https://uwaterloo.ca/off-campus-housing/"
+    },
+    {
+      "title": "You may need a guarantor",
+      "text": "Without Canadian credit, employment income or enough savings, landlords may ask for a guarantor, often someone with a Canadian credit score.",
+      "source_url": "https://uwaterloo.ca/off-campus-housing/"
+    },
+    {
+      "title": "Your WatCard is your bus pass",
+      "text": "Full-time students get a U-Pass loaded on the WatCard each term for GRT buses and trains (ION); it can take up to two business days for the U-Pass to work.",
+      "source_url": "https://www.grt.ca/uw"
+    },
+    {
+      "title": "Get immigration help on campus",
+      "text": "The International Experience Centre on the first floor of Needles Hall offers free immigration consulting and SIN clinics.",
+      "source_url": "https://uwaterloo.ca/international-experience/"
+    }
+  ],
+  "attribution": [
+    "Housing facts: University of Waterloo official pages (uwaterloo.ca), checked 2026-11-25",
+    "Map data © OpenStreetMap contributors, ODbL (openstreetmap.org/copyright)",
+    "Transit: Grand River Transit (grt.ca), GO Transit (gotransit.com)"
+  ]
+}
