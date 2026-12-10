@@ -74,7 +74,7 @@
 }
 .v7-plan-facts strong small {
   font:
-    400 0.95rem/1.4 "Instrument Sans",
+    400 0.95rem/1.4 "Be Vietnam Pro",
     system-ui,
     sans-serif;
   letter-spacing: 0;
@@ -634,7 +634,7 @@
   background: var(--button);
   color: var(--button-text);
   font:
-    700 1rem/1.2 "Instrument Sans",
+    700 1rem/1.2 "Be Vietnam Pro",
     system-ui,
     sans-serif;
   cursor: pointer;

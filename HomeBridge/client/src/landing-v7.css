@@ -750,7 +750,7 @@ footer.v7-footer {
   border-radius: 9px;
   background-color: var(--field-bg);
   color: var(--field-text);
-  font: 600 1rem/1.2 "Instrument Sans", system-ui, sans-serif;
+  font: 600 1rem/1.2 "Be Vietnam Pro", system-ui, sans-serif;
   cursor: pointer;
 }
 .v7-plan-picker label:first-child select { width: min(22rem, 100%); }
