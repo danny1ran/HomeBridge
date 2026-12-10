@@ -7,6 +7,10 @@ import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
 import { Landlords, RentalsMap } from "./v7-pages";
 const PlanPage = lazy(() => import("./plan-page").then((m) => ({ default: m.PlanPage })));
+const HousingPage = lazy(() => import("./features/housing/housing-page").then((m) => ({ default: m.HousingPage })));
+const ScamCheckPage = lazy(() => import("./features/scam-check/scam-check-page").then((m) => ({ default: m.ScamCheckPage })));
+const ScamCheckRedirect = lazy(() => import("./features/scam-check/scam-check-page").then((m) => ({ default: m.ScamCheckRedirect })));
+const HousematesPage = lazy(() => import("./features/housemates/housemates-page").then((m) => ({ default: m.HousematesPage })));
 import {
   Home,
   Browse,
@@ -76,7 +80,7 @@ function ScrollReset() {
         ? "Property details"
         : pathname.endsWith("/availability")
           ? "Viewing availability"
-          : /^\/u\/[a-z]+$/.test(pathname)
+          : /^\/u\/[a-z]+(\/housemates)?$/.test(pathname)
             ? "Your plan"
           : pathname.endsWith("/edit")
             ? "Edit your listing"
@@ -118,6 +122,10 @@ function App() {
               <Route path="/browse" element={<Browse />} />
               <Route path="/start" element={<StartPage />} />
               <Route path="/u/:uni" element={<PlanPage />} />
+              <Route path="/u/:uni/housing" element={<HousingPage />} />
+              <Route path="/u/:uni/scam-check" element={<ScamCheckPage />} />
+              <Route path="/u/:uni/housemates" element={<HousematesPage />} />
+              <Route path="/scam-check" element={<ScamCheckRedirect />} />
               <Route path="/map" element={<RentalsMap />} />
               <Route path="/landlords" element={<Landlords />} />
               <Route path="/properties/:id" element={<PropertyDetails />} />

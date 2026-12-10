@@ -236,7 +236,7 @@ function stagesFor(
                 </p>
               )}
               <p>
-                <Link to={mapLink}>See sample homes near campus</Link>
+                <Link to={`/u/${uni.id}/housing`}>See housing near campus</Link>
               </p>
             </>
           ),
@@ -265,7 +265,10 @@ function stagesFor(
             <p>
               RabbitNest does not check landlords or listings. Slow down if the
               rent is far below similar rooms, or if someone wants money before
-              a viewing. <Link to="/safety">Read the rental safety guide</Link>
+              a viewing.{" "}
+              <Link to={`/u/${uni.id}/scam-check`}>
+                Paste a message into the scam check
+              </Link>
             </p>
           ),
         },
@@ -730,16 +733,23 @@ export function PlanPage() {
         </p>
         <ul className="v7-plan-links">
           <li>
-            <Link to={mapLinkFor(uni)}>
-              <strong>Homes near campus</strong>
-              <span>Sample homes on the map, nearest to {uni.short}.</span>
+            <Link to={`/u/${uni.id}/housing`}>
+              <strong>Housing near campus</strong>
+              <span>Residences, then sample homes nearby.</span>
               <ArrowRight size={22} aria-hidden="true" />
             </Link>
           </li>
           <li>
-            <Link to="/safety">
-              <strong>Rental safety</strong>
-              <span>The warning signs to know before you pay anyone.</span>
+            <Link to={`/u/${uni.id}/scam-check`}>
+              <strong>The scam check</strong>
+              <span>Paste a listing or a message before you pay anyone.</span>
+              <ArrowRight size={22} aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to={`/u/${uni.id}/housemates`}>
+              <strong>Housemates</strong>
+              <span>Sample profiles, and a place to add your own.</span>
               <ArrowRight size={22} aria-hidden="true" />
             </Link>
           </li>
