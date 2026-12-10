@@ -4766,7 +4766,7 @@ html {
   align-content: start;
 }
 .geographic-map button:focus-visible, .geographic-map a:focus-visible { outline: 3px solid #4c93ed; outline-offset: 3px; }
-.home-map-pin { background: #14213d; border: 2px solid white; border-radius: 18px; color: #fff; display: grid; place-items: center; box-shadow: 0 3px 9px #0005; font: 600 12px "Be Vietnam Pro", sans-serif; }
+.home-map-pin { background: #14213d; border: 2px solid white; border-radius: 18px; color: #fff; box-shadow: 0 3px 9px #0005; font: 600 12px "Be Vietnam Pro", sans-serif; }
 .home-map-pin.is-selected { background: #1252ae; outline: 3px solid #80b4ff; }
 .home-map-popup { font-family: "Be Vietnam Pro", sans-serif; color: #14213d; }
 .home-map-popup strong { display: block; font-size: 13px; }
@@ -4796,7 +4796,14 @@ html {
 .geographic-map .leaflet-bar a.leaflet-disabled { background: var(--bg); color: var(--muted); opacity: .65; }
 .geographic-map .leaflet-control-attribution { background: var(--surface); color: var(--muted); }
 .geographic-map .leaflet-control-attribution a { color: var(--text); text-decoration: underline; }
-.geographic-map .home-map-pin { background: var(--surface); color: var(--text); border-color: var(--text); }
+/* Keep prices centered when Leaflet's stylesheet loads with the map. */
+.geographic-map .home-map-pin {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--text);
+}
 .geographic-map .home-map-pin.is-selected { background: #1252ae; color: #fff; border-color: #fff; }
 .geographic-map .leaflet-tile { max-width: none !important; max-height: none !important; image-rendering: auto; }
 

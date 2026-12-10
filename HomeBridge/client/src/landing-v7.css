@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap");
 
 
 /* Full-width header: brand on the left, one navigation group on the right. */
@@ -57,7 +57,6 @@
   --button-hover: #244564;
   --button-text: white;
   --shadow: 0 12px 30px #14213d16;
-  font-family: "Instrument Sans", system-ui, sans-serif;
   background: var(--v7-cream);
   color: var(--text);
   color-scheme: light;
@@ -169,7 +168,7 @@
   color: var(--text);
   margin: 0;
   max-width: 13ch;
-  font-size: clamp(3.25rem, 1.2rem + 8vw, 10rem);
+  font-size: clamp(2.75rem, 1.5rem + 5.8vw, 8.25rem);
   /* Leave room for ascenders/descenders and native selection highlights. */
   line-height: 1.15;
   text-wrap: balance;
@@ -196,7 +195,8 @@
   justify-items: center;
   writing-mode: vertical-rl;
   color: var(--text);
-  font: 600 .65rem ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: .65rem;
+  font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
