@@ -724,3 +724,10 @@ footer.v7-footer {
   .v7-auth .auth-story { padding-block: 30px; }
   .v7-auth .auth-story > div { margin-top: 0; }
 }
+
+/* Phones: the list panel's Filters button sits right above the map, so the map toolbar does not repeat it,
+   and the city row fades at its edge to show that it scrolls. */
+@media (max-width: 900px) {
+  .v7-map-filter-toggle { display: none; }
+  .v7-map-cities { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+}
