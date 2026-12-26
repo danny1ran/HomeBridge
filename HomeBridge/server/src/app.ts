@@ -34,6 +34,12 @@ function result<T>(r: {
 }): T {
   if (r.error) {
     const e = r.error;
+    // An exclusion-constraint violation is a conflict, the same as a unique one.
+    if (e.code === "23P01")
+      throw new HttpError(
+        409,
+        "That time overlaps a viewing you have already published for this property.",
+      );
     throw new HttpError(
       e.code === "23505" ? 409 : e.code === "42501" ? 403 : 400,
       e.code === "23505"

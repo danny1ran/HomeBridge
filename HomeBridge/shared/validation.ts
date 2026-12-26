@@ -26,7 +26,7 @@ export const propertySchema = z.object({
   bathrooms: z.coerce.number().min(0.5).max(20),
   amenities: z.array(z.string().trim().min(1).max(60)).max(30),
   available_from: z.string().date(),
-  status: z.enum(["active", "unavailable"]).default("active"),
+  status: z.enum(["active", "unavailable", "archived"]).default("active"),
 });
 export const filtersSchema = z
   .object({

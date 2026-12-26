@@ -318,6 +318,9 @@ export function PropertyForm() {
                 <option value="unavailable">
                   Unavailable — hidden from search
                 </option>
+                <option value="archived">
+                  Archived — retired, past appointments kept
+                </option>
               </select>
             </label>
           </div>
