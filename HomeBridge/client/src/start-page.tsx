@@ -68,7 +68,6 @@ export function StartPage() {
   // Every new questionnaire starts blank; Back keeps this session's choices.
   const [answers, setAnswers] = useState<Answers>(() => ({ ...empty }));
   const [step, setStep] = useState(0);
-  const [storageError, setStorageError] = useState(false);
   const [pending, setPending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const advancing = useRef(false);
@@ -103,13 +102,6 @@ export function StartPage() {
     }
     previousStep.current = step;
   }, [step]);
-  function save(next: Answers) {
-    try {
-      localStorage.setItem("rabbitnest-onboarding", JSON.stringify(next));
-    } catch {
-      setStorageError(true);
-    }
-  }
   function showMatches(next: Answers) {
     if (
       !next.country || !next.campus || !next.month || next.budget === null ||
@@ -132,7 +124,6 @@ export function StartPage() {
     if (advancing.current) return;
     const next = { ...answers, [key]: value };
     setAnswers(next);
-    save(next);
     advancing.current = true;
     setPending(true);
     timer.current = setTimeout(
@@ -339,9 +330,7 @@ export function StartPage() {
             </button>
           </div>
           <p className="start-privacy">
-            {storageError
-              ? "Browser storage is unavailable. You can still continue to your map."
-              : "Your answers stay in this browser. Nothing is sent to an account."}
+            Your answers stay in this browser. Nothing is sent to an account.
           </p>
         </form>
       </section>
