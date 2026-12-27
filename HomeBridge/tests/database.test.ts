@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 const ids = {
   landlord: "10000000-0000-4000-8000-000000000001",
   other: "10000000-0000-4000-8000-000000000002",
@@ -9,7 +10,7 @@ const ids = {
   stranger: "10000000-0000-4000-8000-000000000004",
 };
 test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) => {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { btree_gist } });
   await db.exec(`create role anon; create role authenticated; create schema auth; create schema storage;
  create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -17,12 +18,13 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid,name text,bucket_id text); alter table storage.objects enable row level security;
  create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;`);
-  await db.exec(
-    await readFile(
-      new URL("../supabase/migrations/001_homebridge.sql", import.meta.url),
-      "utf8",
-    ),
-  );
+  for (const file of ["001_homebridge.sql", "002_integrity.sql"])
+    await db.exec(
+      await readFile(
+        new URL(`../supabase/migrations/${file}`, import.meta.url),
+        "utf8",
+      ),
+    );
   for (const [name, id] of Object.entries(ids))
     await db.query(`insert into auth.users values($1,$2,$3)`, [
       id,
@@ -288,6 +290,84 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
         await scalar("select status from bookings where id=$1", [b]),
         "completed",
       );
+    },
+  );
+  await t.test("overlapping viewing slots are rejected", async () => {
+    await as(ids.landlord);
+    // Fixed literal timestamps. now() differs by microseconds between
+    // statements, which hides range behaviour behind near-misses.
+    const start = "2027-03-01 13:00:00+00";
+    const end = "2027-03-01 15:00:00+00";
+    const first = await scalar(
+      `select public.manage_slot($1,$2::timestamptz,$3::timestamptz,'in-person')`,
+      [property, start, end],
+    );
+    assert.ok(first);
+    await assert.rejects(
+      db.query(
+        `select public.manage_slot($1,'2027-03-01 13:30:00+00'::timestamptz,'2027-03-01 14:30:00+00'::timestamptz,'in-person')`,
+        [property],
+      ),
+      /exclusion constraint/,
+    );
+    // A different viewing type at the same instant stays allowed.
+    assert.ok(
+      await scalar(
+        `select public.manage_slot($1,$2::timestamptz,$3::timestamptz,'virtual','https://example.com/private-meeting')`,
+        [property, start, end],
+      ),
+    );
+    // A removed slot no longer reserves its time for good.
+    await db.query("select public.remove_slot($1)", [first]);
+    assert.ok(
+      await scalar(
+        `select public.manage_slot($1,$2::timestamptz,$3::timestamptz,'in-person')`,
+        [property, start, end],
+      ),
+    );
+  });
+  await t.test("a cancellation records who made it", async () => {
+    const s = await createSlot(9);
+    await as(ids.student);
+    const b = await scalar("select book_viewing($1)", [s]);
+    await as(ids.landlord);
+    await db.query("select cancel_booking($1)", [b]);
+    assert.equal(
+      await scalar("select cancelled_by from bookings where id=$1", [b]),
+      ids.landlord,
+    );
+    assert.ok(
+      await scalar("select cancelled_at is not null from bookings where id=$1", [
+        b,
+      ]),
+    );
+    await as(ids.student);
+    const mine = (await db.query<{ my_appointments: Record<string, unknown>[] }>(
+      "select my_appointments()",
+    )).rows[0].my_appointments;
+    const row = mine.find((a) => a.id === b);
+    assert.equal(row?.cancelled_by, ids.landlord);
+  });
+  await t.test(
+    "a landlord archives a listing instead of deleting it",
+    async () => {
+      await as(ids.landlord);
+      await assert.rejects(
+        db.query("delete from properties where id=$1", [property]),
+        /permission denied/,
+      );
+      await db.query("update properties set status='archived' where id=$1", [
+        property,
+      ]);
+      // Hidden from the public, kept for the student who booked it.
+      await as("", "anon");
+      assert.equal((await db.query("select * from properties")).rows.length, 0);
+      await as(ids.student);
+      assert.equal((await db.query("select * from properties")).rows.length, 1);
+      await as(ids.landlord);
+      await db.query("update properties set status='active' where id=$1", [
+        property,
+      ]);
     },
   );
   await db.close();

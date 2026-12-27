@@ -15,7 +15,7 @@ export interface Property {
   bathrooms: number;
   amenities: string[];
   available_from: string;
-  status: "active" | "unavailable";
+  status: "active" | "unavailable" | "archived";
   is_demo: boolean;
   created_at: string;
   property_images: { id: string; image_url: string; storage_path?: string }[];
@@ -42,4 +42,6 @@ export interface Appointment extends Slot {
   address: string;
   student_name: string;
   student_email: string;
+  cancelled_by?: string | null;
+  cancelled_at?: string | null;
 }
