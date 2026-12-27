@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/src/app";
 import {
   filtersSchema,
+  propertyPatchSchema,
   propertySchema,
   slotSchema,
   profileSchema,
@@ -144,4 +145,47 @@ test("UTC viewing timestamps render correctly across student time zones", () => 
   assert.equal(hour("America/Toronto"), "10");
   assert.equal(hour("Asia/Ho_Chi_Minh"), "22");
   assert.equal(hour("Asia/Kolkata"), "20");
+});
+const fullListing = {
+  title: "Fictional room near campus",
+  description: "A sufficiently detailed fictional listing description.",
+  city: "Peterborough",
+  address: "Fictional sample address",
+  monthly_rent: "850",
+  room_type: "Private room",
+  bedrooms: "1",
+  bathrooms: "1",
+  amenities: [],
+  available_from: "2027-01-01",
+};
+test("an edit sends only the fields that change and never revives a status", () => {
+  const single = propertyPatchSchema.parse({ monthly_rent: "900" });
+  assert.deepEqual(single, { monthly_rent: 900 });
+  // The create schema defaults status to active. On an edit that default must
+  // not fire, or saving a price change would republish an archived listing.
+  assert.equal("status" in single, false);
+  assert.equal(propertySchema.parse(fullListing).status, "active");
+  assert.deepEqual(propertyPatchSchema.parse({ status: "archived" }), {
+    status: "archived",
+  });
+  assert.equal(Object.keys(propertyPatchSchema.parse({})).length, 0);
+  // Values still have to be valid, they are only allowed to be absent.
+  assert.equal(propertyPatchSchema.safeParse({ bedrooms: 99 }).success, false);
+  assert.equal(propertyPatchSchema.safeParse({ title: "Tiny" }).success, false);
+});
+
+test("listing edits can omit, set or clear a pin only as a pair", () => {
+  for (const pin of [
+    { latitude: 43, longitude: -79 },
+    { latitude: null, longitude: null },
+  ]) {
+    assert.deepEqual(propertyPatchSchema.parse(pin), pin);
+  }
+  for (const pin of [
+    { latitude: 43 },
+    { longitude: null },
+    { latitude: null, longitude: -79 },
+  ]) {
+    assert.equal(propertyPatchSchema.safeParse(pin).success, false);
+  }
 });
