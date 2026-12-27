@@ -297,7 +297,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
         <span>{mapped.some(home => home.is_demo) ? "Approximate sample locations" : "Locations supplied by owners"}</span>
       </p>
     ) : (
-      <p className="geographic-map-note">Drag to explore · + / − to zoom · pinch on touch screens.<br />{activeCity && !cityHomes.length ? "No rental locations are available in this area yet." : mapped.some((p) => p.is_demo) ? "Demo pins show approximate areas, not real rental addresses." : "Locations are supplied by listing owners."}</p>
+      <p className="geographic-map-note">Drag to explore · + / − to zoom · pinch on touch screens.<br />{!mapped.length ? "No rental locations have been added yet. Owners place a pin on the map when they publish a listing." : activeCity && !cityHomes.length ? "No rental locations are available in this area yet." : mapped.some((p) => p.is_demo) ? "Demo pins show approximate areas, not real rental addresses." : "Locations are supplied by listing owners."}</p>
     )}
     {!cityExplorer && !listingPage && <div className="map-home-picker" aria-label="Choose a mapped home">
       {properties.map((home) => <button type="button" key={home.id} aria-pressed={selectedId === home.id} onClick={() => { onSelect(home.id); if (home.id === selectedId) focusHome(home.id); }}><span>{home.title}</span><small>{home.city} · {money(home.monthly_rent)}</small></button>)}
