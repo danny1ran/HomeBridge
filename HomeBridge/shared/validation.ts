@@ -74,6 +74,13 @@ export const slotSchema = z
   .refine(
     (v) => Date.parse(v.end_time) > Date.parse(v.start_time),
     "End time must follow start time",
+  )
+  // The database enforces this too. Checking it here means the landlord is
+  // told the rule instead of being handed a check-constraint failure.
+  .refine(
+    (v) =>
+      Date.parse(v.end_time) - Date.parse(v.start_time) <= 4 * 60 * 60 * 1000,
+    "A viewing can last at most four hours",
   );
 export const profileSchema = z.object({
   full_name: z.string().trim().min(1).max(100),

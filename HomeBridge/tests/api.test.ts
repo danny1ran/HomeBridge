@@ -104,6 +104,35 @@ test("server strips forged owner IDs and rejects invalid data", () => {
     false,
   );
 });
+test("a viewing longer than four hours is refused before it reaches Postgres", () => {
+  const slot = (start: string, end: string) =>
+    slotSchema.safeParse({
+      property_id: "00000000-0000-4000-8000-000000000001",
+      start_time: start,
+      end_time: end,
+      viewing_type: "virtual",
+    });
+  // viewing_slots carries check(end_time <= start_time + interval '4 hours').
+  // The boundary matches it: four hours exactly is allowed, a minute more is not.
+  assert.equal(
+    slot("2027-01-01T10:00:00Z", "2027-01-01T14:00:00Z").success,
+    true,
+  );
+  const long = slot("2027-01-01T10:00:00Z", "2027-01-01T14:01:00Z");
+  assert.equal(long.success, false);
+  assert.ok(
+    !long.success &&
+      long.error.issues.some(
+        (i) => i.message === "A viewing can last at most four hours",
+      ),
+    "the landlord should be told the rule, not handed a constraint name",
+  );
+  // A rule about the record as a whole has no field to point at. The server
+  // renders those without a path, so the reader gets a sentence and not a
+  // leading colon.
+  const backwards = slot("2027-01-01T15:00:00Z", "2027-01-01T10:00:00Z");
+  assert.ok(!backwards.success && backwards.error.issues[0].path.length === 0);
+});
 test("UTC viewing timestamps render correctly across student time zones", () => {
   const date = new Date("2027-01-15T15:00:00Z");
   const hour = (zone: string) =>
