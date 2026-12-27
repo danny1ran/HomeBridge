@@ -21,7 +21,6 @@ Run `pnpm dev` to start both the frontend and backend. Never put a service-role 
 ## Main files
 
 - client/src/public-pages.tsx: landing, browsing, and property pages
-- client/src/discovery-preview.tsx: sidebar and map-style Discover layout
 - client/src/styles.css: colors, fonts, and responsive styles
 - client/src/motion.tsx: scroll and FAQ animations
 - server/src/app.ts: API
@@ -35,6 +34,3 @@ pnpm build
 ```
 
 This package includes the latest Discover property-page correction. Dependencies and generated builds are omitted; pnpm install restores dependencies from the included lockfile. The included .openai/hosting.json belongs to the existing hosted RabbitNest site; it is not needed to run locally.
-
-## Chat simulation
-The floating RabbitNest guide is a scripted UI demo. No messages are sent to AI services, no files are uploaded, and no contract analysis occurs. Edit client/src/chat-assistant.tsx to change the sample conversations.

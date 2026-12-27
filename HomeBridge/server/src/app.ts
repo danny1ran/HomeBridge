@@ -37,7 +37,7 @@ function result<T>(r: {
     throw new HttpError(
       e.code === "23505" ? 409 : e.code === "42501" ? 403 : 400,
       e.code === "23505"
-        ? "That slot or record already exists. Please refresh."
+        ? "That time is already published for this property."
         : e.code === "42501"
           ? "You do not have permission for this action."
           : e.code === "P0001"
@@ -113,7 +113,7 @@ export function createApp(config: {
       .from("properties")
       .select("*,property_images(*)")
       .eq("status", "active");
-    if (f.city) q = q.ilike("city", f.city.replace(/[%_]/g, ""));
+    if (f.city) q = q.ilike("city", `%${f.city.replace(/[%_]/g, "")}%`);
     if (f.university) q = q.eq("university", f.university);
     if (f.min !== undefined) q = q.gte("monthly_rent", f.min);
     if (f.max !== undefined) q = q.lte("monthly_rent", f.max);
