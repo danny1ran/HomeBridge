@@ -30,9 +30,8 @@ export function PinPicker({
       ? ([latitude, longitude] as L.LatLngTuple)
       : null;
   const [point, setPoint] = useState<L.LatLngTuple | null>(saved);
-  // The city at mount decides the opening view. Re-centring on every keystroke
-  // while the landlord is still typing would move the map under them.
   const opening = useRef(city);
+  const centredOn = useRef(saved ? "" : city.trim().toLowerCase());
 
   useEffect(() => {
     if (!container.current || map.current) return;
@@ -60,6 +59,20 @@ export function PinPicker({
     // Mount only: the opening view is fixed, and clicks drive every later change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Follow the city field while there is no pin, so typing a different city
+  // moves the map to it. Once a pin is placed the view stays where it is
+  // rather than jumping away from the landlord's own choice.
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance || point) return;
+    const key = city.trim().toLowerCase();
+    if (!key || key === centredOn.current) return;
+    const area = rentalMapAreas.find((a) => a.city.toLowerCase() === key);
+    if (!area) return;
+    centredOn.current = key;
+    instance.setView(area.point, 12);
+  }, [city, point]);
 
   useEffect(() => {
     const instance = map.current;
