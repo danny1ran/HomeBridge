@@ -1,0 +1,920 @@
+{
+  "id": "mcmaster",
+  "name": "McMaster University",
+  "short": "McMaster",
+  "campus": "Main campus (1280 Main Street West)",
+  "city": "Hamilton, Ontario",
+  "centroid": {
+    "lat": 43.26394,
+    "lng": -79.91783
+  },
+  "accent": "#7A003C",
+  "accent_source": "https://brand.mcmaster.ca/guidelines_introduction/visual-identity-guidelines/colour-palette/ (Heritage Maroon)",
+  "official": {
+    "housing_url": "https://housing.mcmaster.ca/",
+    "off_campus_url": "https://housing.mcmaster.ca/off-campus/house-hunting/",
+    "off_campus_listings_url": "https://offcampus.mcmaster.ca/",
+    "international_office_url": "https://studentsuccess.mcmaster.ca/international-students/incoming-exchange-students/",
+    "international_housing_url": "https://housing.mcmaster.ca/future-residents/international-exchange/",
+    "apply_url": "https://housing.mcmaster.ca/apply/",
+    "fees_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+    "ten_bay_url": "https://10bayliving.ca/"
+  },
+  "levels": [
+    "undergrad",
+    "masters",
+    "phd",
+    "exchange"
+  ],
+  "residences": [
+    {
+      "name": "Bates Residence",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "apartment",
+      "room_types": [
+        "Apartment – 4/6 Person (Single Room)",
+        "Apartment – 2 Person (Double Room)"
+      ],
+      "fee_text": "Apartment – 4/6 Person (Single Room): $10,600.00; Apartment – 2 Person (Double Room): $10,600.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.263976,
+      "lng": -79.922586,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed furnished apartment style (2, 4 or 6-person apartments), West Quad, over 500 students a year.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43938248 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Brandon Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Single Room",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room with Access to Single-User Washroom",
+        "Double Room"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Single Room: $10,220.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room with Access to Single-User Washroom: $9,690.00; Double Room: $9,220.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.265957,
+      "lng": -79.919842,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed traditional-style rooms, North Quad, 557 students; tallest building on campus.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43940683 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Edwards Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room: $10,220.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room: $9,220.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.264086,
+      "lng": -79.918996,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, North Quad, up to 98 people over four floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43939432 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Hedden Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room with Access to Single-User Washroom",
+        "Quad – 4 Person (Traditional Room)"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room with Access to Single-User Washroom: $9,690.00; Quad – 4 Person (Traditional Room): $6,550.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.266399,
+      "lng": -79.918205,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, North Quad, up to 389 students over five floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/183246584 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Les Prince Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Double Bed) with Ensuite Washroom",
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Double Room (Double Bed) with Ensuite Washroom",
+        "Double Room (Twin Bed) with Ensuite Washroom"
+      ],
+      "fee_text": "Single Room (Double Bed) with Ensuite Washroom: $11,350.00; Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Double Room (Double Bed) with Ensuite Washroom: $10,200.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.267441,
+      "lng": -79.917132,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, North Quad; singles and doubles, all with ensuite washroom.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/183246588 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Lincoln Alexander Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "suite",
+      "room_types": [
+        "Pod Suite – 2 Person, 1 Washroom (Single Room)",
+        "Pod Suite – 4 Person, 2 Washroom (Single Room)",
+        "Pod – 1 Person, 1 Washroom (Single Room)",
+        "Pod – 2 Person, 1 Washroom (Single Room)",
+        "Pod – 3 Person, 2 Washroom (Single Room)",
+        "Pod – 4 Person, 2 Washroom (Single Room)",
+        "Pod – 5 Person, 3 Washroom (Single Room)",
+        "Pod – 3 Person, 1 Washroom (Single Room)"
+      ],
+      "fee_text": "Pod Suite – 2 Person, 1 Washroom (Single Room): $13,990.00; Pod Suite – 4 Person, 2 Washroom (Single Room): $13,700.00; Pod – 1 Person, 1 Washroom (Single Room): $13,340.00; Pod – 2 Person, 1 Washroom (Single Room): $12,930.00; Pod – 3 Person, 2 Washroom (Single Room): $12,640.00; Pod – 4 Person, 2 Washroom (Single Room): $12,360.00; Pod – 5 Person, 3 Washroom (Single Room): $12,110.00; Pod – 3 Person, 1 Washroom (Single Room): $11,840.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.258317,
+      "lng": -79.915222,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Pod suites and pods, 1,365 beds; 'Designed with first-year students in mind'; additional spaces available for 2026/27, offers based on availability.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/lincoln-alexander-hall/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/1549176959 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Mary E. Keyes Residence",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "suite",
+      "room_types": [
+        "Suite – 4 Person (Single Room)"
+      ],
+      "fee_text": "Suite – 4 Person (Single Room): $11,700.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.262711,
+      "lng": -79.922848,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed suite style, four people per suite, West Quad, up to 280 students.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/183246589 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Matthews Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room",
+        "Triple – 3 Person (Traditional Room)"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room: $10,220.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room: $9,220.00; Triple – 3 Person (Traditional Room): $6,750.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.262989,
+      "lng": -79.922344,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, West Quad, 258 students over four floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43938262 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "McKay Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room with Access to Single-User Washroom",
+        "Triple – 3 Person (Traditional Room)"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room with Access to Single-User Washroom: $9,690.00; Triple – 3 Person (Traditional Room): $6,750.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.265126,
+      "lng": -79.919025,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, 272 students over six floors; tunnel access to Centro (North Quad dining hall).",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/183246592 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Moulton Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Single Room",
+        "Double Room with Access to Single-User Washroom",
+        "Double Room",
+        "Quad – 4 Person (Traditional Room)"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Single Room: $10,220.00; Double Room with Access to Single-User Washroom: $9,690.00; Double Room: $9,220.00; Quad – 4 Person (Traditional Room): $6,550.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.263489,
+      "lng": -79.922301,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed with designated female floors (3rd and 4th) based on demand, West Quad, 234 students.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43939950 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Peter George Centre for Living & Learning",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Super-Single Room with Connected Shared Washroom",
+        "Single Room with Connected Shared Washroom",
+        "Double Room with Connected Shared Washroom",
+        "Double Room (Twin Bed) with Connected Shared Washroom"
+      ],
+      "fee_text": "Super-Single Room with Connected Shared Washroom: $11,950.00; Single Room with Connected Shared Washroom: $11,850.00; Double Room with Connected Shared Washroom: $10,350.00; Double Room (Twin Bed) with Connected Shared Washroom: $10,100.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.265458,
+      "lng": -79.918122,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "500-bed residence on floors 4 to 10; singles and doubles with connected shared washroom.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/698951797 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Wallingford Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room",
+        "Double Room",
+        "Triple – 3 Person (Traditional Room)",
+        "Quad – 4 Person (Traditional Room)"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room: $10,220.00; Double Room: $9,220.00; Triple – 3 Person (Traditional Room): $6,750.00; Quad – 4 Person (Traditional Room): $6,550.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.263037,
+      "lng": -79.921658,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Female-only, West Quad, 75 students over four floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43939948 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Whidden Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room with Access to Single-User Washroom"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room with Access to Single-User Washroom: $9,690.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.265075,
+      "lng": -79.919583,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, North Quad, 333 students over five floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43938264 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "Woodstock Hall",
+      "for_levels": [
+        "first-year"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "Single Room (Twin Bed) with Ensuite Washroom",
+        "Single Room with Access to Single-User Washroom",
+        "Double Room (Twin Bed) with Ensuite Washroom",
+        "Double Room with Access to Single-User Washroom"
+      ],
+      "fee_text": "Single Room (Twin Bed) with Ensuite Washroom: $11,200.00; Single Room with Access to Single-User Washroom: $10,690.00; Double Room (Twin Bed) with Ensuite Washroom: $9,900.00; Double Room with Access to Single-User Washroom: $9,690.00 (published total room fees for the 8-month academic year; the fees page does not state which year; meal plan extra; plus $45.00 non-refundable Health and Wellbeing Fee)",
+      "meal_plan": "required",
+      "how_to_apply": "Apply through the McMaster Housing Portal (an offer of admission is needed; you can apply before accepting it). Pay $600 by the deadline: a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. Rooms are chosen at room self-selection (typically mid-June), with time slots assigned by lottery. International students from high school: check residence status on the offer letter. Exchange students: Housing Portal, lottery for 40 reserved bed spaces (deadline for 2027-28 not yet set).",
+      "deadline_text": "Application and $600 payment due 4:00 p.m. ET, June 2, 2027 (guaranteed students; housing.mcmaster.ca/apply notes 2027-2028 cycle details are still being confirmed). Late applications go on the wait list.",
+      "lat": 43.265949,
+      "lng": -79.919002,
+      "level_note": "Priority will be given to first-year students (housing.mcmaster.ca/apply). The main-campus residence pages name no upper-year buildings; upper-year undergraduates can lease at 10 Bay Residence. Exchange students get one of 40 reserved spaces, building not named.",
+      "building_note": "Co-ed, North Quad, 295 students over seven floors.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "other_sources": [
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/apply/",
+        "https://housing.mcmaster.ca/future-residents/international-exchange/",
+        "https://housing.mcmaster.ca/room/single/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/"
+      ],
+      "coords_source": "https://www.openstreetmap.org/way/43939953 (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "10 Bay Residence",
+      "for_levels": [
+        "upper-year",
+        "graduate"
+      ],
+      "type": "apartment",
+      "room_types": [
+        "Basic studio",
+        "Standard studio",
+        "Premium studio",
+        "One-bedroom",
+        "Standard two-bedroom (per bedroom)",
+        "Premium two-bedroom (per bedroom)"
+      ],
+      "fee_text": "Basic studio $1,920/month; standard studio $1,951/month; premium studio $1,957/month; one-bedroom $2,126/month; standard two-bedroom $1,416 per bedroom/month; premium two-bedroom $1,543 per bedroom/month. Year or term not stated on the pricing page; 12-month leases; utilities, Wi-Fi and furnishings included.",
+      "meal_plan": null,
+      "how_to_apply": "Log into the Housing Application Portal with your MacID, select 10 Bay from the top menu, complete the information section and choose an apartment (note its occupancy date and lease length). First-come, first-served.",
+      "deadline_text": null,
+      "lat": 43.2569,
+      "lng": -79.8738,
+      "level_note": "McMaster community members can lease: graduate and postdoctoral students, undergraduate students, faculty and staff. Upper-year undergraduates eligible since 2024. Downtown Hamilton, not on main campus; 644 suites near the David Braley Health Sciences Centre. No deposit; first and last month's rent not required.",
+      "address": "10 Bay St S, Hamilton, ON L8P 0C8",
+      "source_url": "https://10bayliving.ca/pricing/",
+      "other_sources": [
+        "https://10bayliving.ca/apply/",
+        "https://housing.mcmaster.ca/mcmaster-expands-housing-options-for-upper-year-undergrads/",
+        "https://housing.mcmaster.ca/future-residents/buildings/",
+        "https://housing.mcmaster.ca/future-residents/international-housing-guarantee/"
+      ],
+      "coords_source": "approximate, near OSM Bay Street South segment way/311356182 at King St W (© OpenStreetMap contributors)",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "name": "10 Bay Residence – family two-bedroom",
+      "for_levels": [
+        "graduate",
+        "family"
+      ],
+      "type": "family",
+      "room_types": [
+        "Family standard two-bedroom (entire unit)",
+        "Family premium two-bedroom (entire unit)"
+      ],
+      "fee_text": "Family standard two-bedroom $2,614/month (entire unit); family premium two-bedroom $2,719/month (entire unit). Year or term not stated on the pricing page; 12-month leases.",
+      "meal_plan": null,
+      "how_to_apply": "Log into the Housing Application Portal with your MacID, select 10 Bay from the top menu, complete the information section and choose an apartment (note its occupancy date and lease length). First-come, first-served.",
+      "deadline_text": null,
+      "lat": 43.2569,
+      "lng": -79.8738,
+      "level_note": "The only family-sized option listed on McMaster's housing sites; McMaster does not list a separate family residence.",
+      "address": "10 Bay St S, Hamilton, ON L8P 0C8",
+      "source_url": "https://10bayliving.ca/pricing/",
+      "other_sources": [
+        "https://10bayliving.ca/apply/"
+      ],
+      "coords_source": "approximate (see 10 Bay Residence)",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "campus_guide": [
+    {
+      "category": "library",
+      "name": "Mills Memorial Library",
+      "what": "Main humanities and social sciences library, centre of campus.",
+      "lat": 43.26277,
+      "lng": -79.91763,
+      "source_url": "https://www.openstreetmap.org/way/34879765",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "library",
+      "name": "H.G. Thode Library of Science & Engineering",
+      "what": "Science and engineering library beside the GO bus terminal.",
+      "lat": 43.26112,
+      "lng": -79.92262,
+      "source_url": "https://www.openstreetmap.org/way/172996332",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "international office",
+      "name": "Student Success Centre – Gilmour Hall 110 (GH 110)",
+      "what": "International student services desk; Mon–Fri 9:00–4:00 ET, ext. 20960.",
+      "lat": 43.26343,
+      "lng": -79.91824,
+      "source_url": "https://studentsuccess.mcmaster.ca/international-students/incoming-exchange-students/",
+      "checked_on": "2026-11-25",
+      "coords_source": "https://www.openstreetmap.org/way/259698121 (© OpenStreetMap contributors)"
+    },
+    {
+      "category": "international office",
+      "name": "International & Exchange Student Experience – MUSC B118",
+      "what": "Exchange and international student team; macincoming@mcmaster.ca, ext. 27874.",
+      "lat": 43.26357,
+      "lng": -79.91752,
+      "source_url": "https://studentsuccess.mcmaster.ca/international-students/incoming-exchange-students/",
+      "checked_on": "2026-11-25",
+      "coords_source": "https://www.openstreetmap.org/way/259698144 (© OpenStreetMap contributors)"
+    },
+    {
+      "category": "student centre",
+      "name": "McMaster University Student Centre (MUSC)",
+      "what": "Student union building with food court, pharmacy and student services.",
+      "lat": 43.26357,
+      "lng": -79.91752,
+      "source_url": "https://www.openstreetmap.org/way/259698144",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "health",
+      "name": "Student Wellness Centre – PGCLL 210",
+      "what": "On-campus doctors and nurses; book by phone ext. 27700, not by email.",
+      "lat": 43.26545,
+      "lng": -79.91841,
+      "source_url": "https://wellness.mcmaster.ca/contact-us/",
+      "checked_on": "2026-11-25",
+      "coords_source": "https://www.openstreetmap.org/node/9254893694 (© OpenStreetMap contributors)"
+    },
+    {
+      "category": "health",
+      "name": "McMaster University Medical Centre",
+      "what": "Hospital at 1200 Main St W, next to campus.",
+      "lat": 43.25955,
+      "lng": -79.91738,
+      "source_url": "https://www.openstreetmap.org/way/712110943",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Westdale Medical Clinic",
+      "what": "Medical clinic at 1309 Main St W; check hours and walk-in status before going.",
+      "lat": 43.25728,
+      "lng": -79.91796,
+      "source_url": "https://www.openstreetmap.org/node/13894858802",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Hamilton Health Sciences – Urgent Care Centre",
+      "what": "Urgent care at 690 Main St W for issues that cannot wait.",
+      "lat": 43.26031,
+      "lng": -79.89821,
+      "source_url": "https://www.openstreetmap.org/way/315997630",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Fortinos (1579 Main St W)",
+      "what": "Full supermarket closest to campus; also sells PRESTO cards.",
+      "lat": 43.2553,
+      "lng": -79.92886,
+      "source_url": "https://www.openstreetmap.org/way/183290222",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Food Basics (King St W)",
+      "what": "Discount supermarket on King St W near Dundurn St, east of Westdale Village.",
+      "lat": 43.26231,
+      "lng": -79.89997,
+      "source_url": "https://www.openstreetmap.org/way/43938858",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Pharmasave (MUSC)",
+      "what": "Pharmacy inside the student centre.",
+      "lat": 43.26367,
+      "lng": -79.91738,
+      "source_url": "https://www.openstreetmap.org/node/2651471558",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Shoppers Drug Mart (1341 Main St W)",
+      "what": "Pharmacy across Main St W from campus.",
+      "lat": 43.25744,
+      "lng": -79.91928,
+      "source_url": "https://www.openstreetmap.org/node/2651471580",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "transit card",
+      "name": "Shoppers Drug Mart (1341 Main St W) – PRESTO vendor",
+      "what": "Buy a physical PRESTO card here, then load the HSR U-Pass voucher from Mosaic.",
+      "lat": 43.25744,
+      "lng": -79.91928,
+      "source_url": "https://msumcmaster.ca/info/hsr-bus-pass/",
+      "checked_on": "2026-11-25",
+      "coords_source": "https://www.openstreetmap.org/node/2651471580 (© OpenStreetMap contributors)"
+    },
+    {
+      "category": "bank",
+      "name": "CIBC (King St W, Westdale)",
+      "what": "Bank branch in Westdale Village.",
+      "lat": 43.26167,
+      "lng": -79.90535,
+      "source_url": "https://www.openstreetmap.org/way/171175098",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "TD Canada Trust (Westdale)",
+      "what": "Bank branch by King St W and Cline Ave N.",
+      "lat": 43.26334,
+      "lng": -79.90316,
+      "source_url": "https://www.openstreetmap.org/way/295275241",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "Scotiabank (Westdale)",
+      "what": "Bank branch on Marion Ave S at King St W.",
+      "lat": 43.26208,
+      "lng": -79.90474,
+      "source_url": "https://www.openstreetmap.org/node/3033884938",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Freedom Mobile (King St W, Westdale)",
+      "what": "Phone shop for a Canadian SIM or plan.",
+      "lat": 43.26242,
+      "lng": -79.9049,
+      "source_url": "https://www.openstreetmap.org/node/8057482419",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Pho-Excellent",
+      "what": "Vietnamese and Thai restaurant at 1122 Main St W.",
+      "lat": 43.25823,
+      "lng": -79.91097,
+      "source_url": "https://www.openstreetmap.org/node/9869545996",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Saigon Asian Restaurant",
+      "what": "Vietnamese restaurant at 1024 King St W, Westdale.",
+      "lat": 43.26196,
+      "lng": -79.90644,
+      "source_url": "https://www.openstreetmap.org/way/836552304",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Annalakshmi Hamilton",
+      "what": "Indian restaurant on Main St W.",
+      "lat": 43.25908,
+      "lng": -79.90077,
+      "source_url": "https://www.openstreetmap.org/node/2581787211",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Lazeez Shawarma (King St W)",
+      "what": "Shawarma spot in Westdale; halal status is not tagged in OSM, ask staff.",
+      "lat": 43.26155,
+      "lng": -79.90627,
+      "source_url": "https://www.openstreetmap.org/node/8057482412",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Pita N More (1309 Main St W)",
+      "what": "Shawarma and pita near campus; halal status is not tagged in OSM, ask staff.",
+      "lat": 43.2573,
+      "lng": -79.91804,
+      "source_url": "https://www.openstreetmap.org/node/9063474987",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "transit": [
+    {
+      "stop": "McMaster University Bus Terminal",
+      "mode": "GO bus",
+      "lines": [
+        "41",
+        "47"
+      ],
+      "lat": 43.26176,
+      "lng": -79.92269,
+      "source_url": "https://assets.metrolinx.com/image/upload/v1776171101/Documents/GO/full-schedules/FS25042026/TABLE41.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/9622478779 (© OpenStreetMap contributors)",
+      "note": "West side of campus between Thode Library and Mary E. Keyes Residence. GO schedule table 41 (routes 41, 47, 48; effective 25 April 2026) lists McMaster University as a stop; route 41 runs to Pickering and 47 to Hwy 407 Bus Terminal.",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Sterling at University",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.26222,
+      "lng": -79.91828,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/2626060483 (© OpenStreetMap contributors)",
+      "note": "HSR 51 University, stop 1119 eastbound / 1097 westbound (schedule effective September 6, 2026).",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "University at Life Sciences",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.26096,
+      "lng": -79.91859,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/2626058143 (© OpenStreetMap contributors)",
+      "note": "HSR 51 University, stop 2798 eastbound / 1097 westbound.",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Emerson at Main",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.2571,
+      "lng": -79.91988,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/9039358932 (© OpenStreetMap contributors)",
+      "note": "HSR 51 University, stop 1118 eastbound / 1185 westbound, on Main St W at the south side of campus (schedule effective September 6, 2026).",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Main at Emerson",
+      "mode": "bus",
+      "lines": [],
+      "lat": 43.25763,
+      "lng": -79.91975,
+      "source_url": "https://parking.mcmaster.ca/getting-to-campus/public-transit/",
+      "coords_source": "https://www.openstreetmap.org/node/3637813436 (© OpenStreetMap contributors)",
+      "note": "Main Street West stop by campus. McMaster lists HSR 1 King, 5 Delaware, 10 B-Line Express and 51 University as serving campus, but which of these stop here was not verified; check the HSR trip planner.",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "King at Sterling",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.26148,
+      "lng": -79.90713,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/9177232102 (© OpenStreetMap contributors)",
+      "note": "HSR 51 University westbound stop 2755, edge of Westdale Village (banks, grocery, phone shop).",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Main at Bay",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.25652,
+      "lng": -79.87477,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/9391401266 (© OpenStreetMap contributors)",
+      "note": "HSR 51 eastbound stop 2919, downtown, a short walk from 10 Bay Residence.",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Hamilton GO Centre (Platform 17)",
+      "mode": "bus",
+      "lines": [
+        "51"
+      ],
+      "lat": 43.25311,
+      "lng": -79.86918,
+      "source_url": "https://www.hamilton.ca/sites/default/files/2026-08/hsr-route-51-UNIVERSITY-Fall-2026-Schedule.pdf",
+      "coords_source": "https://www.openstreetmap.org/node/7003427091 (© OpenStreetMap contributors)",
+      "note": "HSR 51 terminus at GO Station Platform 17 (stop 1077); HSR Customer Service Office here sells PRESTO cards (per MSU page).",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "arrival_tips": [
+    {
+      "title": "Residence meal plan is compulsory",
+      "text": "Everyone living in McMaster's main-campus residences must buy a meal plan; it is not included in the room fee. The $45.00 Health and Wellbeing Fee is also extra and non-refundable.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/residence-fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "International first-years: Four Year Housing Guarantee",
+      "text": "Students entering directly from high school who pay international tuition may get a conditional Four Year Housing Guarantee (check your Offer of Admission). To keep it you must live in residence the previous year, stay in good academic standing, have no outstanding fees or conduct issues, and submit a Declaration of Intent and residence application every year. Cancelling or withdrawing from residence ends it.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/international-housing-guarantee/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Deposit and refunds",
+      "text": "The $600 payment is a $500 deposit applied to your first residence charge plus a $100 non-refundable application fee. In its international first-year section the page gives July 22, 2026 as the date to cancel for a 50% refund of the $500 deposit, which looks like an earlier-cycle date; no refund date is given for exchange students. Confirm the current date with Residence Admissions (resadmissions@mcmaster.ca).",
+      "source_url": "https://housing.mcmaster.ca/future-residents/international-exchange/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Exchange students: 40 reserved spaces",
+      "text": "McMaster reserves 40 residence bed spaces for exchange students, allocated by lottery, typically apartment-style, suite-style or single rooms. Full-year (Fall and Winter) students get priority. On-campus housing is not guaranteed.",
+      "source_url": "https://housing.mcmaster.ca/future-residents/international-exchange/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "10 Bay: downtown option for upper-years and grad students",
+      "text": "10 Bay Residence (10 Bay St S) leases furnished studios, one- and two-bedroom suites on 12-month leases to McMaster students, faculty and staff, first-come first-served, with no deposit. HSR route 51 links it to campus.",
+      "source_url": "https://10bayliving.ca/apply/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "UHIP covers Ontario only",
+      "text": "UHIP health insurance is mandatory for international and exchange students. It covers medically necessary doctor and hospital visits in Ontario only, and not prescriptions, dental or vision care.",
+      "source_url": "https://studentsuccess.mcmaster.ca/international-students/incoming-exchange-students/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Get your HSR bus pass on PRESTO",
+      "text": "Eligible undergraduates (18+ units across fall and winter) load the HSR U-Pass onto a PRESTO card with a voucher code from Mosaic. The 2026/2027 fee is $252.05. Physical PRESTO cards are sold at Shoppers Drug Mart, Fortinos in Hamilton, the HSR Customer Service Office at Hamilton GO, or prestocard.ca.",
+      "source_url": "https://msumcmaster.ca/info/hsr-bus-pass/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "GO Transit needs its own balance",
+      "text": "The U-Pass covers HSR only. Eligible students get the GO post-secondary fare discount, but must add funds to the PRESTO card to ride GO or other agencies.",
+      "source_url": "https://msumcmaster.ca/info/hsr-bus-pass/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Off-campus: use the Off-Campus Resource Centre",
+      "text": "McMaster's Off-Campus Resource Centre (OCRC) runs the off-campus listings site offcampus.mcmaster.ca. Landlords there are private; RabbitNest does not verify landlords either, so view, check the lease and never pay before you are sure.",
+      "source_url": "https://housing.mcmaster.ca/off-campus/house-hunting/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Booking a doctor on campus",
+      "text": "The Student Wellness Centre (Peter George Centre for Living and Learning, 2nd floor, room 210) books medical appointments by phone at 905-525-9140 ext. 27700, not by email.",
+      "source_url": "https://wellness.mcmaster.ca/contact-us/",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "attribution": [
+    "Housing facts: McMaster University Housing & Conference Services (housing.mcmaster.ca, 10bayliving.ca), Student Success Centre, Student Wellness Centre, Parking Services; checked 25 November 2026.",
+    "HSR bus pass: McMaster Students Union (msumcmaster.ca).",
+    "Transit: City of Hamilton HSR route 51 schedule (effective September 6, 2026); GO Transit / Metrolinx schedule table 41 (effective 25 April 2026).",
+    "Place locations: © OpenStreetMap contributors, ODbL 1.0 (via Nominatim geocoding; Overpass API was at capacity on 25 November 2026).",
+    "Brand colour: McMaster Brand colour palette (Heritage Maroon #7A003C)."
+  ],
+  "generated_on": "2026-11-25"
+}

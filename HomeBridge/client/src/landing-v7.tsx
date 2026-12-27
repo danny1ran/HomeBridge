@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, CalendarDays, Globe, MapPin, Pause, Play, Search } from "lucide-react";
-import { Link } from "react-router-dom";
-import { demoProperties, photos } from "../../shared/demo";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { photos } from "../../shared/demo";
 import type { Property } from "../../shared/types";
 import { DemoBanner, PropertyImage } from "./components";
 import { money } from "./lib";
+import { readPlanContext, savePlanContext } from "./uni/plan-context";
+import { LEVELS, UNIVERSITIES, isLevel, isUniId } from "./uni/universities";
 import "./landing-v7.css";
 
 const cities = [
@@ -15,75 +17,67 @@ const cities = [
   { name: "Waterloo", campuses: ["University of Waterloo", "Wilfrid Laurier University"], photo: photos[3] },
 ];
 
-const steps = [
-  { title: "Tell us about your move", description: "Choose a city, set a budget, and narrow down the type of room you need." },
-  { title: "See Ontario on a map", description: "Compare monthly prices by neighbourhood and see which homes are near your campus." },
-  { title: "Open any home", description: "See the photos, amenities, and location before deciding whether to request a viewing." },
-  { title: "Book a viewing in your time", description: "Choose a virtual or in-person viewing and check the time in your own time zone." },
+const planParts = [
+  { title: "The real residence cost", description: "Quoted from your university’s own fee page, with the date we checked it." },
+  { title: "The way to class", description: "The station beside campus and the walk from it." },
+  { title: "Your first-week steps", description: "Transit card, phone, bank. In order, one at a time." },
 ];
 
-function Walkthrough({ homes, demo }: { homes: Property[]; demo: boolean }) {
-  const [step, setStep] = useState(0);
-  const home = homes[0] ?? (demo ? demoProperties[0] : undefined);
-  const homePath = home ? `/properties/${home.id}` : "/browse";
+/** One quiet picker: the university first, then the level. */
+function PlanPicker() {
+  const navigate = useNavigate();
+  const [uni, setUni] = useState("");
+  const [level, setLevel] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!isUniId(uni) || !isLevel(level)) return;
+    const saved = readPlanContext();
+    savePlanContext({ uniId: uni, level, month: saved.uniId === uni ? saved.month : null });
+    navigate(`/start?uni=${uni}&level=${level}`);
+  }
+  return (
+    <form className="v7-plan-picker" onSubmit={submit}>
+      <label>
+        <span className="v7-label">Where will you study?</span>
+        <select value={uni} onChange={(event) => setUni(event.target.value)} required>
+          <option value="" disabled>Choose your university</option>
+          {UNIVERSITIES.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+        </select>
+      </label>
+      {uni && (
+        <label>
+          <span className="v7-label">Your level</span>
+          <select value={level} onChange={(event) => setLevel(event.target.value)} required>
+            <option value="" disabled>Choose your level</option>
+            {LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        </label>
+      )}
+      <button className="v7-button" type="submit">Build my plan <ArrowRight size={17} /></button>
+    </form>
+  );
+}
 
+function WhatYouGet() {
   return (
     <section id="how" className="v7-walkthrough" aria-labelledby="v7-how-title">
       <div className="v7-wrap v7-walkthrough-grid">
         <div>
-          <p className="v7-label">How it works</p>
-          <h2 id="v7-how-title">Four steps, from anywhere.</h2>
-          <ol className="v7-steps">
-            {steps.map((item, index) => (
+          <p className="v7-label">What you get</p>
+          <h2 id="v7-how-title">One plan, made for your campus.</h2>
+          <ol className="v7-steps v7-plan-parts">
+            {planParts.map((item, index) => (
               <li key={item.title}>
-                <button type="button" onClick={() => setStep(index)} aria-expanded={step === index} aria-controls={`v7-step-${index}`}>
+                <h3>
                   <span className="v7-step-number">{String(index + 1).padStart(2, "0")}</span>
                   <span>{item.title}</span>
-                </button>
-                <div id={`v7-step-${index}`} className="motion-collapse" data-open={step === index} aria-hidden={step !== index} inert={step !== index}>
-                  <div className="motion-collapse-clip"><p>{item.description}</p></div>
-                </div>
+                </h3>
+                <p>{item.description}</p>
               </li>
             ))}
           </ol>
         </div>
-        <figure className="v7-phone-wrap">
-          <div className="v7-phone">
-            <div className="v7-phone-screen">
-              <div className="v7-phone-brand">Rabbit<strong>Nest</strong></div>
-              <div className="v7-phone-content" key={step}>
-                {step === 0 && <>
-                  <p className="v7-label">Find a home</p>
-                  <h3>Where are you moving?</h3>
-                  <div className="v7-phone-field"><MapPin size={16} /> Ontario</div>
-                  <div className="v7-phone-field"><Search size={16} /> City, budget, and room type</div>
-                  <Link className="v7-button v7-phone-action" to="/start">Start your search <ArrowRight size={15} /></Link>
-                </>}
-                {step === 1 && <>
-                  <p className="v7-label">Explore the map</p>
-                  <h3>Find a place near campus.</h3>
-                  <div className="v7-map-mini" aria-hidden="true"><MapPin /><span>{home ? money(home.monthly_rent) : "Rentals"}</span></div>
-                  <Link className="v7-button v7-phone-action" to="/map">Open the map <ArrowRight size={15} /></Link>
-                </>}
-                {step === 2 && <>
-                  <p className="v7-label">Property details</p>
-                  <h3>{home?.title ?? "Tour a student home."}</h3>
-                  {home && <PropertyImage className="v7-phone-photo" src={home.property_images[0]?.image_url} alt={`${home.room_type} interior`} />}
-                  {home && <p>{home.city} · {money(home.monthly_rent)} / month</p>}
-                  <Link className="v7-button v7-phone-action" to={homePath}>View {home ? "listing" : "rentals"} <ArrowRight size={15} /></Link>
-                </>}
-                {step === 3 && <>
-                  <p className="v7-label">Viewing times</p>
-                  <h3>Meet the landlord before you move.</h3>
-                  <div className="v7-phone-field"><CalendarDays size={16} /> Virtual or in person</div>
-                  <div className="v7-phone-field"><Globe size={16} /> Times in your time zone</div>
-                  <Link className="v7-button v7-phone-action" to={home ? `${homePath}#viewing-times` : homePath}>{home ? "Find a viewing time" : "Browse rentals"} <ArrowRight size={15} /></Link>
-                </>}
-              </div>
-            </div>
-          </div>
-          <figcaption>RabbitNest walkthrough{demo ? " · Sample homes" : ""}</figcaption>
-        </figure>
+        <PropertyImage className="v7-plan-photo" src={photos[0]} alt="A sunlit living room with seating and plants" />
       </div>
     </section>
   );
@@ -105,14 +99,11 @@ export function LandingV7({ homes, demo, support }: {
           <p className="v7-label">Student homes · Ontario, Canada</p>
           <h1 id="v7-hero-title">Your room in Ontario, <em>before you land.</em></h1>
           <div className="v7-hero-row">
-            <p>{demo ? "Explore sample rooms near your campus on an interactive map and try booking a viewing in your time zone." : "See rooms near your campus on an interactive map and book a viewing in your time zone."}</p>
-            <div className="v7-hero-actions">
-              <Link className="v7-button" to="/start">Find homes for me <ArrowRight size={17} /></Link>
-              <Link className="v7-underlined" to="/map">Open the map</Link>
-            </div>
+            <PlanPicker />
+            <Link className="v7-underlined" to="/map">Open the map</Link>
           </div>
         </div>
-        <a className="v7-hero-scroll" href="#how" aria-label="Scroll to how it works"><ArrowDown size={15} /> Scroll</a>
+        <a className="v7-hero-scroll" href="#how" aria-label="Scroll to what you get"><ArrowDown size={15} /> Scroll</a>
         <button className="v7-motion-toggle" type="button" aria-label={paused ? "Play homepage animation" : "Pause homepage animation"} onClick={() => setPaused(!paused)}>
           {paused ? <Play size={15} /> : <Pause size={15} />}
         </button>
@@ -128,16 +119,7 @@ export function LandingV7({ homes, demo, support }: {
         </div>
       </div>
       <DemoBanner />
-      <Walkthrough homes={homes} demo={demo} />
-
-      <section className="v7-statement v7-wrap" aria-label="Why RabbitNest">
-        <p>Finding a home should be one less unknown when you move to a new country. See the room and meet the landlord before you arrive.</p>
-        <ul>
-          <li><Globe size={19} /> Viewings in your time zone</li>
-          <li><CalendarDays size={19} /> Virtual and in-person viewings</li>
-          <li><MapPin size={19} /> Compare homes near your campus</li>
-        </ul>
-      </section>
+      <WhatYouGet />
 
       <section className="v7-cities v7-wrap" aria-labelledby="v7-cities-title">
         <p className="v7-label">Where students are moving</p>
@@ -166,9 +148,9 @@ export function LandingV7({ homes, demo, support }: {
       {support}
       <section className="v7-end v7-wrap" aria-labelledby="v7-end-title">
         <h2 id="v7-end-title">Find your room.</h2>
-        <p>Compare rentals near campus and find a viewing time that works for you.</p>
+        <p>Start with your campus. Three questions, then your plan.</p>
         <Link className="v7-button v7-end-button" to="/start">
-          Explore student rentals
+          Build my plan
           <span className="v7-end-arrow" aria-hidden="true"><ArrowRight size={18} /></span>
         </Link>
       </section>

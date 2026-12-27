@@ -1,0 +1,747 @@
+{
+  "id": "york",
+  "name": "York University",
+  "short": "York U",
+  "campus": "Keele Campus",
+  "city": "Toronto (North York), Ontario",
+  "centroid": {
+    "lat": 43.7735,
+    "lng": -79.5019
+  },
+  "accent": "#E31837",
+  "accent_source": "https://www.yorku.ca/brand/visual-identity/colours/ (York Red, PMS 186)",
+  "official": {
+    "housing_url": "https://www.yorku.ca/housing/keele-campus/",
+    "off_campus_url": "https://www.yorku.ca/housing/off-campus/",
+    "international_office_url": "https://www.yorku.ca/international/"
+  },
+  "levels": [
+    "undergrad",
+    "masters",
+    "phd",
+    "exchange"
+  ],
+  "residences": [
+    {
+      "name": "Bethune Residence (traditional)",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "super single"
+      ],
+      "fee_text": "Double $9,336; Single $11,002; Super Single $12,102 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77318,
+      "lng": -79.50845,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 2. Traditional style is most popular with first-years. Exchange students from another province/country count as new students."
+    },
+    {
+      "name": "Bethune Residence (suites)",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "suite",
+      "room_types": [
+        "4-person suite double",
+        "4-person suite single",
+        "12-person suite single"
+      ],
+      "fee_text": "Suite of 4: Double $11,882, Single $13,294; Suite of 12: Single $11,896 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "optional",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77318,
+      "lng": -79.50845,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Suites are preferred by upper-years (residence buildings page)."
+    },
+    {
+      "name": "Calumet Residence",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "suite",
+      "room_types": [
+        "6-person suite double",
+        "6-person suite single"
+      ],
+      "fee_text": "Suite of 6: Double $11,462, Single $12,770 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "optional",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77237,
+      "lng": -79.5092,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 2, suite style; the buildings page says suite style is preferred by upper-year students."
+    },
+    {
+      "name": "Founders Residence",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "large single",
+        "super single"
+      ],
+      "fee_text": "Double $9,072; Single $10,694; Large Single $11,764 (only 2 available); Super Single $11,764 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.7762,
+      "lng": -79.5034,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 1. Coordinates approximate (beside Founders College; building itself not found in OSM lookup)."
+    },
+    {
+      "name": "Pond Residence (The Pond Road Residence)",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "suite",
+      "room_types": [
+        "2-person suite single"
+      ],
+      "fee_text": "Suite of 2: Single $13,676 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "optional",
+      "how_to_apply": "Upper-year students re-apply through the StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX); must be continuously enrolled full-time with no behavioural infractions or outstanding debt. First-year students cannot select this building.",
+      "deadline_text": "Upper-year re-application deadline to keep the 4-year guarantee: 1 May each year (selection & placement page).",
+      "lat": 43.77054,
+      "lng": -79.50121,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Prioritized mainly for upper-year students; first-year students cannot select Pond."
+    },
+    {
+      "name": "Stong Residence",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "super single"
+      ],
+      "fee_text": "Double $9,572; Single $11,282; Super Single $12,410 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77244,
+      "lng": -79.5086,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 2."
+    },
+    {
+      "name": "Tatham Hall",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "super single"
+      ],
+      "fee_text": "Double $9,572; Single $11,282; Super Single $12,410 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77714,
+      "lng": -79.50228,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 1."
+    },
+    {
+      "name": "Vanier Residence",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "super single"
+      ],
+      "fee_text": "Double $9,572; Single $11,282; Super Single $12,410 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77541,
+      "lng": -79.50271,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 1."
+    },
+    {
+      "name": "Winters Residence",
+      "for_levels": [
+        "undergrad",
+        "exchange"
+      ],
+      "type": "traditional",
+      "room_types": [
+        "double",
+        "single",
+        "super single",
+        "hybrid double",
+        "hybrid single"
+      ],
+      "fee_text": "Traditional: Double $9,194, Single $10,838, Super Single $11,922; Hybrid: Double $9,612, Single $11,290 per 8-month academic year (Fall/Winter), 2026-27",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted. $250 application fee on applying; $750 room deposit on accepting an offer (deducted from room fees after move-in). 2026-27 applications opened at noon on 2 February 2026. Offers do not name a building; rooms are chosen later in the Room Selection module.",
+      "deadline_text": "For Fall 2026: apply by 1 May 2026 (out-of-province or foreign high school, incl. international; gives a residence space plus a 4-year guarantee) or 1 June 2026 (Ontario high school; space guaranteed with a 90%+ average). Later applications only if space remains. 2027-28 dates not found on the pages checked.",
+      "lat": 43.77647,
+      "lng": -79.50115,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Complex 1. Offers both traditional and hybrid rooms."
+    },
+    {
+      "name": "Atkinson Suites",
+      "for_levels": [
+        "undergrad"
+      ],
+      "type": "suite",
+      "room_types": [],
+      "fee_text": null,
+      "meal_plan": null,
+      "how_to_apply": "Upper-year students re-apply through the StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX); must be continuously enrolled full-time with no behavioural infractions or outstanding debt. First-year students cannot select this building.",
+      "deadline_text": null,
+      "lat": 43.7713,
+      "lng": -79.50171,
+      "source_url": "https://www.yorku.ca/housing/residence-buildings/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+        "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+        "https://www.yorku.ca/housing/residence-buildings/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Listed on the residence buildings page (south side of campus); style and complex not stated there; no rate in the 2026-27 undergraduate rate table. First-year students cannot select Atkinson (selection & placement page)."
+    },
+    {
+      "name": "York Apartments: Assiniboine Road Apartments",
+      "for_levels": [
+        "masters",
+        "phd"
+      ],
+      "family_eligible": true,
+      "type": "graduate",
+      "room_types": [
+        "bachelor",
+        "1-bedroom",
+        "2-bedroom",
+        "2-bedroom penthouse"
+      ],
+      "fee_text": "Bachelor $1,538; 1-Bedroom $1,848; 2-Bedroom $2,186; 2-Bedroom Penthouse $2,784 per month, heat/hydro/water included; rates for new leases from January 2027",
+      "meal_plan": "none",
+      "how_to_apply": "Apply through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted to a full-time degree. No application fee. Eligible: full-time graduate and law students, or full-time students coming with family (spouse/children), in good financial and behavioural standing. Housing not guaranteed.",
+      "deadline_text": "No fixed deadline: applications accepted year-round and processed by date received. Leases start on the 1st or 15th of a month.",
+      "lat": 43.76884,
+      "lng": -79.49902,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-york-apartments/monthly-rental-rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/york-apartments-faq/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "4 high-rise buildings; mostly furnished, limited unfurnished units. Coordinates are for Assiniboine Road (approximate)."
+    },
+    {
+      "name": "York Apartments: Passy Apartments (and Osgoode Chambers)",
+      "for_levels": [
+        "masters",
+        "phd"
+      ],
+      "family_eligible": true,
+      "type": "graduate",
+      "room_types": [
+        "bachelor",
+        "studio (large bachelor)",
+        "1-bedroom",
+        "1-bedroom split",
+        "1-bedroom large",
+        "2-bedroom"
+      ],
+      "fee_text": "Bachelor $1,656; Studio $1,870; 1-Bedroom $1,922; 1-Bedroom (Split) $1,996; 1-Bedroom (Large) $2,216; 2-Bedroom $2,856 per month, heat/hydro/water included; rates for new leases from January 2027",
+      "meal_plan": "none",
+      "how_to_apply": "Apply through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted to a full-time degree. No application fee. Eligible: full-time graduate and law students, or full-time students coming with family (spouse/children), in good financial and behavioural standing. Housing not guaranteed.",
+      "deadline_text": "No fixed deadline: applications accepted year-round and processed by date received. Leases start on the 1st or 15th of a month.",
+      "lat": 43.76884,
+      "lng": -79.50447,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-york-apartments/monthly-rental-rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/york-apartments-faq/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Four-storey townhouse complex, no elevators, all furnished; 2-bedroom offers infrequent. Coordinates are for Passy Crescent (approximate)."
+    },
+    {
+      "name": "York Apartments: 90 Atkinson Road Apartments",
+      "for_levels": [
+        "masters",
+        "phd"
+      ],
+      "family_eligible": true,
+      "type": "graduate",
+      "room_types": [
+        "bachelor",
+        "1-bedroom small",
+        "1-bedroom large",
+        "2-bedroom small",
+        "2-bedroom large"
+      ],
+      "fee_text": "Bachelor $1,602; 1-Bedroom (Small) $1,858; 1-Bedroom (Large) $2,086; 2-Bedroom (Small) $2,472; 2-Bedroom (Large) $2,578 per month, heat/hydro/water included; rates for new leases from January 2027",
+      "meal_plan": "none",
+      "how_to_apply": "Apply through York Housing's StarRez portal (https://YORKU.starrezhousing.com/StarRezPortalX) once admitted to a full-time degree. No application fee. Eligible: full-time graduate and law students, or full-time students coming with family (spouse/children), in good financial and behavioural standing. Housing not guaranteed.",
+      "deadline_text": "No fixed deadline: applications accepted year-round and processed by date received. Leases start on the 1st or 15th of a month.",
+      "lat": 43.7713,
+      "lng": -79.50171,
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-york-apartments/monthly-rental-rates/",
+      "checked_on": "2026-11-25",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/york-apartments-faq/"
+      ],
+      "coords_source": "OpenStreetMap (Nominatim), approximate",
+      "notes": "Nine-storey building with elevators, all unfurnished. Extra costs: parking $117/month, laundry $3.25 per load."
+    }
+  ],
+  "campus_guide": [
+    {
+      "category": "library",
+      "name": "Scott Library",
+      "what": "Main humanities and social sciences library on Campus Walk",
+      "lat": 43.7724,
+      "lng": -79.50556,
+      "source_url": "https://www.openstreetmap.org/way/29003851",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "library",
+      "name": "Steacie Science & Engineering Library",
+      "what": "Science and engineering library",
+      "lat": 43.77373,
+      "lng": -79.50604,
+      "source_url": "https://www.openstreetmap.org/way/29003925",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "international office",
+      "name": "York International (200 York Lanes, 2nd floor)",
+      "what": "International student and immigration advising; Mon-Fri 8:30 a.m.-4:30 p.m. (closed 12-1 p.m.)",
+      "lat": 43.77432,
+      "lng": -79.50153,
+      "source_url": "https://www.yorku.ca/international/contact/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "student centre",
+      "name": "First Student Centre",
+      "what": "Student union building near York Lanes",
+      "lat": 43.77388,
+      "lng": -79.5029,
+      "source_url": "https://www.openstreetmap.org/way/29003676",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "health",
+      "name": "Student Counselling, Health & Well-being (N110 Bennett Centre)",
+      "what": "Counselling and well-being support for students",
+      "lat": 43.77189,
+      "lng": -79.49845,
+      "source_url": "https://students.yorku.ca/counselling/contact",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Appletree Medical Centre (York Lanes)",
+      "what": "On-campus medical clinic in York Lanes (Mon-Tue 9-7, Wed 9-5, Thu 9-8, Fri 9-5; closed weekends); walk-in policy not stated on York's page",
+      "lat": 43.77424,
+      "lng": -79.50149,
+      "source_url": "https://students.yorku.ca/health/healthy-living/primary-care",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Your Community Grocer",
+      "what": "Grocery store on Four Winds Drive, south of campus",
+      "lat": 43.76342,
+      "lng": -79.49947,
+      "source_url": "https://www.openstreetmap.org/node/10845293439",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "grocery",
+      "name": "Walmart Supercentre (Keele St)",
+      "what": "Large supermarket near Keele and Finch",
+      "lat": 43.75775,
+      "lng": -79.48866,
+      "source_url": "https://www.openstreetmap.org/way/504775784",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Shoppers Drug Mart (York Lanes)",
+      "what": "On-campus pharmacy; Shoppers locations also sell PRESTO cards",
+      "lat": 43.77452,
+      "lng": -79.50098,
+      "source_url": "https://www.openstreetmap.org/node/5410066088",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "transit card",
+      "name": "PRESTO post-secondary fare setup: Shoppers Drug Mart (York Lanes)",
+      "what": "Add the post-secondary fare type to a new or existing PRESTO card at any Shoppers Drug Mart; bring your TTC Post-Secondary Photo ID Card",
+      "lat": 43.77452,
+      "lng": -79.50098,
+      "source_url": "https://www.ttc.ca/Fares-and-passes/Fares-Types",
+      "checked_on": "2026-11-25",
+      "coords_source": "OpenStreetMap node 5410066088 (Shoppers Drug Mart)"
+    },
+    {
+      "category": "bank",
+      "name": "BMO (York Lanes)",
+      "what": "Bank branch on campus",
+      "lat": 43.77399,
+      "lng": -79.50218,
+      "source_url": "https://www.openstreetmap.org/node/1111963337",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "bank",
+      "name": "Alterna Savings (York Lanes)",
+      "what": "Credit union branch on campus",
+      "lat": 43.77451,
+      "lng": -79.50141,
+      "source_url": "https://www.openstreetmap.org/node/14294234274",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Value Mobile (York Lanes)",
+      "what": "Mobile phone and SIM shop on campus",
+      "lat": 43.77426,
+      "lng": -79.50111,
+      "source_url": "https://www.openstreetmap.org/node/13196774887",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Freedom Mobile (Finch Ave W at Jane)",
+      "what": "Carrier store for SIM and phone plans",
+      "lat": 43.75704,
+      "lng": -79.51505,
+      "source_url": "https://www.openstreetmap.org/node/6370629257",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "halal food",
+      "name": "Osmow's (The Pond Road)",
+      "what": "Shawarma/Mediterranean; halal status not tagged in OSM, ask staff to confirm",
+      "lat": 43.7702,
+      "lng": -79.50045,
+      "source_url": "https://www.openstreetmap.org/node/7403556371",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "halal food",
+      "name": "Tender Shawarma & Grill (Keele St)",
+      "what": "Shawarma and grill; halal status not tagged in OSM, ask staff to confirm",
+      "lat": 43.76091,
+      "lng": -79.48959,
+      "source_url": "https://www.openstreetmap.org/node/7212424150",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Bahn Mi Boys (The Pond Road)",
+      "what": "Vietnamese sandwiches near Pond Road",
+      "lat": 43.77016,
+      "lng": -79.50075,
+      "source_url": "https://www.openstreetmap.org/node/6068842910",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Pho Lien Hung (Finch Ave W)",
+      "what": "Pho restaurant near Finch West station",
+      "lat": 43.76443,
+      "lng": -79.4894,
+      "source_url": "https://www.openstreetmap.org/node/7553692411",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "indian food",
+      "name": "Chaska Indian Street Food Obsession (York Lanes)",
+      "what": "Indian street food on campus",
+      "lat": 43.77448,
+      "lng": -79.50146,
+      "source_url": "https://www.openstreetmap.org/node/1131491936",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    },
+    {
+      "category": "other",
+      "name": "Toronto Public Library - York Woods",
+      "what": "Public library branch with free study space and programs",
+      "lat": 43.75887,
+      "lng": -79.50732,
+      "source_url": "https://www.openstreetmap.org/way/56423014",
+      "checked_on": "2026-11-25",
+      "data_source": "OpenStreetMap"
+    }
+  ],
+  "transit": [
+    {
+      "stop": "York University station",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "41 Keele",
+        "335 Jane",
+        "341 Keele"
+      ],
+      "lat": 43.77412,
+      "lng": -79.49963,
+      "source_url": "https://www.ttc.ca/subway-stations/york-university",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Pioneer Village station",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "35 Jane",
+        "41 Keele",
+        "60 Steeles West",
+        "84 Sheppard West",
+        "106 Sentinel",
+        "108 Driftwood",
+        "166 Toryork",
+        "335 Jane",
+        "341 Keele",
+        "353 Steeles",
+        "935 Jane Express",
+        "960 Steeles West Express"
+      ],
+      "lat": 43.77686,
+      "lng": -79.50928,
+      "source_url": "https://www.ttc.ca/subway-stations/pioneer-village-station",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Pioneer Village YRT bus terminal (north of Steeles Ave W)",
+      "mode": "bus",
+      "lines": [
+        "York Region Transit (YRT) routes; see yrt.ca for current list"
+      ],
+      "lat": 43.7783,
+      "lng": -79.5094,
+      "source_url": "https://www.ttc.ca/subway-stations/pioneer-village-station",
+      "note": "Coordinates approximate; TTC says the YRT terminal is north of the 2800 Steeles Ave W entrance.",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Finch West station",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "36 Finch West",
+        "41 Keele",
+        "101 Downsview Park",
+        "107 Alness-Chesswood",
+        "336 Finch West",
+        "341 Keele",
+        "939 Finch Express",
+        "941 Keele Express"
+      ],
+      "lat": 43.76397,
+      "lng": -79.49154,
+      "source_url": "https://www.ttc.ca/subway-stations/finch-west-station",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Finch West station (Line 6 platform)",
+      "mode": "LRT",
+      "lines": [
+        "Line 6 Finch West"
+      ],
+      "lat": 43.76397,
+      "lng": -79.49154,
+      "source_url": "https://www.ttc.ca/subway-stations/finch-west-station",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "stop": "Sentinel stop",
+      "mode": "LRT",
+      "lines": [
+        "Line 6 Finch West"
+      ],
+      "lat": 43.76105,
+      "lng": -79.50001,
+      "source_url": "https://www.openstreetmap.org/node/13189961937",
+      "note": "Stop name and location from OpenStreetMap; Line 6 opened 7 December 2025 (ttc.ca/line6).",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "arrival_tips": [
+    {
+      "title": "Apply for residence by 1 May if you finished high school outside Ontario",
+      "text": "Students from an out-of-province or foreign high school who apply for housing by the deadline (1 May for Fall 2026) and accept their admission get a residence space and a 4-year on-campus guarantee, provided they re-apply by 1 May each year and stay in residence each Fall and Winter.",
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/selection-placement/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Budget for the application fee and deposit",
+      "text": "Undergraduate residence charges a $250 application fee, then a $750 room deposit when you accept an offer; the deposit is deducted from your room fees after move-in.",
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Traditional rooms come with a mandatory dining plan",
+      "text": "Traditional residences have no cooking facilities, so a dining plan is required; suite residents with kitchens can buy an optional plan. Meal plan prices are on a separate page.",
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate-main/faq/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Pay residence fees in two instalments",
+      "text": "Fees post to your student account; the first instalment is due 10 September and the second 10 January. Overdue balances are charged 1.09% interest per month.",
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-keele-undergraduate/rates/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Graduate students and families: York Apartments has rolling intake",
+      "text": "York Apartments accepts applications year-round with no application fee, processed by date received. Leases start on the 1st or 15th, and you must give 60 days' notice (Form N11) to move out.",
+      "source_url": "https://www.yorku.ca/housing/keele-campus/p-york-apartments/monthly-rental-rates/",
+      "extra_sources": [
+        "https://www.yorku.ca/housing/keele-campus/york-apartments-faq/"
+      ],
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Searching off campus",
+      "text": "York Housing points students to the 4Stay Marketplace (yorkuhousing.4stay.com), where listings come from private hosts, and to QUAD (quadatyork.ca) purpose-built housing for upper-year students, plus an Off-Campus Resource Hub covering safety, roommates, financial planning, tenant responsibilities and maintenance.",
+      "source_url": "https://www.yorku.ca/housing/off-campus/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "title": "Set the post-secondary fare on your PRESTO card",
+      "text": "Take your TTC Post-Secondary Photo ID Card and your PRESTO card to any Shoppers Drug Mart (one is in York Lanes) or a participating PRESTO Customer Service Outlet to add the post-secondary fare type.",
+      "source_url": "https://www.ttc.ca/Fares-and-passes/Fares-Types",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "attribution": [
+    "Housing facts: York University Housing & Conference Services (yorku.ca/housing), checked 25 November 2026",
+    "Map places and some coordinates: © OpenStreetMap contributors (ODbL 1.0, openstreetmap.org/copyright)",
+    "Transit lines: Toronto Transit Commission (ttc.ca)",
+    "RabbitNest does not verify landlords, collect rent or guarantee tenancy"
+  ],
+  "checked_on": "2026-11-25",
+  "gaps": [
+    "Meal plan prices not captured (on a separate York page)",
+    "Atkinson Suites: no 2026-27 rate published in undergraduate rate table",
+    "2027-28 undergraduate application dates not found",
+    "Glendon campus residences excluded (Keele only)",
+    "No Overpass-tagged halal places; halal status of listed shawarma spots unconfirmed",
+    "Only one Indian restaurant found within 2.5 km in OSM",
+    "YRT route numbers at Pioneer Village not listed on an official page fetched",
+    "Fact-check 25 Nov 2026: TTC 'How-to-buy-fares-and-passes' URL returned 404; PRESTO tip and transit-card place re-sourced to ttc.ca Fares-Types page and reworded to only what it states (fare type set at Shoppers with TTC Post-Secondary Photo ID); claim that station machines sell cards / cannot set the fare removed as unsourced",
+    "Fact-check: York International contact URL redirected to the homepage; replaced with yorku.ca/international/contact/ (200 York Lanes, 2nd floor; Mon-Fri 8:30-4:30, closed 12-1)",
+    "Fact-check: Appletree 'walk-in' claim removed (York primary-care page lists location and hours only)",
+    "Fact-check: off-campus tip now also names QUAD (upper-year purpose-built housing) as listed on the official page",
+    "Fact-check: Calumet note reworded (page says suite style is preferred by upper-years, not that Calumet is for upper-years)"
+  ]
+}

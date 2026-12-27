@@ -44,6 +44,7 @@ import { FaqItem } from "./motion";
 import { ViewingWalkthrough } from "./viewing-walkthrough";
 import { LandingV7 } from "./landing-v7";
 import { EditorialHero, roomTypes } from "./v7-pages";
+import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
 
@@ -380,7 +381,7 @@ export function Browse() {
 }
 export function PropertyDetails() {
   const { hash, state } = useLocation();
-  const mapReturnTo = typeof state?.mapReturnTo === "string" && /^\/map(?:\?|$)/.test(state.mapReturnTo)
+  const mapReturnTo = typeof state?.mapReturnTo === "string" && (/^\/map(?:\?|$)/.test(state.mapReturnTo) || housingUni(state.mapReturnTo))
     ? state.mapReturnTo
     : "/map";
   const { id } = useParams();
@@ -477,7 +478,12 @@ function PropertyDetailPage({
     <>
       <div className="property-discover-page">
         <header className="rental-detail-header">
-          <Link to={mapReturnTo} className="rental-back-link">← Back to map</Link>
+          <div className="v7-back-row">
+            <Link to={housingUni(mapReturnTo) ? `${mapReturnTo}#homes` : mapReturnTo} className="rental-back-link">
+              {housingUni(mapReturnTo) ? `← Back to housing near ${housingUni(mapReturnTo)!.short}` : "← Back to map"}
+            </Link>
+            {!housingUni(mapReturnTo) && <PlanReturnLink />}
+          </div>
           <div className="rental-heading-row">
             <div>
               <p className="eyebrow">{p.city} · {p.room_type}</p>
@@ -720,7 +726,8 @@ export function Safety() {
   return (
     <div className="v7-page v7-safety">
       <EditorialHero label="Rental safety · Ontario" title="Rent safely, even from far away.">
-        Five habits to help you check a rental. General education, not legal advice.
+        Five habits to help you check a rental. General education, not legal advice.{" "}
+        Or paste a listing into the <Link className="v7-safety-check-link" to="/scam-check">scam check</Link>.
       </EditorialHero>
       <div className="v7-editorial-content v7-safety-content">
         <ol className="v7-safety-steps">

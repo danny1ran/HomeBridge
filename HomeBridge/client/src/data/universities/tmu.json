@@ -1,0 +1,486 @@
+{
+  "id": "tmu",
+  "name": "Toronto Metropolitan University",
+  "short": "TMU",
+  "campus": "Downtown Toronto campus (350 Victoria Street)",
+  "city": "Toronto, Ontario",
+  "centroid": {
+    "lat": 43.6582,
+    "lng": -79.3795
+  },
+  "accent": "#004c9b",
+  "accent_source_url": "https://www.torontomu.ca/brand/brand-toolkit/colours/",
+  "official": {
+    "housing_url": "https://www.torontomu.ca/housing/",
+    "off_campus_url": "https://www.torontomu.ca/housing/housing-alternatives/off-campus/",
+    "international_office_url": "https://www.torontomu.ca/international/student-support/"
+  },
+  "levels": [
+    "undergrad",
+    "masters",
+    "phd",
+    "exchange"
+  ],
+  "residence_notes": [
+    {
+      "text": "TMU runs about 1,144 beds in three on-campus residence buildings. First-year students get priority in all three, and every building is open to all gender identities. The official buildings page does not mention residence for upper-year, graduate, exchange or family students.",
+      "source_url": "https://www.torontomu.ca/housing/future-students/residence-buildings/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "text": "Before applying you need a full or conditional undergraduate offer. On-time applications are ranked first by year at TMU (first-year highest) and then by distance from home (farthest highest). Residence is not guaranteed: a waiting list is used when applicants outnumber spaces. Anyone not eligible is pointed to Housing Alternatives.",
+      "source_url": "https://www.torontomu.ca/housing/future-students/applying/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "text": "2026-27 fees: the agreement covers a 33-week term and rent is paid in 4 installments (1st due on offer, 2nd 13 October 2026, 3rd 20 January 2027, 4th 24 February 2027). Rent includes internet, laundry, residence council, residence life programming and insurance fees. Meal plans are mandatory for every room type and billed on top of rent. The 5-day plan ($1,250.00) and 7-day plan ($1,751.25) are charged each installment, with $450 flex meal dollars and the $115 admin fee added to the 1st installment. The declining balance plan ($732.50, only for 4 or 5 Bedroom Apartment Style) is listed in the 1st and 3rd installments, plus the $115 admin fee in the 1st. The fees page does not label its fee blocks by building.",
+      "source_url": "https://www.torontomu.ca/housing/future-students/fees/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "text": "The Lincoln Alexander School of Law residence page shows a rendering captioned 'Jarvis Street residence, HOEM' but publishes no address, eligibility, lease or fees for it. HOEM is not one of the three TMU residence buildings, so it is left out of the residences list.",
+      "source_url": "https://www.torontomu.ca/law/admissions/residence-options/",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "residences": [
+    {
+      "name": "Daphne Cockwell Complex (DCC)",
+      "address": "288 Church St., Toronto, ON M5B 1Z5",
+      "for_levels": [
+        "undergrad"
+      ],
+      "level_note": "Open to all first-year applicants; first-year students have priority.",
+      "type": "apartment",
+      "room_types": [
+        "Single room in a two-bedroom apartment (2 students share a three-piece bath, kitchen and lounge; about 10 m2; designed as accessible units, open to any student)",
+        "Single room in a four-bedroom apartment (4 students share two three-piece baths, a snack prep area and a lounge; about 10 m2)"
+      ],
+      "fee_text": "2026-27, 33-week term, rent per installment (4 installments): Two Bedroom Apartment $3,971.36 (1st) / $3,724.50 (2nd-4th each); Four Bedroom Apartment $3,793.86 (1st) / $3,547.00 (2nd-4th each). Mandatory meal plan on top, per installment: 5-day $1,250.00 or 7-day $1,751.25; the 1st installment also adds $450 flex meal dollars and a $115 admin fee.",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through eRezLife (accounts for newly admitted students activate after the weekly Monday import) and pay the non-refundable $50 application fee; the application is not complete until the fee is paid, and late payments are not accepted. Payment options are on TMU's Pay Tuition Fees page; the charge shows on MyServiceHub. A full or conditional undergraduate offer is needed first.",
+      "deadline_text": "2026-27 cycle: applications opened 2 February 2026; first-round deadline (application + $50 fee) 4 June 2026, later applications accepted but ranked last; first-round offers 12 June 2026, accept and pay 1st installment by 25 June 2026. 2027-28 dates not yet published as of 25 November 2026.",
+      "lat": 43.65705,
+      "lng": -79.37771,
+      "source_url": "https://www.torontomu.ca/housing/future-students/residence-buildings/",
+      "fee_source_url": "https://www.torontomu.ca/housing/future-students/fees/",
+      "deadline_source_url": "https://www.torontomu.ca/housing/future-students/important-dates/",
+      "checked_on": "2026-11-25",
+      "apply_source_url": "https://www.torontomu.ca/housing/future-students/applying/"
+    },
+    {
+      "name": "International Living/Learning Centre (ILC)",
+      "address": "240 Jarvis St., Toronto, ON M5B 2L1",
+      "for_levels": [
+        "undergrad"
+      ],
+      "level_note": "Open to all first-year applicants; you do not have to be an international student to live here.",
+      "type": "traditional",
+      "room_types": [
+        "Double room with semi-private (en suite) washroom shared by 2 students",
+        "Single room with private (en suite) washroom"
+      ],
+      "fee_text": "Single and double rooms exist only in ILC and Pitman Hall. The 2026-27 fees page lists two Double/Single blocks without naming the building. Rent per installment, 33-week term, 4 installments. Block A: Double $2,663.61 (1st) / $2,416.75 (2nd-4th each); Single $3,489.61 / $3,242.75. Block B: Double $2,431.61 / $2,184.75; Single $2,901.86 / $2,655.00. The 7-day meal plan is mandatory for these blocks: $1,751.25 per installment, with $450 flex meal dollars and a $115 admin fee added to the 1st installment. Check with Housing which block is ILC.",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through eRezLife (accounts for newly admitted students activate after the weekly Monday import) and pay the non-refundable $50 application fee; the application is not complete until the fee is paid, and late payments are not accepted. Payment options are on TMU's Pay Tuition Fees page; the charge shows on MyServiceHub. A full or conditional undergraduate offer is needed first.",
+      "deadline_text": "2026-27 cycle: applications opened 2 February 2026; first-round deadline (application + $50 fee) 4 June 2026, later applications accepted but ranked last; first-round offers 12 June 2026, accept and pay 1st installment by 25 June 2026. 2027-28 dates not yet published as of 25 November 2026.",
+      "lat": 43.65872,
+      "lng": -79.37576,
+      "source_url": "https://www.torontomu.ca/housing/future-students/residence-buildings/",
+      "fee_source_url": "https://www.torontomu.ca/housing/future-students/fees/",
+      "deadline_source_url": "https://www.torontomu.ca/housing/future-students/important-dates/",
+      "checked_on": "2026-11-25",
+      "apply_source_url": "https://www.torontomu.ca/housing/future-students/applying/"
+    },
+    {
+      "name": "Pitman Hall (PIT)",
+      "address": "160 Mutual St., Toronto, ON M5B 2M2",
+      "for_levels": [
+        "undergrad"
+      ],
+      "level_note": "First-year students are given priority. TMU's largest residence: 565 rooms on 14 floors.",
+      "type": "traditional",
+      "room_types": [
+        "Double room with shared hallway washroom (22 m2)",
+        "Single room with shared hallway washroom (11 m2)",
+        "Apartment-style single room (4 or 5 students share one to two three-piece baths)",
+        "Paired-style single room with semi-private washroom (2 students share a three-piece bath and a mini-lounge)"
+      ],
+      "fee_text": "2026-27, 33-week term, rent per installment (4 installments): 4 or 5 Bedroom Apartment Style $3,317.86 (1st) / $3,071.00 (2nd-4th each), with a choice of 7-day ($1,751.25 each installment), 5-day ($1,250.00 each installment) or declining balance ($732.50, listed in the 1st and 3rd installments) meal plan. Paired Style $3,107.86 / $2,861.00 with the 7-day meal plan ($1,751.25 per installment). A $115 admin fee applies in the 1st installment, and the 5-day and 7-day plans add $450 flex meal dollars there. For Pitman single/double rooms see the two Double/Single blocks on the fees page; the page does not name the building for them.",
+      "meal_plan": "required",
+      "how_to_apply": "Apply online through eRezLife (accounts for newly admitted students activate after the weekly Monday import) and pay the non-refundable $50 application fee; the application is not complete until the fee is paid, and late payments are not accepted. Payment options are on TMU's Pay Tuition Fees page; the charge shows on MyServiceHub. A full or conditional undergraduate offer is needed first.",
+      "deadline_text": "2026-27 cycle: applications opened 2 February 2026; first-round deadline (application + $50 fee) 4 June 2026, later applications accepted but ranked last; first-round offers 12 June 2026, accept and pay 1st installment by 25 June 2026. 2027-28 dates not yet published as of 25 November 2026.",
+      "lat": 43.65923,
+      "lng": -79.3773,
+      "source_url": "https://www.torontomu.ca/housing/future-students/residence-buildings/",
+      "fee_source_url": "https://www.torontomu.ca/housing/future-students/fees/",
+      "deadline_source_url": "https://www.torontomu.ca/housing/future-students/important-dates/",
+      "checked_on": "2026-11-25",
+      "apply_source_url": "https://www.torontomu.ca/housing/future-students/applying/"
+    }
+  ],
+  "campus_guide": [
+    {
+      "category": "library",
+      "name": "TMU Library (Library Building, LIB)",
+      "what": "Main library at 350 Victoria St; also reached by a bridge from the 2nd floor of the Student Learning Centre.",
+      "lat": 43.65787,
+      "lng": -79.38053,
+      "source_url": "https://library.torontomu.ca/visit-us/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "student centre",
+      "name": "Sheldon & Tracy Levy Student Learning Centre (SLC)",
+      "what": "Study building at 341 Yonge St with lounges and study spaces.",
+      "lat": 43.65781,
+      "lng": -79.38117,
+      "source_url": "https://www.torontomu.ca/student-life-and-learning/slc/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "student centre",
+      "name": "Student Campus Centre (SCC)",
+      "what": "Student union building at 55 Gould St; has a multi-faith room (OAK-319, 3rd floor).",
+      "lat": 43.65777,
+      "lng": -79.37825,
+      "source_url": "https://www.torontomu.ca/news-events/news/2025/08/tmu-101-what-every-student-should-know/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "international office",
+      "name": "International Student Support (ISS), TMU Global",
+      "what": "POD-50A, lower level of the Podium, 350 Victoria St. Immigration advising and mandatory welcome appointments for new students. issask@torontomu.ca",
+      "lat": 43.65849,
+      "lng": -79.38082,
+      "source_url": "https://www.torontomu.ca/international/student-support/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "health",
+      "name": "TMU Medical Centre",
+      "what": "Campus clinic for students at 181 Kerr Hall West; use the 31 Gerrard St E entrance. In-person appointments. Phone 416-979-5070, medicalct@torontomu.ca.",
+      "lat": 43.6592,
+      "lng": -79.3798,
+      "source_url": "https://www.torontomu.ca/student-wellbeing/medicalcentre/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "health",
+      "name": "Centre for Student Development & Counselling",
+      "what": "Student counselling centre in Jorgenson Hall, JOR-07C, lower ground floor (350 Victoria St). Phone 416-979-5195.",
+      "lat": 43.6584,
+      "lng": -79.3806,
+      "source_url": "https://www.torontomu.ca/student-wellbeing/counselling/contact/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "other",
+      "name": "Housing & Residence Life Office (incl. Off-Campus Housing)",
+      "what": "PIT-100, Pitman Hall, 160 Mutual St. Help with residence and off-campus housing; also runs a commuter hostel.",
+      "lat": 43.65923,
+      "lng": -79.3773,
+      "source_url": "https://www.torontomu.ca/housing/housing-alternatives/off-campus/",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "Metro (89 Gould St)",
+      "what": "Supermarket on the east edge of campus.",
+      "lat": 43.65822,
+      "lng": -79.37689,
+      "source_url": "https://www.openstreetmap.org/node/254315320",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "T&T Supermarket (26 Edward St)",
+      "what": "Large Asian supermarket a few minutes west of Yonge St.",
+      "lat": 43.65693,
+      "lng": -79.3824,
+      "source_url": "https://www.openstreetmap.org/node/13084968727",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "grocery",
+      "name": "No Frills (75 Shuter St)",
+      "what": "Budget supermarket south-east of campus.",
+      "lat": 43.65485,
+      "lng": -79.37558,
+      "source_url": "https://www.openstreetmap.org/node/13180560840",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "pharmacy",
+      "name": "Shoppers Drug Mart (279 Yonge St)",
+      "what": "Pharmacy near Yonge & Dundas; Shoppers stores also sell PRESTO cards and set the student fare type.",
+      "lat": 43.65567,
+      "lng": -79.38044,
+      "source_url": "https://www.openstreetmap.org/node/6678059486",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Hassle Free Clinic (66 Gerrard St E)",
+      "what": "Clinic one block north of Gould St.",
+      "lat": 43.65995,
+      "lng": -79.37875,
+      "source_url": "https://www.openstreetmap.org/node/12106613201",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "clinic",
+      "name": "Cloud Care Clinic (55 Dundas St E)",
+      "what": "Clinic on Dundas St E just south of campus.",
+      "lat": 43.65603,
+      "lng": -79.37874,
+      "source_url": "https://www.openstreetmap.org/node/2674067744",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "RBC Royal Bank (382 Yonge St)",
+      "what": "Bank branch on Yonge at Gerrard. Opening an account needs your SIN and a Canadian address.",
+      "lat": 43.65927,
+      "lng": -79.38245,
+      "source_url": "https://www.openstreetmap.org/node/2193108948",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "bank",
+      "name": "TD (190 Dundas St E)",
+      "what": "Bank branch on Dundas St E near Jarvis, close to ILC.",
+      "lat": 43.65725,
+      "lng": -79.37441,
+      "source_url": "https://www.openstreetmap.org/node/7879268520",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Rogers (1 Dundas St W)",
+      "what": "Carrier store at Yonge & Dundas for a Canadian SIM or plan.",
+      "lat": 43.6564,
+      "lng": -79.38112,
+      "source_url": "https://www.openstreetmap.org/node/339576196",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "phone/SIM",
+      "name": "Freedom Mobile (Yonge St, Eaton Centre area)",
+      "what": "Budget carrier store near Yonge & Dundas.",
+      "lat": 43.65535,
+      "lng": -79.38108,
+      "source_url": "https://www.openstreetmap.org/node/6712327880",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "transit card",
+      "name": "TMU Station fare vending machines (3 Dundas St E)",
+      "what": "Buy a $4 PRESTO card at subway station fare vending machines; Line 1 station closest to campus.",
+      "lat": 43.65654,
+      "lng": -79.38102,
+      "source_url": "https://www.ttc.ca/riding-the-ttc/Students",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "Chachu's (113 Bond St)",
+      "what": "Pakistani / international restaurant tagged halal, steps from campus.",
+      "lat": 43.65717,
+      "lng": -79.37851,
+      "source_url": "https://www.openstreetmap.org/node/6676216514",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "halal food",
+      "name": "World Food Market (335 Yonge St)",
+      "what": "Food court tagged halal on Yonge St by Gould.",
+      "lat": 43.65733,
+      "lng": -79.38095,
+      "source_url": "https://www.openstreetmap.org/way/100105904",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Cộng Cà Phê (3 Elm St)",
+      "what": "Vietnamese cafe just west of Yonge St.",
+      "lat": 43.6577,
+      "lng": -79.38196,
+      "source_url": "https://www.openstreetmap.org/node/12727136506",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "vietnamese food",
+      "name": "Beleaf (45 Carlton St)",
+      "what": "Vietnamese restaurant near College Station.",
+      "lat": 43.66138,
+      "lng": -79.38096,
+      "source_url": "https://www.openstreetmap.org/node/5711609635",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Laziz Curry Kitchen (151 Dundas St E)",
+      "what": "Indian restaurant on Dundas St E, short walk from DCC and ILC.",
+      "lat": 43.65676,
+      "lng": -79.3753,
+      "source_url": "https://www.openstreetmap.org/node/7878995978",
+      "checked_on": "2026-11-25"
+    },
+    {
+      "category": "indian food",
+      "name": "Punjabi Chaap Corner (38 Elm St)",
+      "what": "Indian restaurant just west of Yonge St.",
+      "lat": 43.65759,
+      "lng": -79.38361,
+      "source_url": "https://www.openstreetmap.org/node/12727136503",
+      "checked_on": "2026-11-25"
+    }
+  ],
+  "transit": [
+    {
+      "stop": "TMU Station (formerly Dundas; 3 Dundas St E)",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "19 Bay",
+        "97 Yonge",
+        "305 Dundas",
+        "306 Carlton",
+        "320 Yonge",
+        "505 Dundas",
+        "506 Carlton"
+      ],
+      "lat": 43.65654,
+      "lng": -79.38102,
+      "source_url": "https://www.ttc.ca/subway-stations/TMU-station"
+    },
+    {
+      "stop": "College Station (3 Carlton St)",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "13 Avenue Rd",
+        "19 Bay",
+        "94 Wellesley",
+        "97 Yonge",
+        "306 Carlton",
+        "320 Yonge",
+        "506 Carlton"
+      ],
+      "lat": 43.66066,
+      "lng": -79.3828,
+      "source_url": "https://www.ttc.ca/subway-stations/college-station"
+    },
+    {
+      "stop": "Queen Station (3 Queen St E)",
+      "mode": "subway",
+      "lines": [
+        "Line 1 Yonge-University",
+        "19 Bay",
+        "97 Yonge",
+        "301 Queen",
+        "320 Yonge",
+        "501 Queen"
+      ],
+      "lat": 43.6524,
+      "lng": -79.3793,
+      "source_url": "https://www.ttc.ca/subway-stations/queen-station"
+    },
+    {
+      "stop": "Dundas St E at Church St",
+      "mode": "LRT",
+      "lines": [
+        "505 Dundas (streetcar)"
+      ],
+      "lat": 43.65655,
+      "lng": -79.37699,
+      "source_url": "https://www.openstreetmap.org/node/10695715510"
+    },
+    {
+      "stop": "Dundas St E at Jarvis St",
+      "mode": "LRT",
+      "lines": [
+        "505 Dundas (streetcar)"
+      ],
+      "lat": 43.65701,
+      "lng": -79.37474,
+      "source_url": "https://www.openstreetmap.org/node/10695715509"
+    },
+    {
+      "stop": "Yonge St at Dundas St",
+      "mode": "bus",
+      "lines": [
+        "97 Yonge",
+        "320 Yonge (Blue Night)"
+      ],
+      "lat": 43.65651,
+      "lng": -79.38108,
+      "source_url": "https://www.openstreetmap.org/node/400962136"
+    },
+    {
+      "stop": "Union Station",
+      "mode": "GO train",
+      "lines": [
+        "UP Express (to Toronto Pearson airport)",
+        "Line 1 Yonge-University"
+      ],
+      "lat": 43.64471,
+      "lng": -79.38014,
+      "source_url": "https://www.torontomu.ca/international/student-support/new-arrivals/"
+    }
+  ],
+  "arrival_tips": [
+    {
+      "title": "Airport to campus",
+      "text": "TMU's new-arrivals page gives three options from Toronto Pearson. UP Express to Union Station takes about 25 minutes (about $12.35 one way for students), then transit, walk or taxi to campus. A taxi or rideshare is about $55 and 30-60 minutes. The TTC is about $3.25 and 60-90 minutes: 900 Airport Express to Kipling, Line 2 east to Bloor-Yonge, then Line 1 south to TMU Station.",
+      "source_url": "https://www.torontomu.ca/international/student-support/new-arrivals/"
+    },
+    {
+      "title": "Secure housing before you land",
+      "text": "TMU advises arranging housing before you arrive, because suitable student housing is scarce in late August and early September. Private leases are usually 1 year, and landlords often ask for first and last month's rent upfront.",
+      "source_url": "https://www.torontomu.ca/international/student-support/new-arrivals/"
+    },
+    {
+      "title": "Residence is not guaranteed",
+      "text": "Residence needs a full or conditional undergraduate offer. On-time applicants are ranked by year at TMU (first-year highest) and then distance from home (farthest highest); late applications go to the bottom of the waiting list. For 2026-27 the first-round deadline was 4 June 2026, with a $50 non-refundable fee.",
+      "source_url": "https://www.torontomu.ca/housing/future-students/applying/"
+    },
+    {
+      "title": "Book your ISS welcome appointment",
+      "text": "New international students starting in Fall 2026 must book a welcome appointment with International Student Support (POD-50A). ISS also links a guide on avoiding off-campus housing scams.",
+      "source_url": "https://www.torontomu.ca/international/student-support/"
+    },
+    {
+      "title": "Get PRESTO and the student fare",
+      "text": "A PRESTO card costs $4 at subway fare vending machines, at Shoppers Drug Mart or online. Cards start at the adult fare, so bring government ID or your TTC Post-Secondary Photo ID to a Shoppers Drug Mart or Customer Service Outlet to change the fare type. The post-secondary fare is $3.30 per ride on PRESTO. The Post-Secondary Monthly Pass is $128.15 and requires the TTC Post-Secondary Photo ID.",
+      "source_url": "https://www.ttc.ca/riding-the-ttc/Students"
+    },
+    {
+      "title": "Health insurance, SIN and banking",
+      "text": "Register with Cowan to get your UHIP coverage card online. Apply for a Social Insurance Number online through the Government of Canada. A bank account can be opened online with your SIN and a Canadian residential address, and many banks offer student accounts with low or no fees.",
+      "source_url": "https://www.torontomu.ca/international/student-support/new-arrivals/"
+    },
+    {
+      "title": "Need a bed for a night?",
+      "text": "Housing & Residence Life runs a Commuter Hostel for overnight stays; the off-campus page does not publish prices. The Off-Campus Housing office (PIT-100, 160 Mutual St) has guides on finding a place, leases and tenant rights.",
+      "source_url": "https://www.torontomu.ca/housing/housing-alternatives/off-campus/"
+    }
+  ],
+  "attribution": [
+    "Housing, campus and arrival facts: Toronto Metropolitan University official pages (torontomu.ca, library.torontomu.ca), checked 25 November 2026",
+    "Transit: Toronto Transit Commission (ttc.ca) station and student fare pages, checked 25 November 2026",
+    "Places, stop and building coordinates: © OpenStreetMap contributors, data available under the Open Database License (ODbL), via Overpass API and Nominatim, queried 25 November 2026",
+    "Accent colour: TMU Blue #004c9b from the TMU brand toolkit"
+  ],
+  "gaps": [
+    "No TMU residence for graduate, family or inbound exchange students is listed on the official buildings page; for_levels is undergrad only.",
+    "The fees page does not say which of its two Double/Single fee blocks belongs to ILC and which to Pitman Hall, so both are quoted for each.",
+    "2027-28 residence dates and fees are not yet published (as of 25 November 2026); the 2026-27 figures are quoted.",
+    "HOEM (Jarvis Street) appears only as an image caption on the law school page, with no official details, so it is not included.",
+    "No official listing service (e.g. Places4Students) is named on the off-campus page; Commuter Hostel prices are not published there.",
+    "Medical Centre and Counselling coordinates are approximate (building-level).",
+    "Residence fees and deadlines re-checked against the official fees, important-dates and applying pages on 25 November 2026.",
+    "Counselling page does not state whether counselling is free; Medical Centre page does not list what to bring."
+  ]
+}
