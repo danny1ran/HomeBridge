@@ -18,7 +18,11 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid,name text,bucket_id text); alter table storage.objects enable row level security;
  create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;`);
-  for (const file of ["001_homebridge.sql", "002_integrity.sql"])
+  for (const file of [
+    "001_homebridge.sql",
+    "002_integrity.sql",
+    "003_coordinates.sql",
+  ])
     await db.exec(
       await readFile(
         new URL(`../supabase/migrations/${file}`, import.meta.url),
@@ -370,5 +374,50 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
       ]);
     },
   );
+  await t.test("a listing pin is optional but must be a whole pair", async () => {
+    await as(ids.landlord);
+    // No pin is the starting state and stays valid.
+    assert.equal(
+      await scalar("select latitude is null from properties where id=$1", [
+        property,
+      ]),
+      true,
+    );
+    await assert.rejects(
+      db.query("update properties set latitude=43.26 where id=$1", [property]),
+      /properties_location_pair/,
+    );
+    await assert.rejects(
+      db.query(
+        "update properties set latitude=120,longitude=-79.87 where id=$1",
+        [property],
+      ),
+      /properties_latitude_range/,
+    );
+    await assert.rejects(
+      db.query(
+        "update properties set latitude=43.26,longitude=-400 where id=$1",
+        [property],
+      ),
+      /properties_longitude_range/,
+    );
+    await db.query(
+      "update properties set latitude=43.26,longitude=-79.87 where id=$1",
+      [property],
+    );
+    assert.equal(
+      await scalar("select longitude from properties where id=$1", [property]),
+      -79.87,
+    );
+    // Clearing a pin takes both columns with it.
+    await assert.rejects(
+      db.query("update properties set longitude=null where id=$1", [property]),
+      /properties_location_pair/,
+    );
+    await db.query(
+      "update properties set latitude=null,longitude=null where id=$1",
+      [property],
+    );
+  });
   await db.close();
 });
