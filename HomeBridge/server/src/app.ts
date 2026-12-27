@@ -377,8 +377,12 @@ export function createApp(config: {
       res
         .status(400)
         .json({
+          // A rule about the record as a whole has no field to point at, and
+          // prefixing it with an empty path left the reader a leading colon.
           error: err.issues
-            .map((i) => `${i.path.join(".")}: ${i.message}`)
+            .map((i) =>
+              i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message,
+            )
             .join("; "),
         });
       return;
