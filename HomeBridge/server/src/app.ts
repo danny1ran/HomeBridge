@@ -28,12 +28,22 @@ class HttpError extends Error {
     super(message);
   }
 }
+// Said when the request never reached the database, or came back from
+// something that is not it. Nothing the reader types can change this.
+const UNREACHABLE =
+  "RabbitNest cannot reach its database at the moment. This is a problem at our end, not with anything you entered. Please try again shortly.";
 function result<T>(r: {
   data: T;
   error: { code?: string; message: string } | null;
 }): T {
   if (r.error) {
     const e = r.error;
+    // PostgREST always names what it objected to, either an SQLSTATE or one of
+    // its own PGRST codes. An error with no code at all did not come from the
+    // database: the connection failed, or a proxy answered in its place. That
+    // is not a bad request, and the reader must not be told to check entries
+    // they cannot fix.
+    if (!e.code) throw new HttpError(503, UNREACHABLE);
     // An exclusion-constraint violation is a conflict, the same as a unique one.
     if (e.code === "23P01")
       throw new HttpError(
@@ -87,6 +97,10 @@ export function createApp(config: {
       if (!token) throw new HttpError(401, "Please log in.");
       const db = client(token);
       const { data, error } = await db.auth.getUser(token);
+      // An outage is not an expired session. Sending a logged in reader to a
+      // login page that cannot work either is the worst of both.
+      if (error && (error.status === 0 || !error.status))
+        throw new HttpError(503, UNREACHABLE);
       if (error || !data.user)
         throw new HttpError(401, "Your session expired. Please log in again.");
       Object.assign(req, { db, user: data.user });
