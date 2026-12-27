@@ -358,6 +358,15 @@ export function Bookings() {
                 <p>
                   {a.viewing_type === "virtual" ? "Virtual viewing" : a.address}
                 </p>
+                {a.current_title &&
+                  (a.current_title !== a.title ||
+                    a.current_address !== a.address) && (
+                    <p className="muted">
+                      {profile?.role === "landlord"
+                        ? "You have edited this listing since it was booked. The appointment keeps what it said at the time."
+                        : "The owner has edited this listing since you booked. Your appointment is for the home as described above."}
+                    </p>
+                  )}
                 {profile?.role === "landlord" && (
                   <p>
                     Student: {a.student_name} · {a.student_email}
