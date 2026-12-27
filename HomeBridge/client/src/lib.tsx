@@ -204,6 +204,14 @@ export const dateTime = (v: string, tz: string) =>
     minute: "2-digit",
     timeZoneName: "short",
   }).format(new Date(v));
+// For something that happened on a day, where the minute it happened is noise.
+export const dateOnly = (v: string, tz: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(v));
 export function Notice({
   children,
   error = false,
