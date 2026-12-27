@@ -35,7 +35,7 @@ Open the local URL Vite prints. Sample properties are fictional; photos are illu
 ## 2. Create and configure Supabase
 
 1. Create a dedicated development project at https://supabase.com/dashboard.
-2. Open SQL Editor and run `supabase/migrations/001_homebridge.sql` once in a new project. It creates all tables, indexes, RLS policies, profile provisioning, booking functions, and the `property-images` bucket.
+2. Open SQL Editor and run `supabase/migrations/001_homebridge.sql` once in a new project. It creates all tables, indexes, RLS policies, profile provisioning, booking functions, and the `property-images` bucket. Then run `supabase/migrations/002_integrity.sql` once. For an existing installation with 001 applied, run only 002 after resolving any overlapping live slots for the same property and viewing type.
 3. In Project Settings / API, copy the project URL and public publishable key (or legacy anon key). Populate both frontend and server variables below.
 4. In Authentication / URL Configuration, set your Site URL to your frontend origin and add allowed redirect URLs, including `http://localhost:5173/dashboard`, `http://127.0.0.1:5173/dashboard`, and the production `/dashboard` URL.
 5. Keep email confirmation enabled for normal use. Configure your own SMTP provider before inviting real users; Supabase's default email delivery has development limits. The seed script creates confirmed development-only accounts.
@@ -136,6 +136,7 @@ shared/
   demo.ts              Explicitly fictional browse-only sample records
 supabase/migrations/
   001_homebridge.sql   Tables, permissions, RLS, atomic booking functions, storage
+  002_integrity.sql    Slot overlap prevention, cancellation history, listing archival
 scripts/seed.ts        Guarded, development-only Auth/database seed
 tests/                PostgreSQL and API regression tests
 ```

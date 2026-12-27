@@ -43,7 +43,9 @@ function result<T>(r: {
     throw new HttpError(
       e.code === "23505" ? 409 : e.code === "42501" ? 403 : 400,
       e.code === "23505"
-        ? "That time is already published for this property."
+        ? e.message === "This slot has already been booked"
+          ? "This slot has already been booked. Choose another time."
+          : "That record already exists. Please refresh."
         : e.code === "42501"
           ? "You do not have permission for this action."
           : e.code === "P0001"
