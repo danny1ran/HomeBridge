@@ -13,6 +13,7 @@ import {
 import {
   api,
   configured,
+  dateOnly,
   dateTime,
   Loading,
   message,
@@ -361,6 +362,18 @@ export function Bookings() {
                 {profile?.role === "landlord" && (
                   <p>
                     Student: {a.student_name} · {a.student_email}
+                  </p>
+                )}
+                {a.status === "cancelled" && a.cancelled_by && (
+                  <p className="muted">
+                    {a.cancelled_by === profile?.id
+                      ? "You called this viewing off"
+                      : profile?.role === "landlord"
+                        ? "The student called this viewing off"
+                        : "The owner called this viewing off"}
+                    {a.cancelled_at
+                      ? ` on ${dateOnly(a.cancelled_at, profile!.preferred_timezone)}.`
+                      : "."}
                   </p>
                 )}
                 {a.meeting_url && a.status !== "cancelled" && (
