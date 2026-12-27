@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/src/app";
 import {
   filtersSchema,
+  propertyPatchSchema,
   propertySchema,
   slotSchema,
   profileSchema,
@@ -32,6 +33,28 @@ test("API refuses unauthenticated mutations before touching database", async () 
   } finally {
     await new Promise<void>((r, j) => server.close((e) => (e ? j(e) : r())));
   }
+});
+test("a page file that went missing is told apart from a page that threw", async () => {
+  const { isMissingPageFile } = await import("../client/src/missing-page");
+  // What a browser actually says when a deploy has replaced the file a reader's
+  // open page is about to ask for. Reloading fixes this one, so it gets its own
+  // message; the wording differs between browsers, hence more than one case.
+  for (const message of [
+    "Failed to fetch dynamically imported module: https://example.invalid/assets/index-abc.js",
+    "error loading dynamically imported module",
+    "Importing a module script failed.",
+  ])
+    assert.equal(isMissingPageFile(new Error(message)), true, message);
+  const chunk = new Error("Loading chunk 7 failed");
+  chunk.name = "ChunkLoadError";
+  assert.equal(isMissingPageFile(chunk), true);
+  // An ordinary bug in a page is not that, and must not offer a pointless reload.
+  assert.equal(
+    isMissingPageFile(new TypeError("Cannot read properties of undefined")),
+    false,
+  );
+  assert.equal(isMissingPageFile("some thrown string"), false);
+  assert.equal(isMissingPageFile(undefined), false);
 });
 test("combined search filters validate ranges and exact room types", () => {
   assert.equal(
@@ -82,6 +105,35 @@ test("server strips forged owner IDs and rejects invalid data", () => {
     false,
   );
 });
+test("a viewing longer than four hours is refused before it reaches Postgres", () => {
+  const slot = (start: string, end: string) =>
+    slotSchema.safeParse({
+      property_id: "00000000-0000-4000-8000-000000000001",
+      start_time: start,
+      end_time: end,
+      viewing_type: "virtual",
+    });
+  // viewing_slots carries check(end_time <= start_time + interval '4 hours').
+  // The boundary matches it: four hours exactly is allowed, a minute more is not.
+  assert.equal(
+    slot("2027-01-01T10:00:00Z", "2027-01-01T14:00:00Z").success,
+    true,
+  );
+  const long = slot("2027-01-01T10:00:00Z", "2027-01-01T14:01:00Z");
+  assert.equal(long.success, false);
+  assert.ok(
+    !long.success &&
+      long.error.issues.some(
+        (i) => i.message === "A viewing can last at most four hours",
+      ),
+    "the landlord should be told the rule, not handed a constraint name",
+  );
+  // A rule about the record as a whole has no field to point at. The server
+  // renders those without a path, so the reader gets a sentence and not a
+  // leading colon.
+  const backwards = slot("2027-01-01T15:00:00Z", "2027-01-01T10:00:00Z");
+  assert.ok(!backwards.success && backwards.error.issues[0].path.length === 0);
+});
 test("UTC viewing timestamps render correctly across student time zones", () => {
   const date = new Date("2027-01-15T15:00:00Z");
   const hour = (zone: string) =>
@@ -93,4 +145,47 @@ test("UTC viewing timestamps render correctly across student time zones", () => 
   assert.equal(hour("America/Toronto"), "10");
   assert.equal(hour("Asia/Ho_Chi_Minh"), "22");
   assert.equal(hour("Asia/Kolkata"), "20");
+});
+const fullListing = {
+  title: "Fictional room near campus",
+  description: "A sufficiently detailed fictional listing description.",
+  city: "Peterborough",
+  address: "Fictional sample address",
+  monthly_rent: "850",
+  room_type: "Private room",
+  bedrooms: "1",
+  bathrooms: "1",
+  amenities: [],
+  available_from: "2027-01-01",
+};
+test("an edit sends only the fields that change and never revives a status", () => {
+  const single = propertyPatchSchema.parse({ monthly_rent: "900" });
+  assert.deepEqual(single, { monthly_rent: 900 });
+  // The create schema defaults status to active. On an edit that default must
+  // not fire, or saving a price change would republish an archived listing.
+  assert.equal("status" in single, false);
+  assert.equal(propertySchema.parse(fullListing).status, "active");
+  assert.deepEqual(propertyPatchSchema.parse({ status: "archived" }), {
+    status: "archived",
+  });
+  assert.equal(Object.keys(propertyPatchSchema.parse({})).length, 0);
+  // Values still have to be valid, they are only allowed to be absent.
+  assert.equal(propertyPatchSchema.safeParse({ bedrooms: 99 }).success, false);
+  assert.equal(propertyPatchSchema.safeParse({ title: "Tiny" }).success, false);
+});
+
+test("listing edits can omit, set or clear a pin only as a pair", () => {
+  for (const pin of [
+    { latitude: 43, longitude: -79 },
+    { latitude: null, longitude: null },
+  ]) {
+    assert.deepEqual(propertyPatchSchema.parse(pin), pin);
+  }
+  for (const pin of [
+    { latitude: 43 },
+    { longitude: null },
+    { latitude: null, longitude: -79 },
+  ]) {
+    assert.equal(propertyPatchSchema.safeParse(pin).success, false);
+  }
 });

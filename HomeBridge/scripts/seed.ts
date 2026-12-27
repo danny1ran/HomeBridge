@@ -44,7 +44,7 @@ for (const [email, role, name] of [
   } else if (role === "landlord") owners.push(data.user!.id);
 }
 for (const [i, sample] of demoProperties.entries()) {
-  const { property_images, latitude, longitude, ...base } = sample;
+  const { property_images, ...base } = sample;
   const p = {
     ...base,
     landlord_id: owners[i % owners.length],
@@ -76,27 +76,33 @@ for (const [i, sample] of demoProperties.entries()) {
     start.setUTCDate(start.getUTCDate() + d);
     start.setUTCHours(16 + i, 0, 0, 0);
     const end = new Date(start.getTime() + 30 * 60000);
-    const slot = await db
+    const viewing_type = d % 2 ? "virtual" : "in-person";
+    // 002_integrity.sql replaced the unique key on
+    // (property_id, start_time, viewing_type) with an exclusion constraint,
+    // and ON CONFLICT cannot name one, so check first instead of upserting.
+    const present = await db
       .from("viewing_slots")
-      .upsert(
-        {
-          property_id: p.id,
-          landlord_id: p.landlord_id,
-          start_time: start.toISOString(),
-          end_time: end.toISOString(),
-          viewing_type: d % 2 ? "virtual" : "in-person",
-          meeting_url: null,
-        },
-        {
-          onConflict: "property_id,start_time,viewing_type",
-          ignoreDuplicates: true,
-        },
-      );
-    if (slot.error) throw slot.error;
+      .select("id")
+      .eq("property_id", p.id)
+      .eq("start_time", start.toISOString())
+      .eq("viewing_type", viewing_type)
+      .limit(1);
+    if (present.error) throw present.error;
+    if (!present.data.length) {
+      const slot = await db.from("viewing_slots").insert({
+        property_id: p.id,
+        landlord_id: p.landlord_id,
+        start_time: start.toISOString(),
+        end_time: end.toISOString(),
+        viewing_type,
+        meeting_url: null,
+      });
+      if (slot.error) throw slot.error;
+    }
   }
 }
 console.log(
-  "Fictional development data ready: 6 properties, 2 landlords, 1 student, and future viewing slots.",
+  "Fictional development data ready: 15 properties, 2 landlords, 1 student, and future viewing slots.",
 );
 console.log(
   "Accounts: landlord1@homebridge.example, landlord2@homebridge.example, student@homebridge.example. Use your DEMO_PASSWORD. No real messages were sent.",

@@ -18,7 +18,12 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid,name text,bucket_id text); alter table storage.objects enable row level security;
  create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;`);
-  for (const file of ["001_homebridge.sql", "002_integrity.sql"])
+  for (const file of [
+    "001_homebridge.sql",
+    "002_integrity.sql",
+    "003_coordinates.sql",
+    "004_booking_snapshot.sql",
+  ])
     await db.exec(
       await readFile(
         new URL(`../supabase/migrations/${file}`, import.meta.url),
@@ -368,6 +373,97 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
       await db.query("update properties set status='active' where id=$1", [
         property,
       ]);
+    },
+  );
+  await t.test("a listing pin is optional but must be a whole pair", async () => {
+    await as(ids.landlord);
+    // No pin is the starting state and stays valid.
+    assert.equal(
+      await scalar("select latitude is null from properties where id=$1", [
+        property,
+      ]),
+      true,
+    );
+    await assert.rejects(
+      db.query("update properties set latitude=43.26 where id=$1", [property]),
+      /properties_location_pair/,
+    );
+    await assert.rejects(
+      db.query(
+        "update properties set latitude=120,longitude=-79.87 where id=$1",
+        [property],
+      ),
+      /properties_latitude_range/,
+    );
+    await assert.rejects(
+      db.query(
+        "update properties set latitude=43.26,longitude=-400 where id=$1",
+        [property],
+      ),
+      /properties_longitude_range/,
+    );
+    await db.query(
+      "update properties set latitude=43.26,longitude=-79.87 where id=$1",
+      [property],
+    );
+    assert.equal(
+      await scalar("select longitude from properties where id=$1", [property]),
+      -79.87,
+    );
+    // Clearing a pin takes both columns with it.
+    await assert.rejects(
+      db.query("update properties set longitude=null where id=$1", [property]),
+      /properties_location_pair/,
+    );
+    await db.query(
+      "update properties set latitude=null,longitude=null where id=$1",
+      [property],
+    );
+  });
+  await t.test(
+    "an edit to a booked listing cannot rewrite the appointment",
+    async () => {
+      await as(ids.landlord);
+      const booked = await scalar(
+        `insert into public.properties(landlord_id,title,description,city,address,monthly_rent,room_type,bedrooms,bathrooms,available_from) values($1,'Quiet room by the escarpment trail','A sufficiently detailed fictional listing description','Hamilton','77 Fictional Juniper Street',900,'Private room',1,1,current_date) returning id`,
+        [ids.landlord],
+      );
+      const when = await scalar(
+        `select public.manage_slot($1,now()+interval '9 days',now()+interval '9 days'+interval '30 minutes','in-person',null)`,
+        [booked],
+      );
+      await as(ids.student);
+      const appointment = await scalar(`select public.book_viewing($1)`, [
+        when,
+      ]);
+      // The landlord corrects, or replaces, what the listing says.
+      await as(ids.landlord);
+      await db.query(
+        `update public.properties set title='Basement bunk, no window', address='412 Other Fictional Road' where id=$1`,
+        [booked],
+      );
+      const mine = async () =>
+        (
+          (
+            await db.query<{
+              my_appointments: { id: string; [k: string]: unknown }[];
+            }>(`select public.my_appointments()`)
+          ).rows[0].my_appointments
+        ).find((a) => a.id === appointment)!;
+      await as(ids.student);
+      const seen = await mine();
+      // What she agreed to stands, and she is also told it has since changed,
+      // rather than being shown a different home as though it were always this.
+      assert.equal(seen.title, "Quiet room by the escarpment trail");
+      assert.equal(seen.address, "77 Fictional Juniper Street");
+      assert.equal(seen.current_title, "Basement bunk, no window");
+      assert.equal(seen.current_address, "412 Other Fictional Road");
+      // And it survives into her permanent record once the viewing is off.
+      await db.query(`select public.cancel_booking($1)`, [appointment]);
+      const afterwards = await mine();
+      assert.equal(afterwards.status, "cancelled");
+      assert.equal(afterwards.title, "Quiet room by the escarpment trail");
+      assert.equal(afterwards.address, "77 Fictional Juniper Street");
     },
   );
   await db.close();

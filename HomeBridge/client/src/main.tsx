@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
+import { ErrorBoundary } from "./error-boundary";
 import { Landlords, RentalsMap } from "./v7-pages";
 const PlanPage = lazy(() => import("./plan-page").then((m) => ({ default: m.PlanPage })));
 const HousingPage = lazy(() => import("./features/housing/housing-page").then((m) => ({ default: m.HousingPage })));
@@ -108,13 +109,25 @@ function ScrollReset() {
   }, [pathname]);
   return null;
 }
+// Pages arrive as separate files. This waits for one and catches it failing,
+// and it sits inside Layout, so a page that breaks leaves the header, the
+// navigation and the footer standing. The boundary is a class and the current
+// path comes from a hook, so this passes one to the other: changing page
+// clears the error instead of leaving every link looking broken.
+function RouteErrors({ children }: { children: React.ReactNode }) {
+  return (
+    <ErrorBoundary pathname={useLocation().pathname}>
+      <Suspense fallback={<Loading />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <ScrollReset />
         <Layout>
-          <Suspense fallback={<Loading />}>
+          <RouteErrors>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/messages" element={<MessagesPage />} />
@@ -197,7 +210,7 @@ function App() {
               />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </Suspense>
+          </RouteErrors>
         </Layout>
       </AuthProvider>
     </BrowserRouter>
