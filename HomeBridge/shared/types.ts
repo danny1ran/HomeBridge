@@ -38,8 +38,13 @@ export interface Slot {
 export interface Appointment extends Slot {
   status: "confirmed" | "cancelled" | "completed";
   property_id: string;
+  // What the listing said when the viewing was booked. The agreement, kept.
   title: string;
   address: string;
+  // What the listing says now, so a change can be pointed out rather than
+  // quietly swapped in. Absent on a server that has not run 004.
+  current_title?: string;
+  current_address?: string;
   student_name: string;
   student_email: string;
   cancelled_by?: string | null;
