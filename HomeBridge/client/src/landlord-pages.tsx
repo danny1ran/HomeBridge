@@ -15,6 +15,7 @@ import {
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
+import { PinPicker } from "./pin-picker";
 export function Listings() {
   const { data, error, loading } = useLoad(
     () => api<Property[]>("/listings"),
@@ -97,7 +98,8 @@ export function PropertyForm() {
     [formError, setFormError] = useState(""),
     [feedback, setFeedback] = useState(""),
     [files, setFiles] = useState<File[]>([]),
-    [remove, setRemove] = useState("");
+    [remove, setRemove] = useState(""),
+    [city, setCity] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -222,6 +224,7 @@ export function PropertyForm() {
                 name="city"
                 required
                 defaultValue={data?.city || "North York"}
+                onChange={(e) => setCity(e.target.value)}
               />
             </label>
             <label>
@@ -324,6 +327,14 @@ export function PropertyForm() {
               </select>
             </label>
           </div>
+          <fieldset className="form-fieldset">
+            <legend>Map pin</legend>
+            <PinPicker
+              city={city || data?.city || "North York"}
+              latitude={data?.latitude}
+              longitude={data?.longitude}
+            />
+          </fieldset>
           <label>
             Amenities (comma separated)
             <input
