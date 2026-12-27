@@ -14,6 +14,7 @@ import {
 import { z } from "zod";
 import {
   filtersSchema,
+  propertyPatchSchema,
   propertySchema,
   profileSchema,
   slotSchema,
@@ -34,6 +35,18 @@ function result<T>(r: {
 }): T {
   if (r.error) {
     const e = r.error;
+    // A check constraint rejected a value. Postgres names the constraint it
+    // tripped over, which tells the caller nothing, so say what the rule is
+    // where the form cannot state it first.
+    if (e.code === "23514")
+      throw new HttpError(
+        400,
+        e.message.includes("viewing_slots_check")
+          ? "A viewing can last at most four hours, and must end after it starts."
+          : e.message.includes("properties_status_check")
+            ? "That is not a listing status this site recognises."
+            : "One of these values is outside the range this field allows.",
+      );
     // An exclusion-constraint violation is a conflict, the same as a unique one.
     if (e.code === "23P01")
       throw new HttpError(
@@ -203,11 +216,17 @@ export function createApp(config: {
   });
   app.patch("/api/properties/:id", role("landlord"), async (req, res) => {
     const r = req as unknown as AuthRequest;
+    // A PATCH carries only the fields that change. Parsing the whole schema
+    // here made every edit resend the entire listing, and an omitted status
+    // fell back to its default, quietly republishing an archived listing.
+    const patch = propertyPatchSchema.parse(req.body);
+    if (!Object.keys(patch).length)
+      throw new HttpError(400, "Send at least one field to change.");
     res.json(
       result(
         await r.db
           .from("properties")
-          .update(propertySchema.parse(req.body))
+          .update(patch)
           .eq("id", uuid.parse(req.params.id))
           .eq("landlord_id", r.user.id)
           .select()
@@ -252,11 +271,15 @@ export function createApp(config: {
     );
     if (img.properties.landlord_id !== r.user.id)
       throw new HttpError(403, "Not your image.");
+    // Delete the row before the file. Neither step can join the other in a
+    // transaction, so one of them has to fail first. A file left behind in the
+    // bucket costs some storage and nothing else, while a row whose file is
+    // already gone renders on the listing as a broken image.
+    result(await r.db.from("property_images").delete().eq("id", img.id));
     if (img.storage_path)
       result(
         await r.db.storage.from("property-images").remove([img.storage_path]),
       );
-    result(await r.db.from("property_images").delete().eq("id", img.id));
     res.status(204).end();
   });
   app.get("/api/listings/:id/slots", role("landlord"), async (req, res) => {

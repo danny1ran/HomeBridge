@@ -28,6 +28,10 @@ export const propertySchema = z.object({
   available_from: z.string().date(),
   status: z.enum(["active", "unavailable", "archived"]).default("active"),
 });
+// Every field is optional on an update, so a caller changing one thing does
+// not have to resend the rest, and an omitted field keeps its stored value
+// instead of falling back to the default meant for a brand new listing.
+export const propertyPatchSchema = propertySchema.partial();
 export const filtersSchema = z
   .object({
     city: z.string().trim().max(100).optional(),
