@@ -33,6 +33,28 @@ test("API refuses unauthenticated mutations before touching database", async () 
     await new Promise<void>((r, j) => server.close((e) => (e ? j(e) : r())));
   }
 });
+test("a page file that went missing is told apart from a page that threw", async () => {
+  const { isMissingPageFile } = await import("../client/src/missing-page");
+  // What a browser actually says when a deploy has replaced the file a reader's
+  // open page is about to ask for. Reloading fixes this one, so it gets its own
+  // message; the wording differs between browsers, hence more than one case.
+  for (const message of [
+    "Failed to fetch dynamically imported module: https://example.invalid/assets/index-abc.js",
+    "error loading dynamically imported module",
+    "Importing a module script failed.",
+  ])
+    assert.equal(isMissingPageFile(new Error(message)), true, message);
+  const chunk = new Error("Loading chunk 7 failed");
+  chunk.name = "ChunkLoadError";
+  assert.equal(isMissingPageFile(chunk), true);
+  // An ordinary bug in a page is not that, and must not offer a pointless reload.
+  assert.equal(
+    isMissingPageFile(new TypeError("Cannot read properties of undefined")),
+    false,
+  );
+  assert.equal(isMissingPageFile("some thrown string"), false);
+  assert.equal(isMissingPageFile(undefined), false);
+});
 test("combined search filters validate ranges and exact room types", () => {
   assert.equal(
     filtersSchema.safeParse({ min: "1200", max: "800" }).success,

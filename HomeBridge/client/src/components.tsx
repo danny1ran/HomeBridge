@@ -367,23 +367,31 @@ export function Empty({
   link,
   label,
   primaryHeading = false,
+  action,
 }: {
   title: string;
   children: ReactNode;
   link?: string;
   label?: string;
   primaryHeading?: boolean;
+  // For an empty state that needs a control rather than a link, such as a retry.
+  action?: ReactNode;
 }) {
   return (
     <div className="empty">
       <img src="/rabbitnest.svg" alt="" width="40" height="40" />
       {primaryHeading ? <h1>{title}</h1> : <h2>{title}</h2>}
       <p>{children}</p>
-      {link && (
-        <Link className="button" to={link}>
-          {label}
-          <ArrowRight size={16} />
-        </Link>
+      {(action || link) && (
+        <div className="empty-actions">
+          {action}
+          {link && (
+            <Link className={action ? "button secondary" : "button"} to={link}>
+              {label}
+              <ArrowRight size={16} />
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

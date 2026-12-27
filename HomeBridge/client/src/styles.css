@@ -1100,6 +1100,12 @@ footer {
 .empty h2 {
   font-size: 24px;
 }
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
 .empty p {
   color: var(--muted);
   font-size: 13px;
