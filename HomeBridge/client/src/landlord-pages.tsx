@@ -15,6 +15,7 @@ import {
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
+import { PinPicker } from "./pin-picker";
 export function Listings() {
   const { data, error, loading } = useLoad(
     () => api<Property[]>("/listings"),
@@ -324,6 +325,14 @@ export function PropertyForm() {
               </select>
             </label>
           </div>
+          <fieldset className="form-fieldset">
+            <legend>Map pin</legend>
+            <PinPicker
+              city={data?.city || "North York"}
+              latitude={data?.latitude}
+              longitude={data?.longitude}
+            />
+          </fieldset>
           <label>
             Amenities (comma separated)
             <input

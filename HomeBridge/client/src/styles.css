@@ -1567,6 +1567,70 @@ footer {
   gap: 20px;
   flex-wrap: wrap;
 }
+.form-fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px 18px;
+  margin: 0;
+}
+.form-fieldset legend {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pin-picker-help {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.pin-picker-canvas {
+  width: 100%;
+  height: 280px;
+  min-height: 280px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  cursor: crosshair;
+  z-index: 0;
+}
+.pin-picker-pin {
+  border-radius: 50%;
+}
+.pin-picker-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 14px;
+  margin-top: 14px;
+}
+.pin-picker-clear {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.pin-picker-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pin-picker-state {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .pin-picker-fields {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+}
 .listing-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
