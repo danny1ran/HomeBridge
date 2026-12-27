@@ -13,6 +13,14 @@ type CityExplorer = {
   showCitySummaries?: boolean;
 };
 
+// North York, Toronto and Mississauga sit about 40 px apart at the overview zoom, so their badges fan out
+// around the point (above, below-right, left) instead of stacking on top of each other.
+const CITY_BADGE_ANCHOR: Record<string, [number, number]> = {
+  "North York": [61, 46],
+  Toronto: [-4, -6],
+  Mississauga: [128, 20],
+};
+
 export function PropertyMap({ properties, selectedId, onSelect, onDetails, initialCity, cityExplorer, listingId }: {
   properties: Property[];
   selectedId: string;
@@ -95,7 +103,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       const marker = L.marker(area.point, {
         title: area.city,
         icon: showCitySummaries
-          ? L.divIcon({ className: "v7-map-city-marker", html: summary, iconSize: [122, 40], iconAnchor: [61, 20] })
+          ? L.divIcon({ className: "v7-map-city-marker", html: summary, iconSize: [122, 40], iconAnchor: CITY_BADGE_ANCHOR[area.city] ?? [61, 20] })
           : L.divIcon({ className: "rental-city-pin", html: summary, iconSize: [34, 34], iconAnchor: [17, 17] }),
       });
       if (!showCitySummaries) marker.bindTooltip(area.city, {
