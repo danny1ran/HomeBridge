@@ -62,11 +62,13 @@ function result<T>(r: {
     if (e.code === "23514")
       throw new HttpError(
         400,
-        e.message.includes("viewing_slots_check")
-          ? "A viewing can last at most four hours, and must end after it starts."
-          : e.message.includes("properties_status_check")
-            ? "That is not a listing status this site recognises."
-            : "One of these values is outside the range this field allows.",
+        e.message.includes("properties_active_needs_pin")
+          ? "A listing can only be active with a map pin. Open the listing, click the map where the home is, and save."
+          : e.message.includes("viewing_slots_check")
+            ? "A viewing can last at most four hours, and must end after it starts."
+            : e.message.includes("properties_status_check")
+              ? "That is not a listing status this site recognises."
+              : "One of these values is outside the range this field allows.",
       );
     // An exclusion-constraint violation is a conflict, the same as a unique one.
     if (e.code === "23P01")
