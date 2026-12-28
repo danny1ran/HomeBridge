@@ -178,11 +178,15 @@ export function PropertyForm() {
     setBusy(true);
     try {
       await api(`/images/${imageId}`, { method: "DELETE" });
-      setRemove("");
-      reload();
     } catch (e) {
       setFormError(message(e));
     } finally {
+      // Reloaded either way. The route removes the listing's row before it
+      // asks the bucket for the file, so a failure at the second step still
+      // means the photo is off the listing, and a gallery that went on showing
+      // it would be the one thing less honest than the old silent 204.
+      setRemove("");
+      reload();
       setBusy(false);
     }
   }
