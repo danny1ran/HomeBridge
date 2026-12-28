@@ -141,6 +141,17 @@ export function ReportPage() {
               You cannot change it or take it back afterwards. Nobody can,
               including RabbitNest.
             </li>
+            {/* Added by round RN-SPEAK. Until 013 there was one box in this
+                product and no way to mistake it for a message. There are now
+                two, and a person in distress should not have to work out which
+                one she is in: the difference is that one of them is read by
+                the person she is writing about. It is in the list and not in a
+                footnote, for the same reason everything else in this list is. */}
+            <li>
+              <strong>This is not a message to anybody.</strong> If you want to
+              tell the other person something about the viewing itself, there
+              are messages on the viewing, and they read those.
+            </li>
           </ul>
           <h2>Then why write it</h2>
           <p>

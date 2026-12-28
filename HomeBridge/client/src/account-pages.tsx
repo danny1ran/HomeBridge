@@ -624,6 +624,29 @@ export function Bookings() {
                       No meeting link was attached to this viewing.
                     </p>
                   )}
+                {/* The thing twelve migrations left out: a way to tell the
+                    other person anything at all. Only while the viewing's
+                    contact window is open, which is the same condition the two
+                    names above are shown under, read off the SAME field rather
+                    than recomputed here: a card whose names have been withdrawn
+                    offers no link, because 013's gate would refuse it and a
+                    link that leads to a refusal is worse than no link.
+
+                    Guarded on the 009 field being PRESENT, like the owner block
+                    above, so a server that has not run 009 is not made to look
+                    like one that withdrew them. On a server that has not run
+                    013 the link appears and the page it leads to says the
+                    request failed, which is the same discount every migration
+                    since 007 carries and is on ROUND-SPEAK.md's fault list.
+
+                    Measured cost at 375px, disclosed in ROUND-SPEAK.md: one
+                    line, on upcoming cards only. */}
+                {"landlord_contact_withdrawn" in a &&
+                  a.landlord_contact_withdrawn === false && (
+                    <Link className="text-link" to={`/bookings/${a.id}/messages`}>
+                      Messages about this viewing
+                    </Link>
+                  )}
                 {/* The thing nine rounds left out: somewhere to say that
                     something went wrong. On every card and in every state,
                     because a person can be frightened by a viewing that was

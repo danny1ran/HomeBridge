@@ -51,6 +51,9 @@ const RecordPage = lazy(() =>
 const ReportPage = lazy(() =>
   import("./report-page").then((m) => ({ default: m.ReportPage })),
 );
+const ThreadPage = lazy(() =>
+  import("./thread-page").then((m) => ({ default: m.ThreadPage })),
+);
 const Listings = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Listings })),
 );
@@ -94,7 +97,9 @@ function ScrollReset() {
     };
     const title =
       titles[pathname] ||
-      (pathname.startsWith("/properties/")
+      (/^\/bookings\/[^/]+\/messages$/.test(pathname)
+        ? "Messages about a viewing"
+        : pathname.startsWith("/properties/")
         ? "Property details"
         : pathname.endsWith("/availability")
           ? "Viewing availability"
@@ -112,7 +117,12 @@ function ScrollReset() {
       "/bookings": "Manage upcoming and past property viewings with RabbitNest, with appointment times in your preferred time zone.",
       "/login": "Sign in to RabbitNest to manage saved student rentals and property viewings.",
       "/register": "Create your RabbitNest account to compare student rentals and plan property viewings in Canada.",
-      "/messages": "Find out when RabbitNest messaging will be available for students and landlords.",
+      // Corrected by round RN-SPEAK: messaging is no longer something to find
+      // out about later. The two people a booking is between can write to each
+      // other on that booking, in client/src/thread-page.tsx. This route is a
+      // demo with scripted replies and its own banner now says where the real
+      // thing is.
+      "/messages": "A demo of the RabbitNest message view, with scripted replies. Real messages are attached to a viewing you have booked.",
       "/privacy": "What a landlord sees about you on RabbitNest, what you see about them, and when each of those stops.",
     };
     const description = descriptions[pathname] ?? `${title} on RabbitNest. Explore student housing and plan your next step in Canada.`;
@@ -207,6 +217,22 @@ function App() {
                 element={
                   <Protected>
                     <ReportPage />
+                  </Protected>
+                }
+              />
+              {/* The two parties to one booking, talking about it. Signed in,
+                  because a thread with one identified party is not a thread.
+                  Under /bookings/:id because the booking is the whole scope:
+                  there is no inbox, no contact list and no conversation that
+                  is not about a viewing, which is what keeps the retention
+                  gate in 013 able to reach every word of it. Not in
+                  DashboardNav, for the same measured reason /report is not:
+                  the strip already overflows at 375px with seven items. */}
+              <Route
+                path="/bookings/:id/messages"
+                element={
+                  <Protected>
+                    <ThreadPage />
                   </Protected>
                 }
               />

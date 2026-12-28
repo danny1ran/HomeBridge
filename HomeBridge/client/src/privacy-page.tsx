@@ -294,6 +294,57 @@ export function Privacy() {
               </Kept>
             </div>
           </li>
+          {/* Added by round RN-SPEAK, and placed here rather than higher up on
+              purpose: the three sections above say what RabbitNest shows about
+              each of you, and this one says what the two of you can show each
+              other, which is a different and much less controlled thing. It is
+              the only place in this product where either person can put
+              whatever they like in front of the other, and the page says so
+              before it says anything reassuring. */}
+          <li>
+            <div>
+              <h2>You and the owner can write to each other about a viewing</h2>
+              <p>
+                When you book a viewing, a conversation opens on it, and the two
+                of you are the only people who can read it. Not other students,
+                not other owners, not anybody running RabbitNest.
+              </p>
+              <p>
+                <strong>
+                  RabbitNest does not read, check or filter what either of you
+                  writes there.
+                </strong>{" "}
+                Whatever is typed, including a phone number, an address or
+                somebody&rsquo;s name, is stored the way it was typed and shown
+                to the other person. Nothing is translated and nothing is
+                scanned for anything. Neither of you can edit or take back a
+                message afterwards, and nor can RabbitNest.
+              </p>
+              <p>
+                Nothing is emailed. The other person sees a notice inside
+                RabbitNest saying a message exists, and{" "}
+                <strong>the notice does not contain the message.</strong>
+              </p>
+              <p>
+                The conversation is kept while the viewing stands and for 30
+                days after it ends, which is the same clock as the two names
+                above, read from the same rule.{" "}
+                <strong>
+                  After that it is removed, and so is everything either of you
+                  wrote in it.
+                </strong>{" "}
+                If the viewing is cancelled it is removed straight away. If you
+                take your name back, your messages still read as you wrote them
+                until that clock runs out, with &ldquo;Withdrawn account&rdquo;
+                where your name was; RabbitNest does not go back and rewrite
+                what somebody was told at the time.
+              </p>
+              <Kept file="013_booking_messages.sql">
+                One clause decides who may read a conversation and when it ends,
+                and it is the same clause that decides the two names above.
+              </Kept>
+            </div>
+          </li>
           <li>
             <div>
               <h2>What RabbitNest does not have</h2>
@@ -306,10 +357,18 @@ export function Privacy() {
                   RabbitNest never asks your age and cannot tell how old anyone
                   is.
                 </li>
+                {/* Corrected by round RN-SPEAK. This bullet said "There is no
+                    messaging inside RabbitNest", which stopped being true the
+                    moment 013_booking_messages.sql existed, exactly as "there
+                    is no way to report a person" stopped being true when 011
+                    existed. The half of it that is still true, and is the
+                    reason the section above exists, is kept and sharpened. */}
                 <li>
-                  There is no messaging inside RabbitNest. Once you and the
-                  owner have each other&rsquo;s email, any conversation happens
-                  outside this site, where none of the rules above apply.
+                  There is no mail, no phone and no chat outside a viewing.
+                  RabbitNest sends nothing to your email address. Once you and
+                  the owner have each other&rsquo;s email, anything you send
+                  each other that way is outside this site, where none of the
+                  rules on this page apply.
                 </li>
                 <li>
                   Nothing limits how many viewings one person can book. An owner

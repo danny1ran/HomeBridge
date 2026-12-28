@@ -72,7 +72,17 @@ export function MessagesPage() {
           <div><h2 id="conversation-heading" ref={heading} tabIndex={-1}>{contact.name}</h2><p>{contact.role}</p></div>
           <span className="tag">Demo · scripted replies</span>
         </header>
-        {configured && <p className="messages-coming-soon"><strong>Messages coming soon.</strong> Conversations with real landlords will be available here.</p>}
+        {/* Corrected by round RN-SPEAK. The banner here announced messaging as
+            something still to come, which became false the moment
+            013_booking_messages.sql existed, and a product that announces a
+            feature it already has is the same defect as one that denies it:
+            /privacy denied having any messaging at all and was corrected in
+            the same round. This page stays what it is, a
+            demo with scripted replies to three fictional people, and now says
+            where the real thing is. The real thread is attached to a booking,
+            because that is what lets the 30-day retention gate reach every
+            word of it. */}
+        {configured && <p className="messages-coming-soon"><strong>This conversation is a demo.</strong> Real messages are attached to a viewing you have booked, and only the two people that viewing is between can read them. <Link to="/bookings">Your appointments</Link></p>}
         <div key={selected} className="inbox-log" ref={log} role="log" aria-live="polite" aria-relevant="additions" aria-label={"Messages with " + contact.name} tabIndex={0}>
           <div className="inbox-bubble"><small>{contact.name}</small><p>{contact.greeting}</p></div>
           {messages?.map((message, index) => <div key={index} className={"inbox-bubble" + (message.sender === "you" ? " user" : "")}>

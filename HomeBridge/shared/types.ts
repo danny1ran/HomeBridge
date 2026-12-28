@@ -194,3 +194,30 @@ export interface Withdrawal {
   account_events_kept?: number;
   reports_kept?: number;
 }
+// One line of one conversation about one viewing. The sender's name is
+// resolved when the thread is read and never stored, which is why a person who
+// pseudonymises their account reads as "Withdrawn account" here from the
+// instant they do it: see 013_booking_messages.sql part F. Absent on a server
+// that has not run 013.
+export interface BookingMessage {
+  id: string;
+  // Whether this reader wrote it. The thread never says "you" about anybody
+  // else and never resolves the other party to a first name.
+  mine: boolean;
+  sender_name: string;
+  body: string;
+  created_at: string;
+}
+// What booking_thread() answers. `open` is the contact-retention gate, which is
+// the same clause that governs the two names on the appointments page: a
+// viewing that was cancelled, or one whose slot ended more than 30 days ago,
+// answers false and no messages, because by then there are none to answer with.
+// "There is nothing here yet" and "this is closed" are different sentences and
+// the page says the right one. `swept` is how many closed threads this read
+// removed, which is how the 30-day arm actually runs in a product with no
+// scheduler.
+export interface BookingThread {
+  open: boolean;
+  messages: BookingMessage[];
+  swept: number;
+}

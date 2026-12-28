@@ -1,0 +1,256 @@
+// The two people a booking puts together, talking about it.
+//
+// THE ABSENCE THIS CLOSES. A student and a stranger agree to meet at a private
+// address at a fixed hour and, until this page, neither could tell the other
+// anything: not that she is ten minutes late, not that the door is round the
+// back, not that he has to move it by an hour. Her only lever was Cancel
+// viewing, which destroys the booking and withdraws both identities in order
+// to say "something came up".
+//
+// WHAT IS NOT ON THIS PAGE, and why each absence is said out loud rather than
+// discovered:
+//
+//   NO FILTER. The body is free text and the product does not read, check,
+//   translate or scan it. A filter that half works is worse than none,
+//   because it teaches a person that the box is watched and then misses the
+//   message that mattered. So the page says what the product does and does
+//   not do with the text, ABOVE the box, before anybody types, exactly as
+//   report-page.tsx does.
+//
+//   NO MAILBOX. Nothing is emailed. The other person sees a notice in
+//   RabbitNest and nothing leaves the product.
+//
+//   NO EDIT, NO DELETE, FOR EITHER PARTY. 013 grants neither, to anybody, so
+//   neither person can change the other's words or their own. Said before the
+//   box, because it is a cost.
+//
+//   NO FOREVER. The thread lives and dies with the viewing's contact details:
+//   the same clause, from the same function, 30 days after the slot ends and
+//   at once on cancellation. 013 part B.
+//
+// NOT IN DashboardNav. The strip already overflows its box at 375px with seven
+// items, measured at 619px of links inside 331px, and an eighth would make a
+// defect a previous round half-closed worse. This is reached from the
+// appointment card, which is where a person is when they need it.
+//
+// ART DIRECTION: PROPOSED NOTHING, REPLACED NOTHING. Every class here already
+// exists and is the owner's: page, narrow left, eyebrow, subtitle, panel,
+// form-stack, button, text-link, muted, notice-list, notice-item, tag.
+// styles.css is untouched by this file.
+import { useState, type FormEvent } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import {
+  api,
+  configured,
+  dateTime,
+  Loading,
+  message,
+  Notice,
+  useAuth,
+  useLoad,
+} from "./lib";
+import { DashboardNav } from "./components";
+import type { Appointment, BookingThread } from "../../shared/types";
+
+export function ThreadPage() {
+  const { profile } = useAuth();
+  const { id = "" } = useParams();
+  const zone = profile?.preferred_timezone || "America/Toronto";
+  const { data, error, loading, reload } = useLoad(
+    async () =>
+      configured
+        ? {
+            thread: await api<BookingThread>(`/bookings/${id}/messages`),
+            // The viewing itself, so the page can say which one this is about
+            // without storing a second copy of the title. my_appointments()
+            // already answers both parties and nothing else here needs it.
+            appointments: await api<Appointment[]>("/bookings"),
+          }
+        : { thread: { open: false, messages: [], swept: 0 }, appointments: [] },
+    [id],
+  );
+  const [busy, setBusy] = useState(false),
+    [failed, setFailed] = useState(""),
+    [draft, setDraft] = useState("");
+  const thread = data?.thread;
+  const viewing = data?.appointments.find((a) => a.id === id);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setBusy(true);
+    setFailed("");
+    try {
+      await api(`/bookings/${id}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ body: draft }),
+      });
+      setDraft("");
+      reload();
+    } catch (e) {
+      setFailed(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="page">
+      <DashboardNav />
+      <div className="narrow left">
+        <p className="eyebrow">ABOUT ONE VIEWING</p>
+        <h1>Messages</h1>
+        <p className="subtitle">
+          {viewing
+            ? `${viewing.title}, ${dateTime(viewing.start_time, zone)}.`
+            : "A conversation between the two people this viewing is between."}
+        </p>
+        <Link className="text-link" to="/bookings">
+          Back to your appointments <ArrowRight size={15} />
+        </Link>
+        {/* THE HONEST BLOCK, before the box and not after it. Nothing here is
+            hedged and nothing here is a promise. */}
+        <section className="panel" aria-labelledby="thread-truth">
+          <h2 id="thread-truth">What this is, and what it is not</h2>
+          <ul>
+            <li>
+              Only the two people this viewing is between can read it. Nobody
+              else, including anybody running RabbitNest.
+            </li>
+            <li>
+              <strong>
+                RabbitNest does not read, check or filter what you write.
+              </strong>{" "}
+              Whatever you type, including a phone number, an address or
+              somebody&rsquo;s name, is stored the way you typed it and shown to
+              the other person. Nothing is translated and nothing is scanned.
+            </li>
+            <li>
+              Nothing is emailed. The other person sees a notice in RabbitNest
+              saying a message exists.{" "}
+              <strong>The notice does not contain the message.</strong>
+            </li>
+            <li>
+              <strong>Neither of you can edit or take back a message.</strong>{" "}
+              Not your own, and not the other person&rsquo;s. Nobody can,
+              including RabbitNest.
+            </li>
+            <li>
+              These messages are kept while the viewing stands and for 30 days
+              after it ends.{" "}
+              <strong>
+                Then they are removed, and so is everything either of you wrote
+                in them.
+              </strong>{" "}
+              If the viewing is cancelled they are removed straight away, by
+              whichever of you cancels.
+            </li>
+          </ul>
+          <p className="muted">
+            That is the same 30 days after which RabbitNest stops showing each
+            of you the other&rsquo;s name and email. Copy anything you need to
+            keep somewhere of your own before then.
+          </p>
+          <p className="muted">
+            This is not a way to report anybody, and nobody at RabbitNest is
+            reading it.
+          </p>
+          {/* FOUND BY MEASURING THIS PAGE, AND IT WAS MY OWN DEFECT. Both of
+              these started as inline links inside the two <p className="muted">
+              above. Measured at 375px against the real local stack: the link
+              computed rgb(82,93,115) 16px weight 400 text-decoration none, and
+              so did the paragraph around it, to the character. They were
+              invisible as links, which is exactly the defect RN-WITHDRAW
+              measured on /privacy and /safety and reported rather than fixed,
+              because that is the owner's chrome. This page is not the owner's
+              chrome, it is mine, so it is fixed here rather than reported.
+              text-link is the owner's own class, measured by RN-WITHDRAW at
+              rgb(24,48,75) on rgb(255,250,242), 12.93:1. No stylesheet rule is
+              added. */}
+          <p>
+            <Link className="text-link" to="/privacy">
+              What RabbitNest shows about you
+            </Link>
+          </p>
+          <p>
+            <Link className="text-link" to={`/report?booking=${id}`}>
+              Write down what happened at this viewing
+            </Link>
+          </p>
+        </section>
+        {failed && <Notice error>{failed}</Notice>}
+        {loading && !data ? (
+          <Loading />
+        ) : error ? (
+          <Notice error>{error}</Notice>
+        ) : !thread?.open ? (
+          /* The gate, said as the reason it is shut rather than as an empty
+             list. A cancelled viewing and one whose 30 days have run out are
+             both closed, and the page does not guess which: booking_thread()
+             answers one boolean and the appointment card beside it already
+             says what happened to the viewing. */
+          <section className="panel">
+            <h2>This conversation is closed</h2>
+            <p>
+              RabbitNest keeps a viewing&rsquo;s messages while it stands and
+              for 30 days after it ends, and removes them when it is cancelled.
+              There is nothing here to read and nothing more can be written.
+            </p>
+            <p className="muted">
+              The viewing itself, and your record of it, are untouched.{" "}
+              <Link to="/record">Your record</Link>
+            </p>
+          </section>
+        ) : (
+          <>
+            <h2>
+              {thread.messages.length
+                ? `${thread.messages.length} message${thread.messages.length === 1 ? "" : "s"}`
+                : "Nothing yet"}
+            </h2>
+            {thread.messages.length ? (
+              <ul className="notice-list">
+                {thread.messages.map((m) => (
+                  <li className="notice-item" key={m.id}>
+                    <div>
+                      <h2>
+                        {m.mine ? "You" : m.sender_name}{" "}
+                        {m.mine || <span className="tag">them</span>}
+                      </h2>
+                      <p>{m.body}</p>
+                      <p className="muted">{dateTime(m.created_at, zone)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                Neither of you has written anything about this viewing.
+              </p>
+            )}
+            <form className="form-stack panel" onSubmit={submit}>
+              <label>
+                Write to the other person
+                <textarea
+                  name="body"
+                  rows={4}
+                  required
+                  maxLength={1000}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Running ten minutes late, sorry."
+                />
+                <small>
+                  Up to 1000 characters. Any language. Nothing here is
+                  translated, checked or read by anything.
+                </small>
+              </label>
+              <button className="button" disabled={busy || !draft.trim()}>
+                {busy ? "Sending…" : "Send"}
+              </button>
+            </form>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

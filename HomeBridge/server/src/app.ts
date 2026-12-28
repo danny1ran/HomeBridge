@@ -13,6 +13,7 @@ import {
 } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
+  bookingMessageSchema,
   filtersSchema,
   propertyPatchSchema,
   propertySchema,
@@ -526,6 +527,50 @@ export function createApp(config: {
   app.get("/api/account-events", async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(result(await r.db.rpc("my_account_events")));
+  });
+  // The two people a booking puts together, talking about it. Both of these
+  // go through the reader's own token and both call a function in 013, so the
+  // row-level policies and the one retention gate in that file are what decide
+  // who reads and who writes, not this code: a request that skips the API and
+  // goes straight to PostgREST with a valid token gets the same answer, which
+  // is what the attack transcript in ROUND-SPEAK.md shows.
+  //
+  // There is no filter here and there never will be one. The body is passed to
+  // the database as the person typed it; nothing scans it for a phone number,
+  // an address or a name, and the page says so above the box. A filter that
+  // half works teaches a reader the product is watching, and then the message
+  // it misses is the one that mattered.
+  //
+  // The GET sweeps closed threads as a side effect, inside booking_thread(),
+  // because nothing in this product executes at the instant a retention window
+  // closes. That is 013 part D and it is the honest version of the 30-day arm.
+  app.get("/api/bookings/:id/messages", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    res.json(
+      result(
+        await r.db.rpc("booking_thread", {
+          p_booking: uuid.parse(req.params.id),
+        }),
+      ),
+    );
+  });
+  // Sending cannot be a bare insert, even though 013's policy allows one: the
+  // notice that tells the other person a message exists is written by
+  // add_notice(), whose EXECUTE is revoked from public. Nothing about the
+  // notice can be forged from here or from a client, because the recipient,
+  // the actor and the kind are all computed inside the function and the notice
+  // body carries no part of the message.
+  app.post("/api/bookings/:id/messages", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    const line = bookingMessageSchema.parse(req.body);
+    res.status(201).json(
+      result(
+        await r.db.rpc("send_booking_message", {
+          p_booking: uuid.parse(req.params.id),
+          p_body: line.body,
+        }),
+      ),
+    );
   });
   // The report channel. Both of these go through the reader's own token, so
   // the row-level policies on safety_reports are what enforce ownership and

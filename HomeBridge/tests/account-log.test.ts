@@ -794,9 +794,20 @@ test("the privacy page says what the database does", async (t) => {
       // 011 and 012 added by round RN-WITHDRAW: the two sections this round
       // rewrote are the report channel and the pseudonymisation procedure, and
       // each now cites the file that keeps it.
+      //
+      // 013 added by round RN-SPEAK, which gave the page a section it did not
+      // have and corrected a bullet that had become false. The page said
+      // "There is no messaging inside RabbitNest"; 013_booking_messages.sql
+      // made that untrue in the same way 011 made "there is no way to report a
+      // person" untrue, and the correction is the same shape: the section says,
+      // before it says anything reassuring, that the product does not read,
+      // check or filter what either party writes. The assertion is widened
+      // rather than relaxed, and the widening is named here with its reason,
+      // which is the standard RN-WITHDRAW set when it had to change one of
+      // RN-POLICY's assertions.
       assert.deepEqual(
         [...new Set(cited)].sort(),
-        ["001", "005", "007", "008", "009", "010", "011", "012"],
+        ["001", "005", "007", "008", "009", "010", "011", "012", "013"],
         "a claim with no migration behind it is a promise the code does not keep",
       );
     },

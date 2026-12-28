@@ -119,3 +119,11 @@ export const reportSchema = z.object({
   booking_id: uuid.nullish(),
   property_id: uuid.nullish(),
 });
+// One message about one viewing. Bounded to the same 1000 characters as
+// 013_booking_messages.sql's CHECK constraint and its own guard, because this
+// schema runs in a server a request can be made without. Nothing here inspects
+// what the text says: the product does not filter message bodies, by decision,
+// and the page says so above the box.
+export const bookingMessageSchema = z.object({
+  body: z.string().trim().min(1).max(1000),
+});
