@@ -23,7 +23,12 @@ import {
   useLoad,
 } from "./lib";
 import { DashboardNav, Empty, PropertyCard } from "./components";
-import type { Appointment, Property, Profile } from "../../shared/types";
+import type {
+  Appointment,
+  Property,
+  Profile,
+  Withdrawal,
+} from "../../shared/types";
 export function AuthPage({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -619,6 +624,22 @@ export function Bookings() {
                       No meeting link was attached to this viewing.
                     </p>
                   )}
+                {/* The thing nine rounds left out: somewhere to say that
+                    something went wrong. On every card and in every state,
+                    because a person can be frightened by a viewing that was
+                    cancelled and by one that ended three weeks ago. It is one
+                    link and no control, and it says what it leads to rather
+                    than "Report", which would imply a recipient: the page
+                    itself says nobody reads it, above the box. The booking and
+                    the listing are carried so the note can be kept beside the
+                    viewing it is about. Measured cost at 375px, disclosed in
+                    ROUND-WITHDRAW.md: this adds one line to the card. */}
+                <Link
+                  className="text-link"
+                  to={`/report?booking=${a.id}&property=${a.property_id}`}
+                >
+                  Write down what happened at this viewing
+                </Link>
               </div>
               {/* Rendered only when it holds a control. On a phone
                   .appointment-actions carries a border-top, so on every past or
@@ -731,11 +752,50 @@ export function Saved() {
     </div>
   );
 }
+/* THE PROCEDURE, ON THE SCREEN. Five rounds designed pseudonymisation and
+   none of them made it runnable, so /privacy said "it is not built yet" to
+   everyone who read it. 012_pseudonymise.sql builds it and this is where a
+   person runs it, with their own token, through the ordinary anon key: there
+   is no operator in this product to run it for them.
+
+   THE WORD. Everything else in RabbitNest WITHDRAWS: the product stops showing
+   a name and the row keeps it. This is the one act that genuinely overwrites
+   something, so it is the one place that says so, and it still does not say
+   deletion, because the row stays, every booking stays, the account log stays,
+   and the sign-in system underneath keeps the real address where no part of
+   this product can reach it. The page says all four.
+
+   WHAT IT SHOWS AFTERWARDS. The function answers the row before and after and
+   the counts of what survived, and the page prints them. A procedure that
+   claims to have run should be able to show what it did, to the person it was
+   done for, on their own screen. */
+const withdrawalSummary = (r: Withdrawal) =>
+  r.already
+    ? "Your name and email were already replaced with placeholders."
+    : `Your name now reads \u201c${r.after?.full_name}\u201d and your email address is \u201c${r.after?.email}\u201d. Nothing was taken away: ${r.bookings_kept} of your bookings, ${r.properties_kept} of your listings, ${r.notices_kept} of your notices, ${r.account_events_kept} entries in your record and ${r.reports_kept} of your own notes are all still there.`;
+
 export function ProfileSettings() {
   const { profile, refresh } = useAuth();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [success, setSuccess] = useState("");
+  const [asking, setAsking] = useState(false),
+    [withdrawError, setWithdrawError] = useState(""),
+    [withdrawn, setWithdrawn] = useState<Withdrawal | null>(null);
+  async function withdraw() {
+    setBusy(true);
+    setWithdrawError("");
+    try {
+      const r = await api<Withdrawal>("/profile/withdraw", { method: "POST" });
+      setWithdrawn(r);
+      setAsking(false);
+      await refresh();
+    } catch (e) {
+      setWithdrawError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   const zones = Intl.supportedValuesOf("timeZone");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -805,6 +865,86 @@ export function ProfileSettings() {
             {busy ? "Saving…" : "Save changes"}
           </button>
         </form>
+        <section className="panel" aria-labelledby="withdraw-title">
+          <h2 id="withdraw-title">
+            Replace your name and email with placeholders
+          </h2>
+          <p>
+            RabbitNest has no delete button and if it had one it could not do
+            what the word promises. What it can do is overwrite the two things
+            it holds about you: your name becomes &ldquo;Withdrawn
+            account&rdquo; and your email address becomes a placeholder that can
+            never be written to. Everywhere RabbitNest showed your name, it
+            shows that instead.
+          </p>
+          <p>Before you do it, four things that are true afterwards.</p>
+          <ul>
+            <li>
+              Your bookings, your notices and your record stay exactly as they
+              are. They are the other person&rsquo;s record of those viewings
+              too, and your record is the proof of what RabbitNest did with your
+              details.
+            </li>
+            <li>
+              You can still sign in, with the same email address and the same
+              password. The sign-in system underneath RabbitNest keeps that
+              address and no part of this product can reach it. That is why
+              this is not called deleting your account.
+            </li>
+            <li>
+              If you have a viewing still to come, it stands, and the other
+              person sees &ldquo;Withdrawn account&rdquo; where your name was.
+              Cancel it first if you would rather they knew who was coming.
+            </li>
+            <li>
+              Your own notes about what went wrong at a viewing are not changed.
+              RabbitNest cannot read what you wrote in them.
+            </li>
+          </ul>
+          <p className="muted">
+            Nothing stops you typing a new name on this page afterwards. This
+            replaces two fields; it does not lock you out of anything.{" "}
+            <Link className="text-link" to="/privacy">
+              What RabbitNest shows about you
+            </Link>
+          </p>
+          {profile?.withdrawn_at && !withdrawn && (
+            <p>
+              You ran this on{" "}
+              {dateOnly(profile.withdrawn_at, profile.preferred_timezone)}.
+            </p>
+          )}
+          {withdrawError && <Notice error>{withdrawError}</Notice>}
+          {withdrawn ? (
+            <Notice>{withdrawalSummary(withdrawn)}</Notice>
+          ) : asking ? (
+            <>
+              <p>Replace your name and email address now?</p>
+              <button
+                className="button danger"
+                disabled={busy}
+                onClick={withdraw}
+              >
+                Yes, replace them
+              </button>
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => setAsking(false)}
+              >
+                Keep them
+              </button>
+            </>
+          ) : (
+            <button
+              className="text-button"
+              onClick={() => setAsking(true)}
+              disabled={busy}
+            >
+              Replace my name and email
+            </button>
+          )}
+        </section>
       </div>
     </div>
   );

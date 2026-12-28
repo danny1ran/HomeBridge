@@ -763,7 +763,25 @@ test("the privacy page says what the database does", async (t) => {
     "it promises no contact address, because there is none",
     async () => {
       assert.equal(/mailto:/.test(page), false);
-      assert.match(prose, /no way to report/i);
+      // CHANGED BY ROUND RN-WITHDRAW, and named here rather than quietly
+      // edited. The policy round asserted the page says "no way to report",
+      // which was true when it wrote it and is now false: 011_safety_reports.sql
+      // built the one thing a product with no operator can honestly offer, and
+      // a page still saying there is no way to report would be as wrong as a
+      // page promising a response. What the assertion protects is the thing
+      // that must not drift, which is harder than the old one: the page must
+      // still print no address, must say nobody reads a report, and must not
+      // promise a reply or a time by which one comes.
+      assert.match(prose, /Nobody reads it/);
+      assert.match(prose, /No reply will come/);
+      assert.equal(
+        /respond within|response time|we aim to|get back to you|as soon as possible/i.test(
+          prose,
+        ),
+        false,
+        "a response time is the one promise this product can never keep",
+      );
+      assert.equal(/\b(hours|business days)\b/i.test(prose), false);
     },
   );
 
@@ -773,9 +791,12 @@ test("the privacy page says what the database does", async (t) => {
       const cited = [...page.matchAll(/(\d\d\d)_[a-z_]+\.sql/g)].map(
         (m) => m[1],
       );
+      // 011 and 012 added by round RN-WITHDRAW: the two sections this round
+      // rewrote are the report channel and the pseudonymisation procedure, and
+      // each now cites the file that keeps it.
       assert.deepEqual(
         [...new Set(cited)].sort(),
-        ["001", "005", "007", "008", "009", "010"],
+        ["001", "005", "007", "008", "009", "010", "011", "012"],
         "a claim with no migration behind it is a promise the code does not keep",
       );
     },

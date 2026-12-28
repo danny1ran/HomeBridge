@@ -27,6 +27,7 @@ import {
   CalendarCheck,
   House,
   EyeOff,
+  UserMinus,
 } from "lucide-react";
 import { dateTime, Loading, Notice, useAuth, useLoad, api } from "./lib";
 import { DashboardNav, Empty } from "./components";
@@ -38,6 +39,7 @@ const icons = {
   booking_completed: CalendarCheck,
   contact_withdrawn: EyeOff,
   listing_retired: House,
+  account_pseudonymised: UserMinus,
 };
 
 /** Who caused it, without saying who they are. The log holds no second name. */
@@ -57,6 +59,13 @@ function line(event: AccountEvent) {
       return "A viewing was marked completed.";
     case "listing_retired":
       return "A home came off RabbitNest.";
+    // The only entry here that is not about a booking, and the only one about
+    // something that was genuinely overwritten rather than stopped being
+    // shown. Said in that word, because the rest of this page is careful to
+    // say the opposite about contact details and the difference is the whole
+    // point: see 012_pseudonymise.sql.
+    case "account_pseudonymised":
+      return "Your name and email address were replaced with placeholders.";
     case "contact_withdrawn":
       return event.reason === "cancelled"
         ? "Contact details stopped being shown, because the viewing was cancelled."

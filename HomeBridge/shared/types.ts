@@ -26,6 +26,11 @@ export interface Profile {
   email: string;
   role: "student" | "landlord";
   preferred_timezone: string;
+  // When this person ran the pseudonymisation procedure, if they ever did. It
+  // records THAT IT RAN and not that the row currently holds a placeholder:
+  // 001 lets anyone change their own full_name, and nothing stops them typing
+  // a new one afterwards. Absent on a server that has not run 012.
+  withdrawn_at?: string | null;
 }
 export interface Slot {
   id: string;
@@ -130,7 +135,12 @@ export interface AccountEvent {
     | "booking_cancelled"
     | "booking_completed"
     | "contact_withdrawn"
-    | "listing_retired";
+    | "listing_retired"
+    // The account's name and email were overwritten with placeholders, by the
+    // person themselves. The only event here that is not about a booking, and
+    // the only act in this product that genuinely overwrites anything: see
+    // 012_pseudonymise.sql. Absent on a server that has not run 012.
+    | "account_pseudonymised";
   // Only a withdrawal has a reason, and only these two exist. Same precedence
   // as 008 and 009: 'cancelled' wins when both hold.
   reason: "cancelled" | "retention_elapsed" | null;
@@ -146,4 +156,41 @@ export interface AccountEvent {
   // The product says which kind a reader is looking at rather than letting a
   // derived row pass for a recorded one.
   recorded: boolean;
+}
+// One note its author wrote about what happened at a viewing, kept for her and
+// read by nobody. The product has no operator, so nothing is sent anywhere and
+// nothing is reviewed: see 011_safety_reports.sql and client/src/report-page.tsx,
+// which says so on the page before the box. The row does not name the person
+// it is about, not even by id. If the author wants the name kept she writes it
+// in the body herself, which the page tells her, with the reason. Absent on a
+// server that has not run 011.
+export interface SafetyReport {
+  id: string;
+  kind:
+    | "not_as_described"
+    | "asked_for_money"
+    | "frightened_or_pressured"
+    | "did_not_turn_up"
+    | "other";
+  body: string;
+  booking_id: string | null;
+  property_id: string | null;
+  created_at: string;
+}
+// What pseudonymise_my_account() answers: the row before and after, and the
+// counts of what survived. It is returned so that the person can be shown what
+// the procedure did on their own screen, and so that a round claiming the
+// procedure runs can show the row either side of it rather than assert it.
+// `already` is true when the name is already the placeholder, which is the
+// re-runnable branch. Absent on a server that has not run 012.
+export interface Withdrawal {
+  already: boolean;
+  withdrawn_at: string | null;
+  before?: { full_name: string; email: string };
+  after?: { full_name: string; email: string };
+  bookings_kept?: number;
+  properties_kept?: number;
+  notices_kept?: number;
+  account_events_kept?: number;
+  reports_kept?: number;
 }

@@ -98,3 +98,24 @@ export const profileSchema = z.object({
   full_name: z.string().trim().min(1).max(100),
   preferred_timezone: timezone,
 });
+// A note somebody wrote about what happened at a viewing. The kinds are
+// 011_safety_reports.sql's CHECK constraint, copied here so a bad value is
+// refused before it reaches the database rather than coming back as a
+// constraint name nobody can read. The body is bounded to the same 4000 the
+// constraint allows; the database still checks both, because this schema runs
+// in a server a request can be made without.
+export const reportSchema = z.object({
+  kind: z.enum([
+    "not_as_described",
+    "asked_for_money",
+    "frightened_or_pressured",
+    "did_not_turn_up",
+    "other",
+  ]),
+  body: z.string().trim().min(1).max(4000),
+  // Which viewing or listing it is about, when the person came from one. Both
+  // optional: something can go wrong at a viewing that was cancelled, and a
+  // listing can be a fraud with nothing booked at all.
+  booking_id: uuid.nullish(),
+  property_id: uuid.nullish(),
+});

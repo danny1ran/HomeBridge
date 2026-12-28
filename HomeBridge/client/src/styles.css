@@ -1365,6 +1365,23 @@ footer {
 .prose li {
   margin: 12px 0;
 }
+/* ROUND RN-WITHDRAW, disclosed rather than slipped in: one rule, two
+   selectors, three declarations, and no new colour, variable, font or literal.
+   The global reset sets `ul { list-style: none; padding: 0 }`, so a list inside
+   a .panel renders as one run of prose with no markers and no spacing:
+   measured at 375px on the report page, five separate statements about what
+   happens to a report read as a single paragraph, which is the wrong shape for
+   the one block on that page a person has to be able to scan. The values are
+   lifted from this file's own .prose ul and .prose li a few lines above rather
+   than chosen, so the list looks like the owner's lists. Only two places in the
+   product put a ul inside a panel and both are this round's. */
+.panel ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+.panel li {
+  margin: 12px 0;
+}
 .prose section {
   padding: 25px;
   border: 1px solid var(--line);

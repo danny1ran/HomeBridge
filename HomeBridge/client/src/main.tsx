@@ -48,6 +48,9 @@ const Privacy = lazy(() =>
 const RecordPage = lazy(() =>
   import("./record-page").then((m) => ({ default: m.RecordPage })),
 );
+const ReportPage = lazy(() =>
+  import("./report-page").then((m) => ({ default: m.ReportPage })),
+);
 const Listings = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Listings })),
 );
@@ -74,6 +77,7 @@ function ScrollReset() {
       "/safety": "Rental safety guide",
       "/privacy": "What RabbitNest shows about you",
       "/record": "Your record",
+      "/report": "Write down what happened",
       "/login": "Log in",
       "/register": "Create your account",
       "/forgot-password": "Request a password reset",
@@ -189,6 +193,20 @@ function App() {
                 element={
                   <Protected>
                     <RecordPage />
+                  </Protected>
+                }
+              />
+              {/* Signed in, because a note nobody can read has to have
+                  somebody it belongs to. Not in DashboardNav: the strip
+                  already overflows its box at 375px with seven items, and an
+                  eighth would make a measured defect worse. It is reached from
+                  the appointment card, from /privacy and from /safety, which
+                  are the three places a person is when they need it. */}
+              <Route
+                path="/report"
+                element={
+                  <Protected>
+                    <ReportPage />
                   </Protected>
                 }
               />

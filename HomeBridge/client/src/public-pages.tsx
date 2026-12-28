@@ -930,6 +930,22 @@ export function Safety() {
               University of Toronto: Rental scam guidance <ArrowUpRight size={17} />
             </a>
           </div>
+          {/* The third way in to the one honest thing this product can offer
+              somebody it has already sent to a stranger's address: a note
+              written at the time, kept for its author and read by nobody. The
+              link says what it leads to rather than "Report a problem", which
+              would imply a recipient. The page itself says, above the box, that
+              nothing is sent and no reply comes. */}
+          <p>
+            <Link className="text-link" to="/report">
+              Write down what happened at a viewing <ArrowRight size={16} />
+            </Link>
+          </p>
+          <p className="muted">
+            Nobody at RabbitNest reads what you write there and nothing is sent
+            anywhere. It is your own note, with the time on it, that only you
+            can read.
+          </p>
           <p className="muted">
             Guide reviewed November 2026. Check official sources for changes.
           </p>

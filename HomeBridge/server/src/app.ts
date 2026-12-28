@@ -17,6 +17,7 @@ import {
   propertyPatchSchema,
   propertySchema,
   profileSchema,
+  reportSchema,
   slotSchema,
   uuid,
 } from "../../shared/validation.js";
@@ -525,6 +526,58 @@ export function createApp(config: {
   app.get("/api/account-events", async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(result(await r.db.rpc("my_account_events")));
+  });
+  // The report channel. Both of these go through the reader's own token, so
+  // the row-level policies on safety_reports are what enforce ownership and
+  // not this code: a request that skips the API and goes straight to PostgREST
+  // with a valid token gets the same answer.
+  //
+  // There is no notify step here and there never will be one. Nothing is
+  // emailed, nothing is posted, nothing is written to the account log, and the
+  // owner of the listing is not told. The page says all of that above the box.
+  // If a later round adds a recipient, it has to add it here, and this comment
+  // is where it has to argue with.
+  app.get("/api/reports", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    res.json(
+      result(
+        await r.db
+          .from("safety_reports")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100),
+      ),
+    );
+  });
+  app.post("/api/reports", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    const note = reportSchema.parse(req.body);
+    res.status(201).json(
+      result(
+        await r.db
+          .from("safety_reports")
+          .insert({
+            // Never from the body. The WITH CHECK on the insert policy refuses
+            // somebody else's id anyway, which is the point of having both.
+            author_id: r.user.id,
+            kind: note.kind,
+            body: note.body,
+            booking_id: note.booking_id ?? null,
+            property_id: note.property_id ?? null,
+          })
+          .select("id,created_at")
+          .single(),
+      ),
+    );
+  });
+  // Pseudonymisation, run by the person themselves. The function takes no
+  // arguments and acts on the caller's own id, so there is nothing for this
+  // route to pass and nothing for it to get wrong. It answers the row before
+  // and after, which the profile page shows the person, because a procedure
+  // that claims to have run should be able to show what it did.
+  app.post("/api/profile/withdraw", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    res.json(result(await r.db.rpc("pseudonymise_my_account")));
   });
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;

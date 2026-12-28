@@ -16,8 +16,17 @@
 // NO PROMISE THE CODE DOES NOT KEEP. There is no contact address on this page,
 // because the product has no monitored one and printing an address nobody
 // reads would be the worst sentence here. There is no "right to erasure",
-// because an account cannot be erased and this page says so. There is no
-// report channel, because there is none, and the page says that too.
+// because an account cannot be erased and this page says so.
+//
+// RE-READ AND MADE TRUE AGAIN, 28 December 2026. When this page was written
+// two of its sentences were true and are now false, and leaving them would
+// have been worse than never having written them: it said there is no way to
+// report a person, and it said pseudonymisation "is not built yet".
+// 011_safety_reports.sql and 012_pseudonymise.sql built both. The two sections
+// below are rewritten against what the code now does, and they are written
+// with the same refusal: the report section says in the page's own voice that
+// nobody reads a report and that no reply will come, because a report channel
+// a reader trusts more than it deserves is the one thing worse than none.
 //
 // THE ART DIRECTION IS NOT TOUCHED. This page reuses the Safety page's own
 // classes exactly, so it adds no colour, no variable and no rule to
@@ -147,7 +156,7 @@ export function Privacy() {
           </li>
           <li>
             <div>
-              <h2>You cannot delete your account yet</h2>
+              <h2>You cannot delete your account, and here is what you can</h2>
               <p>
                 This is the honest part. RabbitNest has no delete button, and if
                 it had one it could not do what the word promises. Your bookings
@@ -156,18 +165,58 @@ export function Privacy() {
                 the product cannot reach.
               </p>
               <p>
-                What is planned instead is to replace your name and email with
-                placeholders and leave the rest of the row in place, so the
-                viewings still add up for the other person. That is not erasing
-                you and it will not be called erasing you. It is not built yet.
+                What you can do, on <Link to="/profile">your profile page</Link>
+                , is replace the two things RabbitNest holds about you: your
+                name becomes &ldquo;Withdrawn account&rdquo; and your email
+                address becomes a placeholder nobody can write to. Those two are
+                overwritten, and this is the only thing in RabbitNest that
+                overwrites anything. You press it yourself and it happens at
+                once.
               </p>
               <p>
-                You can change your name at any time on your profile, and that
-                change reaches everyone who can see it.
+                It is not erasing you and it will not be called erasing you.
+                What stays, and why:
               </p>
-              <Kept file="001_homebridge.sql and 007_contact_retention.sql">
-                The first sets up the links between accounts and bookings. The
-                second explains why deleting cannot work here.
+              <ul>
+                <li>
+                  Your bookings, the viewings on them and the notices you were
+                  sent. They are the other person&rsquo;s record of those
+                  viewings as well as yours.
+                </li>
+                <li>
+                  Your record, every entry. It is the proof of what RabbitNest
+                  did with your details, and it holds no name to replace.
+                </li>
+                <li>
+                  Your own notes about what went wrong at a viewing, word for
+                  word. RabbitNest cannot read what is in them.
+                </li>
+                <li>
+                  The email address you sign in with, in the sign-in system
+                  underneath RabbitNest. You can still sign in. Nothing in
+                  RabbitNest can reach that copy, and only whoever runs this
+                  site can change it.
+                </li>
+                <li>
+                  If you are an owner: your listings, with their addresses.
+                  Taking your name back is not taking your homes off the site.
+                </li>
+                <li>
+                  If you are an owner and you cancelled a viewing, the notice
+                  that told the student names you, and it stays in her notices.
+                  RabbitNest does not go back and edit what somebody was told at
+                  the time.
+                </li>
+              </ul>
+              <p>
+                You can also just change your name at any time on your profile,
+                and that change reaches everyone who can see it. Nothing stops
+                you typing a new name after replacing it either.
+              </p>
+              <Kept file="012_pseudonymise.sql and 001_homebridge.sql">
+                The first is the procedure and the list of what survives. The
+                second sets up the links between accounts and bookings that are
+                the reason deleting cannot work here.
               </Kept>
             </div>
           </li>
@@ -196,19 +245,63 @@ export function Privacy() {
           </li>
           <li>
             <div>
+              <h2>If something goes wrong, you can write it down</h2>
+              <p>
+                There is a box for it, reachable from every viewing on your
+                appointments and from the link at the end of this section. It is
+                worth saying exactly what that box is, because a place to report
+                things that quietly goes nowhere is worse than no place at all.
+              </p>
+              <p>
+                <strong>Nobody reads it.</strong> There is no mailbox being
+                watched here, no queue and no staff. Nothing is sent to anyone.
+                The owner of the home is not told that you wrote anything.
+                Nothing happens to the listing, to the viewing or to
+                anybody&rsquo;s account. <strong>No reply will come.</strong>
+              </p>
+              <p>
+                What it is, is your own note, saved with the time you wrote it,
+                which only you can read and which nobody can change afterwards,
+                including you and including RabbitNest. The people who can act
+                are outside this site: the police, your university housing
+                office, or the Landlord and Tenant Board. The{" "}
+                <Link to="/safety">rental safety guide</Link> links to all
+                three, and every one of them will ask you what happened and
+                when. A note written on the day answers that better than
+                remembering it later.
+              </p>
+              <p>
+                It is the one place in RabbitNest where a name can be written
+                down and kept, because you are the one writing it. Nothing puts
+                a clock on it.
+              </p>
+              {/* Its own line and its own class, deliberately. Measured on
+                  this page at 375px: every inline link inside
+                  .v7-safety-steps renders rgb(73,91,106) at 16px weight 400
+                  with text-decoration none, which is exactly the paragraph
+                  around it, so an inline link here is invisible as a link.
+                  That is the owner's chrome and this round does not change it;
+                  it is reported in ROUND-WITHDRAW.md with the measurement. The
+                  one way in that matters is not left depending on it. */}
+              <p>
+                <Link className="text-link" to="/report">
+                  Write down what happened at a viewing
+                </Link>
+              </p>
+              <Kept file="011_safety_reports.sql">
+                Only the person who wrote a note can read it, and there is no
+                way for anybody, including you, to change or remove one.
+              </Kept>
+            </div>
+          </li>
+          <li>
+            <div>
               <h2>What RabbitNest does not have</h2>
               <p>
                 Said plainly, because a gap you know about is safer than one you
                 find out about later.
               </p>
               <ul>
-                <li>
-                  There is no way to report a person through RabbitNest. If
-                  something happens, the people who can act are outside this
-                  site: the police, your university housing office, or the
-                  Landlord and Tenant Board. The{" "}
-                  <Link to="/safety">rental safety guide</Link> links to them.
-                </li>
                 <li>
                   RabbitNest never asks your age and cannot tell how old anyone
                   is.
