@@ -49,15 +49,18 @@ const NOT_AN_IMAGE =
 // not gone, and saying otherwise would be a lie.
 const NOT_AN_IMAGE_KEPT =
   "That file is not a JPEG, PNG or WebP image. RabbitNest read its first bytes rather than trusting its name, and they do not match any of the three, so no listing shows it. The file could not be removed from storage: whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
-// Said when a landlord removed a photo, the listing stopped showing it, and
-// the bucket kept the file anyway. This is the same silent failure
-// NOT_AN_IMAGE_KEPT describes, on the route a landlord actually presses, and
-// until this round the route answered 204 to it: the row went, the file stayed
-// publicly readable, and the landlord was told it worked. Removing a photo is
-// a real deletion and may be called one; what this message will not do is call
-// it one when it did not happen.
+// Said when a landlord pressed Remove and the bucket would not give the file
+// up. This is the same silent failure NOT_AN_IMAGE_KEPT describes, on the route
+// a landlord actually presses, and two rounds ago the route answered 204 to it:
+// the row went, the file stayed publicly readable, and the landlord was told it
+// worked. One round ago it answered 502 and said so, but the row had already
+// gone, so the photograph was off the listing, still public, and no longer
+// reachable by the only control that removes a file. Now nothing moves at all,
+// and the first sentence says that instead of the comfortable opposite.
+// Removing a photo is a real deletion and may be called one; what this message
+// will not do is call it one when it did not happen.
 const PHOTO_FILE_KEPT =
-  "That photo is off your listing and nobody can see it there. The file itself could not be removed from storage, so anyone who already has its address can still open it. Whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
+  "That photo is still on your listing. The file itself could not be removed from storage, and RabbitNest will not take a photograph off a listing while its file can still be opened by anyone holding the address, so nothing was changed and you can press Remove again. Whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
 // Said when the database has no latitude and longitude columns, so it is
 // older than supabase/migrations/003_coordinates.sql.
 const MISSING_COORDINATES =
@@ -397,23 +400,55 @@ export function createApp(config: {
     );
     if (img.properties.landlord_id !== r.user.id)
       throw new HttpError(403, "Not your image.");
-    // Delete the row before the file. Neither step can join the other in a
-    // transaction, so one of them has to fail first. A file left behind in the
-    // bucket costs some storage and nothing else, while a row whose file is
-    // already gone renders on the listing as a broken image.
-    result(await r.db.from("property_images").delete().eq("id", img.id));
+    // THE FILE GOES BEFORE THE ROW, and the order was the other way round until
+    // this round. Neither step can join the other in a transaction, so one of
+    // them has to fail first, and the question is which failure a landlord can
+    // recover from.
+    //
+    // The old order's own comment said a file left behind "costs some storage
+    // and nothing else". Round RN-ORPHANS measured what it actually costs. The
+    // bucket is public and its URLs do not expire, so the file stays readable
+    // by anyone holding the link; and with the row already deleted, this route
+    // answers 400, because the select above finds nothing. Measured against the
+    // local stack: the photograph was off the listing, still served 200
+    // image/png to a request carrying no credentials at all, and the only
+    // control in the product that removes a file had nothing left to act on.
+    // That state is permanent for the landlord. A broken image on a listing is
+    // not: he presses Remove again.
+    //
+    // So this route now changes nothing until the bucket has given the file up.
+    // If it refuses, the row stays, the photograph stays on the listing, and he
+    // is told both, which is worse to look at and better for the person in the
+    // photograph.
     if (img.storage_path) {
       // Judged on DATA and not on error, for the reason the upload route above
       // gives at length: remove() answers { data: [], error: null } when
       // row-level security hid the object, which is success reported for
-      // nothing done. The upload route learned that and this one did not, so
-      // until this round the only route a landlord can actually press answered
-      // 204 while the photo stayed in a public bucket.
+      // nothing done.
       const removed = result(
         await r.db.storage.from("property-images").remove([img.storage_path]),
       );
-      if (!removed?.length) throw new HttpError(502, PHOTO_FILE_KEPT);
+      // An empty list is also what a real Supabase answers for a path that is
+      // not there any more, which is this route's own second attempt after a
+      // refusal, and a second attempt must not be refused forever. Measured on
+      // the local stack: remove() of an absent path answers { data: [], error:
+      // null }, and list(folder, { search: file }) answers one entry while the
+      // object is there and none after it is gone. So ask which of the two
+      // happened rather than guessing, and let an absent file through.
+      if (!removed?.length) {
+        const cut = img.storage_path.lastIndexOf("/");
+        const found = result(
+          await r.db.storage
+            .from("property-images")
+            .list(img.storage_path.slice(0, cut), {
+              search: img.storage_path.slice(cut + 1),
+              limit: 1,
+            }),
+        );
+        if (found?.length) throw new HttpError(502, PHOTO_FILE_KEPT);
+      }
     }
+    result(await r.db.from("property_images").delete().eq("id", img.id));
     res.status(204).end();
   });
   app.get("/api/listings/:id/slots", role("landlord"), async (req, res) => {
