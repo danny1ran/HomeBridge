@@ -101,6 +101,15 @@
   margin: 0;
 }
 .v7-landing :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* currentColor with a positive offset paints OUTSIDE the control, in the
+   control's own ink, on whatever the hero ground is. In dark mode the hero
+   button is cream-filled with navy ink, so the ring is navy on a navy-veiled
+   photo: measured, the ring cannot reach 3:1 against ANY photo pixel, best case
+   1.54:1 at 1024px and 1.66:1 at 375px. Light mode passes at 6.91:1 or better
+   for the same reason in reverse, by luck rather than by construction. The
+   hero veil is dark in BOTH themes, so one cream ring is correct in both and
+   nothing outside the hero changes. The cream is the owner's own #f4ede0. */
+.v7-hero :is(a, button):focus-visible { outline-color: #f4ede0; }
 .v7-landing #how { scroll-margin-top: 24px; }
 .v7-button {
   display: inline-flex;
@@ -472,6 +481,22 @@ footer.v7-footer {
 .v7-safety-steps h2 { margin-top: 0; }
 .v7-safety-steps ul { padding-inline-start: 1.2rem; list-style: circle; }
 .v7-safety-steps p + p { margin-top: 8px; }
+/* Measured on /privacy at 375px and at 1024px, in both themes: a bare inline
+   link inside these steps computes the SAME colour, size, weight and
+   text-decoration as the paragraph around it, with no background, no border and
+   no shadow, so there is nothing at all to tell a reader it is clickable. The
+   same held for the scam-check link in the /safety hero. An underline is the
+   one cue that does not rely on colour, which colour alone cannot be for a
+   colour-blind reader. Offset and thickness are the ones .text-link already
+   uses on hover, so this is the owner's own underline. .text-link is excluded
+   because it is already distinguished by size and weight and reserves its
+   underline for hover. */
+.v7-safety-steps :is(p, li) > a:not(.text-link),
+.v7-safety-check-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 .v7-safety-sources { margin-top: 16px; padding: 22px; }
 .landlord-signup > * { min-width: 0; }
 .landlord-signup .auth-story h1 { font-size: clamp(2.15rem,4vw,3.4rem); }

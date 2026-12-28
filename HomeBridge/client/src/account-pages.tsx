@@ -677,7 +677,12 @@ export function Bookings() {
                     line, on upcoming cards only. */}
                 {"landlord_contact_withdrawn" in a &&
                   a.landlord_contact_withdrawn === false && (
-                    <Link className="text-link" to={`/bookings/${a.id}/messages`}>
+                    <Link
+                      className="text-link"
+                      id={`appointment-${a.id}-messages`}
+                      aria-labelledby={`appointment-${a.id}-messages appointment-${a.id}-home`}
+                      to={`/bookings/${a.id}/messages`}
+                    >
                       Messages about this viewing
                     </Link>
                   )}
@@ -691,8 +696,26 @@ export function Bookings() {
                     the listing are carried so the note can be kept beside the
                     viewing it is about. Measured cost at 375px, disclosed in
                     ROUND-WITHDRAW.md: this adds one line to the card. */}
+                {/* Both links below read identically on every card, so a
+                    reader listing the links on a page with three viewings hears
+                    "Messages about this viewing" three times and cannot tell
+                    which viewing any of them is. Named by pointing at the link's
+                    own text and then at the card's own <h3>, the same <h3> the
+                    card's own name already borrows. Measured in Chrome at
+                    375px on the real card: 449.49px with these attributes and
+                    449.49px with them stripped out of the live DOM, so the cost
+                    is zero pixels, which is what the round before this one
+                    spent itself buying back. An
+                    aria-label would also cost zero pixels, and it was rejected
+                    for the reason RN-OFFSCREEN rejected it on the card itself:
+                    it would hand-type a second copy of the home's title that can
+                    drift from the first and has to be translated separately.
+                    aria-labelledby copies nothing and follows the title when
+                    the owner edits it. */}
                 <Link
                   className="text-link"
+                  id={`appointment-${a.id}-report`}
+                  aria-labelledby={`appointment-${a.id}-report appointment-${a.id}-home`}
                   to={`/report?booking=${a.id}&property=${a.property_id}`}
                 >
                   Write down what happened at this viewing

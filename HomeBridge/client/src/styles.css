@@ -181,6 +181,17 @@ select,
 textarea {
   font: inherit;
 }
+/* Tailwind 4 Preflight sets ::placeholder to currentColor at 50% alpha, which
+   composites to rgb(132,135,143) on this product's own grounds: measured 3.09:1
+   in light and 4.46:1 in dark, both under the 4.5 bar, on all eleven
+   placeholders in the product. Three rules in this file already said exactly
+   this, scoped to .chat-compose, .map-location and .hero-search, two of which
+   style nothing. This is the same declaration with no scope, so the other eight
+   get it too. No colour is introduced: --muted is the owner's. */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 button,
 a,
 input,
@@ -4958,6 +4969,18 @@ html {
 .geographic-map .leaflet-bar a.leaflet-disabled { background: var(--bg); color: var(--muted); opacity: .65; }
 .geographic-map .leaflet-control-attribution { background: var(--surface); color: var(--muted); }
 .geographic-map .leaflet-control-attribution a { color: var(--text); text-decoration: underline; }
+/* The attribution box is Leaflet's own rgba(255,255,255,0.8) and it stays white
+   in dark mode: the product's attempt at `background: var(--surface)` above
+   ties Leaflet's .leaflet-container .leaflet-control-attribution on specificity
+   and loses on source order. The COLOUR half of that attempt wins, which is the
+   half that does the damage: measured in dark, container 1.35:1 and anchors
+   1.10:1 against a 4.5 bar. Light mode is 6.63 and 13.25 and is left exactly as
+   it is. Dark mode gets the navy this element already carries forty lines
+   above, which measures 15.07:1 against the box that actually paints. */
+[data-theme="dark"] .geographic-map .leaflet-control-attribution,
+[data-theme="dark"] .geographic-map .leaflet-control-attribution a {
+  color: #14213d;
+}
 /* Keep prices centered when Leaflet's stylesheet loads with the map. */
 .geographic-map .home-map-pin {
   display: grid;
