@@ -518,6 +518,14 @@ export function createApp(config: {
     );
     res.status(204).end();
   });
+  // Your own record. Read through the reader's own token, so the row-level
+  // policy on account_events is what enforces ownership and not this code. The
+  // function is used rather than the table because the clock's own withdrawal
+  // is not a stored row: see 010_account_log.sql.
+  app.get("/api/account-events", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    res.json(result(await r.db.rpc("my_account_events")));
+  });
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(

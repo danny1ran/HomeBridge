@@ -118,3 +118,32 @@ export interface Notices {
   unread: number;
   items: Notice[];
 }
+// One event on one person's own account record. The log holds no names and no
+// email addresses, and no column that could hold one: a record of a withdrawal
+// that wrote down what was withdrawn would defeat the withdrawal. The other
+// party is not named here, not even by id; who they are comes from the
+// booking, to whoever is entitled to read it, under the same gate as
+// everything else. Absent on a server that has not run 010.
+export interface AccountEvent {
+  kind:
+    | "booking_created"
+    | "booking_cancelled"
+    | "booking_completed"
+    | "contact_withdrawn"
+    | "listing_retired";
+  // Only a withdrawal has a reason, and only these two exist. Same precedence
+  // as 008 and 009: 'cancelled' wins when both hold.
+  reason: "cancelled" | "retention_elapsed" | null;
+  // Who caused it, without saying who they are. 'rabbitnest' means the product
+  // did it rather than a person, which is what a withdrawal always is.
+  actor_role: "subject" | "counterparty" | "rabbitnest";
+  booking_id: string | null;
+  property_id: string | null;
+  occurred_at: string;
+  // True for an event that was written down at the moment it happened. False
+  // for the clock's own withdrawal, which is computed from the viewing time
+  // because nothing in this product executes at the instant a window closes.
+  // The product says which kind a reader is looking at rather than letting a
+  // derived row pass for a recorded one.
+  recorded: boolean;
+}

@@ -42,6 +42,12 @@ const ProfileSettings = lazy(() =>
 const NoticesPage = lazy(() =>
   import("./notices-page").then((m) => ({ default: m.NoticesPage })),
 );
+const Privacy = lazy(() =>
+  import("./privacy-page").then((m) => ({ default: m.Privacy })),
+);
+const RecordPage = lazy(() =>
+  import("./record-page").then((m) => ({ default: m.RecordPage })),
+);
 const Listings = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Listings })),
 );
@@ -66,6 +72,8 @@ function ScrollReset() {
       "/landlords": "List your rental",
       "/about": "About us",
       "/safety": "Rental safety guide",
+      "/privacy": "What RabbitNest shows about you",
+      "/record": "Your record",
       "/login": "Log in",
       "/register": "Create your account",
       "/forgot-password": "Request a password reset",
@@ -101,6 +109,7 @@ function ScrollReset() {
       "/login": "Sign in to RabbitNest to manage saved student rentals and property viewings.",
       "/register": "Create your RabbitNest account to compare student rentals and plan property viewings in Canada.",
       "/messages": "Find out when RabbitNest messaging will be available for students and landlords.",
+      "/privacy": "What a landlord sees about you on RabbitNest, what you see about them, and when each of those stops.",
     };
     const description = descriptions[pathname] ?? `${title} on RabbitNest. Explore student housing and plan your next step in Canada.`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
@@ -150,6 +159,7 @@ function App() {
               <Route path="/properties/:id" element={<PropertyDetails />} />
               <Route path="/about" element={<About />} />
               <Route path="/safety" element={<Safety />} />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage register />} />
               <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
@@ -172,6 +182,14 @@ function App() {
                 path="/saved"
                 element={
                   configured ? <Protected role="student"><Saved /></Protected> : <DemoFavorites />
+                }
+              />
+              <Route
+                path="/record"
+                element={
+                  <Protected>
+                    <RecordPage />
+                  </Protected>
                 }
               />
               <Route

@@ -204,6 +204,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/map?tab=saved">Saved homes</Link>
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
+            <Link to="/privacy">What RabbitNest shows about you</Link>
           </div>
           <div>
             <h3>RabbitNest</h3>
@@ -418,6 +419,7 @@ export function DashboardNav() {
         </>
       )}
       <NavLink to="/notifications">Notifications</NavLink>
+      <NavLink to="/record">Your record</NavLink>
       <NavLink to="/profile">Profile settings</NavLink>
     </nav>
   );
