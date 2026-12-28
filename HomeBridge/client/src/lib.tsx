@@ -212,6 +212,18 @@ export const dateOnly = (v: string, tz: string) =>
     day: "numeric",
     year: "numeric",
   }).format(new Date(v));
+// For a month, where the day is both noise and more than the reader should be
+// told. member_since is already the first of a month, so the day is not real
+// and printing it would invent precision the database deliberately dropped.
+// No timezone argument: a month boundary shifted by a few hours is not a fact
+// anybody acts on, and asking for one here would mean asking an unsigned-in
+// visitor for a preference they have not set.
+export const monthOnly = (v: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "UTC",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(v));
 export function Notice({
   children,
   error = false,

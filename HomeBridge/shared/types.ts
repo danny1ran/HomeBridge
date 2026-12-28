@@ -63,8 +63,38 @@ export interface Appointment extends Slot {
   // When the window closes, or null once it has and on a cancelled booking,
   // where there is no window. Absent on a server that has not run 008.
   student_contact_until?: string | null;
+  // The mirror of the four fields above, and governed by the same clause in
+  // the same function: the student is shown the owner's name and email while
+  // the viewing is coming up and for 30 days after its slot ended, and never
+  // again. Both are null to her on a cancelled booking. An owner always sees
+  // his own, in every state and for ever. Absent on a server that has not run
+  // 009, which is every server before this round: until then a student could
+  // not learn the name of the person whose address she was being sent to.
+  landlord_name?: string | null;
+  landlord_email?: string | null;
+  // Describes the student's access and not the reader's, so an owner sees it
+  // true on a cancelled booking and still reads his own name below it.
+  landlord_contact_withdrawn?: boolean;
+  landlord_contact_withdrawn_reason?: "cancelled" | "retention_elapsed" | null;
+  landlord_contact_until?: string | null;
   cancelled_by?: string | null;
   cancelled_at?: string | null;
+}
+// What anyone looking at a listing may learn about its owner, before any
+// booking exists. No surname and no email: a listing is public, it already
+// carries a street address, and a full name beside an address on a page anyone
+// can scrape is a different object from a name spoken at a door.
+export interface ListingOwner {
+  // The first word of the name the owner typed, which is not reliably a given
+  // name: profiles has one full_name column, and a name written
+  // family-name-first starts with the family name. Said plainly rather than
+  // called a first name, because this product is for international students.
+  given_name: string | null;
+  // The first of the month the account was opened.
+  member_since: string;
+  // Already derivable from the public properties table, which grants
+  // landlord_id to anyone; here so a student does not have to derive it.
+  active_listings: number;
 }
 // A notice is a record of what a recipient was told, at the time it happened.
 // The wording is stored with the row rather than rebuilt from the listing, so

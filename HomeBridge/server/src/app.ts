@@ -209,6 +209,32 @@ export function createApp(config: {
       ),
     ),
   );
+  // The public tier of the owner's identity: the first word of their name, the
+  // month their account was opened, and how many active listings they have.
+  // Deliberately above the auth middleware, because a student deciding whether
+  // to book has usually not signed in yet, and the decision this answers is
+  // whether to go to a stranger's address at all.
+  //
+  // A token is passed on when there is one, and not required. The function
+  // behind this repeats the property_read policy by hand, so the owner of a
+  // retired listing and a student who has booked at one still get an answer
+  // while a stranger does not; that distinction only exists if the reader's own
+  // token reaches the database.
+  app.get("/api/properties/:id/owner", async (req, res) => {
+    const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+    const rows = result(
+      await client(token).rpc("listing_owner", {
+        p_property: uuid.parse(req.params.id),
+      }),
+    );
+    // No rows is the function saying this reader may not see the listing, or
+    // that there is no such listing. Neither is an error and neither is told
+    // apart here, for the same reason GET /api/properties/:id answers 404 to
+    // both: saying which would confirm that an id exists.
+    const owner = Array.isArray(rows) ? rows[0] : rows;
+    if (!owner) throw new HttpError(404, "Property not found.");
+    res.json(owner);
+  });
   app.use("/api", auth);
   app.get("/api/profile", async (req, res) => {
     const r = req as unknown as AuthRequest;

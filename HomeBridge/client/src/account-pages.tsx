@@ -398,6 +398,46 @@ export function Bookings() {
                       this viewing was cancelled.
                     </p>
                   ))}
+                {/* The mirror of the block above, and the thing four rounds
+                    left out: she is being sent to an address to meet a person,
+                    and until now the product told her only the address. Same
+                    clause, same clock, same wording, so the two sides can be
+                    read against each other. Guarded on the key being present
+                    rather than on its value, because a server that has not run
+                    009 sends no landlord fields at all and must not be made to
+                    look like one that withdrew them. */}
+                {profile?.role === "student" &&
+                  "landlord_contact_withdrawn" in a &&
+                  (a.landlord_name ? (
+                    <>
+                      <p>
+                        Owner: {a.landlord_name} · {a.landlord_email}
+                      </p>
+                      {a.landlord_contact_until && (
+                        <p className="muted">
+                          Their name and email stay on this page until{" "}
+                          {dateTime(
+                            a.landlord_contact_until,
+                            profile!.preferred_timezone,
+                          )}
+                          , 30 days after the viewing ends. RabbitNest stops
+                          showing them to you after that, and RabbitNest has not
+                          checked that this is who they say they are.
+                        </p>
+                      )}
+                    </>
+                  ) : a.landlord_contact_withdrawn_reason ===
+                    "retention_elapsed" ? (
+                    <p className="muted">
+                      RabbitNest stopped showing you the owner&rsquo;s name and
+                      email 30 days after this viewing ended.
+                    </p>
+                  ) : (
+                    <p className="muted">
+                      The owner&rsquo;s name and email were withdrawn when this
+                      viewing was cancelled.
+                    </p>
+                  ))}
                 {a.status === "cancelled" && profile?.role === "student" && (
                   <p className="muted">
                     Your name and email are no longer shown to the owner of

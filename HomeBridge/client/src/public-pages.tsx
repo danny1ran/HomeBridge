@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { demoProperties } from "../../shared/demo";
-import type { Property, Slot } from "../../shared/types";
+import type { ListingOwner, Property, Slot } from "../../shared/types";
 import { timezone as timezoneSchema } from "../../shared/validation";
 import {
   api,
@@ -30,6 +30,7 @@ import {
   Loading,
   message,
   money,
+  monthOnly,
   Notice,
   useAuth,
   useLoad,
@@ -423,6 +424,20 @@ function PropertyDetailPage({
         : Promise.resolve(demoProperties.find((p) => p.id === id) || null),
     [id],
   );
+  // The owner's public tier. Deliberately not allowed to fail the page: a
+  // reader whose database predates 009 gets the listing without it rather than
+  // an error where the home should be, which is the same choice 004's
+  // current_title and 008's withdrawal reason made. `error` is read and
+  // discarded on purpose; there is nothing useful to say to a reader about a
+  // projection they did not ask for, and nowhere in this product to log it,
+  // which is its own standing absence.
+  const { data: owner } = useLoad(
+    () =>
+      configured
+        ? api<ListingOwner>(`/properties/${id}/owner`).catch(() => null)
+        : Promise.resolve(null),
+    [id],
+  );
   const {
     data: slots,
     reload,
@@ -566,7 +581,37 @@ function PropertyDetailPage({
                   <h3 id="owner-ratings-title">Owner ratings</h3>
                 </div>
               </div>
-              <p className="owner-review-note">No reviews yet. Check the listing and ask the landlord questions before you commit.</p>
+              {/* The eyebrow above has promised this since the listing page was
+                  written and the page has never kept the promise: until now
+                  there was nothing on it about the owner at all. This is the
+                  public tier, so no surname and no email. The three rows use
+                  the .owner-rating-categories styles that were already in
+                  styles.css and had no markup using them; nothing here is a new
+                  colour, a new variable or a new shape. */}
+              {owner && (
+                <dl className="owner-rating-categories">
+                  <div>
+                    <dt>Listed by</dt>
+                    <dd>{owner.given_name || "No name given"}</dd>
+                  </div>
+                  <div>
+                    <dt>On RabbitNest since</dt>
+                    <dd>{monthOnly(owner.member_since)}</dd>
+                  </div>
+                  <div>
+                    <dt>Homes listed now</dt>
+                    <dd>
+                      {owner.active_listings}{" "}
+                      {owner.active_listings === 1 ? "listing" : "listings"}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              <p className="owner-review-note">
+                {owner
+                  ? "RabbitNest has not checked that this is who they say they are: nobody here verifies an owner's identity, and this page will not pretend otherwise. Book a viewing and you will see their full name and email address on your appointments page, for as long as the viewing stands and 30 days after it ends. They see yours on the same terms."
+                  : "No reviews yet. Check the listing and ask the landlord questions before you commit."}
+              </p>
               <Link className="text-link" to="/safety">
                 What to check before renting <ArrowUpRight size={14} />
               </Link>
