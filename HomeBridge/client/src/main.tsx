@@ -106,8 +106,28 @@ function ScrollReset() {
         ? "Property details"
         : pathname.endsWith("/availability")
           ? "Viewing availability"
-          : /^\/u\/[a-z]+(\/housemates)?$/.test(pathname)
+          : /^\/u\/[a-z]+$/.test(pathname)
             ? "Your plan"
+          // RN-STRUCTURE. Three real pages fell past every branch here and
+          // out of the bottom as "Page not found": /u/:uni/housing,
+          // /u/:uni/scam-check and /scam-check. The browser tab corrected
+          // itself when the lazy chunk landed and each page set its own
+          // title, which is why four rounds walked past it, but the meta
+          // description below is built from this same string and nothing
+          // ever rewrites it. Measured on the running app at
+          // /u/mcmaster/scam-check: the tab read "Scam check · McMaster ·
+          // RabbitNest" over a description that read "Page not found on
+          // RabbitNest." The words below are not new: each is what the page
+          // itself puts in its own PlanBand. /u/:uni/housemates was reached
+          // by the old branch and titled "Your plan", which was not false,
+          // only the wrong page's name; it says what the page says now.
+          : /^\/u\/[a-z]+\/housing$/.test(pathname)
+            ? "Housing"
+          : /^\/u\/[a-z]+\/scam-check$/.test(pathname) ||
+              pathname === "/scam-check"
+            ? "Scam check"
+          : /^\/u\/[a-z]+\/housemates$/.test(pathname)
+            ? "Housemates"
           : pathname.endsWith("/edit")
             ? "Edit your listing"
             : "Page not found");

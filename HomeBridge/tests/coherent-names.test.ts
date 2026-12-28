@@ -279,3 +279,74 @@ test("saved homes is one label on one route", async (t) => {
     assert.deepEqual([...routes], ["/saved"]);
   });
 });
+
+test("a real page is never titled or described as a missing one", async (t) => {
+  // RN-STRUCTURE. The browser tab was transient, because every one of these
+  // pages sets its own title once its lazy chunk lands. The meta description
+  // is not: main.tsx builds it from the same string and the only other writer
+  // in client/src covers /properties/:id, so three real pages shipped "Page
+  // not found on RabbitNest." to anything that reads one. Measured on the
+  // running app at /u/mcmaster/scam-check before the fix: the tab read "Scam
+  // check \u00b7 McMaster \u00b7 RabbitNest" over exactly that description.
+  //
+  // The first version of these assertions reimplemented main.tsx's fallback
+  // chain inside the test and compared the copy against itself. It passed
+  // with the fix reverted, which is the same vacuous shape card-weight's
+  // /Appointments/ had and the reason this file exists. They read the source
+  // now: weaker, and honest about being weaker.
+  const main = uncommented(await src("main.tsx"));
+
+  await t.test("the three that fell through have branches", () => {
+    for (const [pattern, label] of [
+      ["/^\\/u\\/[a-z]+\\/housing$/.test(pathname)", '"Housing"'],
+      ["/^\\/u\\/[a-z]+\\/scam-check$/.test(pathname)", '"Scam check"'],
+      ['pathname === "/scam-check"', '"Scam check"'],
+      ["/^\\/u\\/[a-z]+\\/housemates$/.test(pathname)", '"Housemates"'],
+      ["/^\\/u\\/[a-z]+$/.test(pathname)", '"Your plan"'],
+    ]) {
+      const at = main.indexOf(pattern);
+      assert.notEqual(at, -1, `no branch tests ${pattern}`);
+      const after = main.slice(at, at + 220);
+      assert.ok(after.includes(label), `${pattern} does not answer ${label}`);
+    }
+  });
+
+  await t.test("the old branch that swallowed them is gone", () => {
+    assert.ok(
+      !main.includes("/^\\/u\\/[a-z]+(\\/housemates)?$/"),
+      "the branch that titled /u/:uni/housemates 'Your plan' is back, and it " +
+        "takes /u/:uni/housing and the scam check down with it",
+    );
+  });
+
+  await t.test("and the words are the pages' own, not new ones", async () => {
+    // Each is the label the page already puts in its own PlanBand. If one of
+    // these is renamed on the page, this fails rather than letting the tab
+    // and the page drift apart, which is the whole of what this file is for.
+    for (const [file, label] of [
+      ["features/housing/housing-page.tsx", "Housing"],
+      ["features/scam-check/scam-check-page.tsx", "Scam check"],
+      ["features/housemates/housemates-page.tsx", "Housemates"],
+    ] as const)
+      assert.match(uncommented(await src(file)), new RegExp(`page="${label}"`));
+  });
+
+  await t.test("and main.tsx is where a description is decided", async () => {
+    // The assertions above are only worth having while this stays true. The
+    // first version of this one asserted main.tsx was the ONLY writer and
+    // failed, which is how public-pages.tsx turned up: it rewrites the
+    // description on /properties/:id once the listing loads, so that one
+    // route is not left with main.tsx's generic sentence. No other page does,
+    // so every other route wears whatever that map gives it, permanently. If
+    // a third writer appears, this file is no longer the place the defect
+    // lives and these tests have to be rewritten rather than trusted.
+    const writers: string[] = [];
+    for (const f of await clientFiles())
+      if (/meta\[name="description"\]/.test(await src(f))) writers.push(f);
+    assert.deepEqual(writers.sort(), ["main.tsx", "public-pages.tsx"]);
+  });
+
+  await t.test("the catch-all still has its name", () => {
+    assert.match(main, /: "Page not found"\);/);
+  });
+});
