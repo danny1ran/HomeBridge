@@ -49,6 +49,7 @@ import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
 import { mapLink } from "./listing-views";
+import { CAMPUSES } from "./uni/campuses";
 
 export function Home() {
   const { data } = useLoad(
@@ -218,12 +219,14 @@ export function Browse() {
               defaultValue={params.get("university") || ""}
             >
               <option value="">All universities</option>
-              <option>York University</option>
-              <option>Seneca Polytechnic</option>
-              <option>McMaster University</option>
-              <option>Mohawk College</option>
-              {!configured && ["University of Toronto", "Toronto Metropolitan University", "University of Toronto Mississauga", "Sheridan College", "University of Waterloo", "Wilfrid Laurier University"].map((campus) => (
-                <option key={campus}>{campus}</option>
+              {/* Every campus the product names, read from uni/campuses.ts. This
+                  filter used to hold its own copy: four names always, and the
+                  other six only when Supabase was unconfigured, so the demo
+                  offered ten campuses and the real deployment four. A student
+                  looking for a home near Waterloo could filter for it in the
+                  preview and not on the product. */}
+              {CAMPUSES.map((campus) => (
+                <option key={campus.name}>{campus.name}</option>
               ))}
             </select>
           </label>

@@ -21,6 +21,7 @@ import {
   campusesIn,
   campusesWithoutAPlan,
   nameList,
+  noPlanSentence,
 } from "../client/src/uni/campuses";
 import { UNIVERSITIES, isUniId } from "../client/src/uni/universities";
 import {
@@ -184,18 +185,59 @@ test("the campuses the product names are one list", async (t) => {
         named.has(home.university),
         `${home.university} is a known campus`,
       );
-    // The field a landlord fills in offers the campuses of the launch cities.
+    // The field a landlord fills in reads the list rather than naming campuses
+    // itself. It used to name four, the campuses of LAUNCH_CITIES, and that is
+    // what this assertion used to pin: U of T, TMU and Waterloo each have a
+    // researched plan whose "See them on the map" link filters by campus, and no
+    // landlord could apply any of those three labels.
     const form = source("client/src/landlord-pages.tsx");
-    const offered = CAMPUSES.filter((campus) =>
-      LAUNCH_CITIES.includes(campus.city),
+    assert.ok(
+      form.includes("CAMPUSES.map("),
+      "the listing form offers every campus in the list",
     );
-    assert.equal(offered.length, 4);
-    for (const campus of offered)
-      assert.ok(
-        form.includes(`<option>${campus.name}</option>`),
-        `a landlord can label a listing ${campus.name}`,
-      );
+    assert.equal(
+      (form.match(/<option>[A-Z]/g) ?? []).length,
+      0,
+      "and holds no hand-typed campus name of its own",
+    );
+    assert.equal(
+      CAMPUSES.filter((campus) => LAUNCH_CITIES.includes(campus.city)).length,
+      4,
+      "the two launch cities still hold four of the ten campuses",
+    );
   });
+
+  await t.test(
+    "every campus with a plan can be put on a listing by a landlord",
+    () => {
+      // The defect this closes: a plan exists for five campuses, and three of
+      // them were not offered by the only field that labels a home with a
+      // campus, so those three plans' map link could never match a real home.
+      const form = source("client/src/landlord-pages.tsx");
+      const filter = source("client/src/public-pages.tsx");
+      for (const entry of UNIVERSITIES) {
+        const campus = CAMPUSES.find((c) => c.uniId === entry.id);
+        assert.ok(campus, `${entry.id} is in CAMPUSES`);
+        assert.ok(
+          LAUNCH_CITIES.includes(campus.city) ||
+            !form.includes(`<option>${campus.name}</option>`),
+          `${campus.name} is not hand-typed into the form`,
+        );
+      }
+      // Both the form and the /browse filter read the one list, so every campus
+      // offered by one is offered by the other, in demo and in production alike.
+      assert.ok(form.includes('from "./uni/campuses"'));
+      assert.ok(filter.includes('from "./uni/campuses"'));
+      assert.ok(
+        filter.includes("CAMPUSES.map("),
+        "/browse offers every campus in the list",
+      );
+      assert.ok(
+        !filter.includes("Wilfrid Laurier University"),
+        "and no longer offers six of them only when Supabase is unconfigured",
+      );
+    },
+  );
 
   await t.test(
     "the homepage and the map read the list instead of their own copies",
@@ -225,11 +267,53 @@ test("the quiz says which campuses it has no plan for", async (t) => {
     const quiz = source("client/src/start-page.tsx");
     assert.ok(quiz.includes("campusesWithoutAPlan()"));
     assert.ok(
-      quiz.includes("No plan yet for"),
+      quiz.includes("noPlanSentence()"),
       "and says so in words, rather than leaving the student to guess",
     );
     assert.ok(quiz.includes('to="/map"'), "and still sends them to the homes");
   });
+
+  await t.test(
+    "the homepage picker says it too, in the same words, from the same string",
+    () => {
+      // The homepage picker offers the five campuses that have a plan and
+      // requires a choice. A student from one of the other five used to be told
+      // nothing on the page a stranger sees first.
+      const home = source("client/src/landing-v7.tsx");
+      const quiz = source("client/src/start-page.tsx");
+      assert.ok(home.includes("noPlanSentence()"), "the homepage renders it");
+      assert.ok(quiz.includes("noPlanSentence()"), "the quiz renders it");
+      for (const file of [home, quiz])
+        assert.ok(
+          !file.includes("No plan yet for "),
+          "and neither spells the sentence out itself",
+        );
+      // One string, not two that agree today.
+      const sentence = noPlanSentence();
+      assert.equal(
+        sentence,
+        `No plan yet for ${nameList(campusesWithoutAPlan())}. ` +
+          "The homes near those campuses are still on the map.",
+      );
+      // The names are compared as whole names, not as substrings: "University of
+      // Toronto" is a substring of "University of Toronto Mississauga", and the
+      // first draft of this assertion failed on exactly that.
+      const named = sentence
+        .replace(/^No plan yet for /, "")
+        .replace(/\. The homes.*$/, "")
+        .split(/, | and /);
+      assert.deepEqual(
+        named,
+        campusesWithoutAPlan().map((campus) => campus.name),
+        "every campus with no plan is named, so a student finds her own in it",
+      );
+      for (const entry of UNIVERSITIES)
+        assert.ok(
+          !named.includes(entry.campusName),
+          `${entry.campusName} has a plan and is not named as lacking one`,
+        );
+    },
+  );
 
   await t.test("the sentence reads as a sentence", () => {
     assert.equal(nameList([]), "");

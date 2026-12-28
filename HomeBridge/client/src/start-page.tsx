@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { photos } from "../../shared/demo";
-import { campusesWithoutAPlan, nameList } from "./uni/campuses";
+import { campusesWithoutAPlan, noPlanSentence } from "./uni/campuses";
 import { arrivalMonths, monthLabel, savePlanContext } from "./uni/plan-context";
 import { LEVELS, UNIVERSITIES, isLevel, isUniId } from "./uni/universities";
 import type { Level, UniId } from "./uni/types";
@@ -175,8 +175,10 @@ export function StartPage() {
             </div>
             {step === 0 && otherCampuses.length > 0 && (
               <p className="start-privacy">
-                No plan yet for {nameList(otherCampuses)}. The homes near those
-                campuses are still on the map.{" "}
+                {/* The same string the homepage picker shows, from
+                    uni/campuses.ts, so a student reads one sentence and not two
+                    that drifted. */}
+                {noPlanSentence()}{" "}
                 <Link className="text-link" to="/map">
                   See the homes on the map
                 </Link>

@@ -5,7 +5,7 @@ import { photos } from "../../shared/demo";
 import type { Property } from "../../shared/types";
 import { DemoBanner, PropertyImage } from "./components";
 import { money } from "./lib";
-import { campusesIn } from "./uni/campuses";
+import { campusesIn, noPlanSentence } from "./uni/campuses";
 import { readPlanContext, savePlanContext } from "./uni/plan-context";
 import { LEVELS, UNIVERSITIES, isLevel, isUniId } from "./uni/universities";
 import "./landing-v7.css";
@@ -104,6 +104,12 @@ export function LandingV7({ homes, demo, support }: {
           <div className="v7-hero-row">
             <PlanPicker />
             <Link className="v7-underlined" to="/map">Open the map</Link>
+            {/* The picker offers the campuses that have a plan and requires a
+                choice. A student from one of the others used to get no answer
+                here at all: five names, none of them hers, and nothing saying
+                why. The sentence is the one the first question of the quiz
+                shows, from uni/campuses.ts, so the two surfaces say one thing. */}
+            <p>{noPlanSentence()}</p>
           </div>
         </div>
         <a className="v7-hero-scroll" href="#how" aria-label="Scroll to what you get"><ArrowDown size={15} /> Scroll</a>

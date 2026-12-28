@@ -17,6 +17,7 @@ import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
 import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
 import { hasMapPin } from "./listing-views";
+import { CAMPUSES } from "./uni/campuses";
 import { PinPicker } from "./pin-picker";
 export function Listings() {
   const { data, error, loading } = useLoad(
@@ -257,10 +258,14 @@ export function PropertyForm() {
               Nearby university
               <select name="university" defaultValue={data?.university || ""}>
                 <option value="">Not specified</option>
-                <option>York University</option>
-                <option>Seneca Polytechnic</option>
-                <option>McMaster University</option>
-                <option>Mohawk College</option>
+                {/* Every campus the product names, read from uni/campuses.ts.
+                    This field used to hold its own copy of four names, so a home
+                    beside U of T, TMU, Waterloo, Sheridan, Laurier or U of T
+                    Mississauga could not say which campus it was near, however
+                    loudly the homepage named that campus. */}
+                {CAMPUSES.map((campus) => (
+                  <option key={campus.name}>{campus.name}</option>
+                ))}
               </select>
             </label>
             <label>
