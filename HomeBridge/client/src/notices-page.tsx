@@ -43,9 +43,27 @@ export function NoticesPage() {
         <div>
           <p className="eyebrow">WHAT CHANGED</p>
           <h1>Notifications.</h1>
+          {/* RN-DISCLOSE. This said "When a viewing is booked, cancelled,
+              completed [...] it is recorded here" and the database is built
+              never to record any of those for the person who did them:
+              005_notifications.sql's add_notice() returns before the insert
+              when the recipient is the actor, which is deliberate and good and
+              is staying. Measured rather than inferred: a probe had a student
+              book a viewing and counted the rows afterwards. Notices addressed
+              to her, 0. Notices addressed to the owner, 1. Rows in her own
+              record, 1. So the page promised her a feed of her own actions and
+              the walk before this round found it saying "Nothing to report."
+              four minutes after a booking, correctly.
+
+              The page is what changes, not the rule. Both sentences now say
+              whose actions arrive here, and both now name the same events, so
+              the four-then-three mismatch between this sentence and the empty
+              state goes with it. "your record" is the name /record already
+              carries in main.tsx and in the sidebar. */}
           <p className="subtitle">
-            When a viewing is booked, cancelled, completed, or a home you are
-            due to visit comes off the site, it is recorded here.
+            When the other person books, cancels or completes a viewing, or a
+            home you are due to visit comes off the site, it is recorded here.
+            What you do yourself is in your record, not here.
           </p>
         </div>
         {notices.unread > 0 && (
@@ -133,8 +151,9 @@ export function NoticesPage() {
           link="/bookings"
           label="Your appointments"
         >
-          You will be told here when a viewing is booked, cancelled or
-          completed.
+          You will be told here when the other person books, cancels or
+          completes a viewing, or a home you are due to visit comes off the
+          site. What you do yourself is in your record, not here.
         </Empty>
       )}
     </div>

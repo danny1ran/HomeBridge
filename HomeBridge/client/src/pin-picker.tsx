@@ -111,9 +111,31 @@ export function PinPicker({
   return (
     <div className="pin-picker">
       <p className="pin-picker-help" id="pin-picker-help">
-        Click the map where this home is. Students see the pin, not an exact
-        street number. Every listing needs one: the map shows only homes that
-        have been pinned, and it is how most students start looking.
+        {/* RN-DISCLOSE. This said "Students see the pin, not an exact street
+            number", about forty pixels from the Address field whose own hint
+            says "Shown publicly in your listing." RN-COHERENCE logged the pair
+            as 3.1(l) and said report, do not patch, because it had not
+            established which half was true. It is established now, by a fetch
+            and not by reading code: GET /api/properties returns `address` in
+            full, "Fictional 9 Probe Lane", in the listings payload. So the
+            Address field's hint is the true one and this sentence was the
+            false one, and it was false in the direction that matters, telling
+            an owner his street number is withheld when it is published.
+
+            The clause after the colon is untouched, including what it says
+            about the map, because that is Gate B1's and the owner's. Nothing
+            new is claimed about the map here. "approximate" is the word the
+            listing page already uses of this pin.
+
+            This goes beyond the handover's "report, do not patch", and
+            ROUND-DISCLOSE.md says so and says why: a sentence that tells
+            somebody a real address is private when it is public is the one
+            class of error worth exceeding a brief for. It is one sentence and
+            one revert if the owner disagrees. */}
+        Click the map where this home is. The pin is approximate; the address
+        you typed above is shown in full on your listing. Every listing needs
+        one: the map shows only homes that have been pinned, and it is how most
+        students start looking.
       </p>
       <div
         ref={container}

@@ -129,8 +129,23 @@ export function ThreadPage() {
               saying a message exists.{" "}
               <strong>The notice does not contain the message.</strong>
             </li>
+            {/* RN-DISCLOSE: three words, "on its own". This bullet said
+                "Nobody can, including RabbitNest" and the bullet eleven lines
+                below says cancelling removes every message, and both cannot be
+                read in order without one of them being wrong. Which is wrong
+                was settled against the database, not argued: booking_messages
+                grants SELECT and INSERT to authenticated and nothing else, with
+                a SELECT policy and an INSERT policy and no others, so no single
+                message can be edited or retracted by anybody, and THAT bullet
+                is accurate. What was not accurate was its reach. A probe had
+                the student cancel a thread holding one message from each of
+                them and counted zero rows afterwards: a cancelling party does
+                take back the other person's words, all of them at once. The
+                bullet below was already true and is untouched. */}
             <li>
-              <strong>Neither of you can edit or take back a message.</strong>{" "}
+              <strong>
+                Neither of you can edit or take back a message on its own.
+              </strong>{" "}
               Not your own, and not the other person&rsquo;s. Nobody can,
               including RabbitNest.
             </li>

@@ -746,6 +746,45 @@ export function Bookings() {
                       <p ref={confirmPrompt} tabIndex={-1}>
                         Cancel this viewing?
                       </p>
+                      {/* RN-DISCLOSE. The booking step discloses its own
+                          consequence in full before the button, at
+                          public-pages.tsx's `.confirmation`, and this step
+                          disclosed nothing at all. Measured, not read off a
+                          page: a probe booked a viewing on the real local
+                          stack, both parties wrote one message each (two rows,
+                          two senders), the STUDENT cancelled, and the thread
+                          was zero rows afterwards, his message with hers.
+                          013_booking_messages.sql:347 is the delete, inside
+                          cancel_booking() itself.
+
+                          "removes" rather than "deletes" because that is
+                          already the product's word for this exact event, on
+                          thread-page.tsx, and 013's header explains the choice;
+                          inventing a second word for one mechanism is the
+                          defect the round before this one spent itself fixing.
+                          "stops showing" for the details, never a word of
+                          removal: that distinction is settled and is 009's.
+
+                          No new stylesheet rule: styles.css is byte-identical
+                          this round. `.muted` is the class the booking step's
+                          disclosure uses, and MEASURED HERE it buys nothing
+                          visual: inside .appointment-actions this paragraph
+                          computes rgb(208,216,230) 12px weight 400 and so does
+                          the "Cancel this viewing?" question above it, to the
+                          character. It is another of the no-ops RN-DESIGN
+                          found in .appointment-card, and the class is kept
+                          only so the two disclosures stay the same kind of
+                          thing in the source. Contrast against the card's
+                          rgb(27,43,73) is 9.84:1, measured, so nothing here
+                          leans on the four contrast rules or changes them.
+                          That both the question and its consequence render at
+                          12px is the owner's type scale and is reported in
+                          ROUND-DISCLOSE.md rather than altered. */}
+                      <p className="muted">
+                        Cancelling removes every message about this viewing,
+                        yours and theirs, and stops showing each of you the
+                        other&rsquo;s name and email.
+                      </p>
                       <button
                         className="button danger"
                         disabled={busy}
