@@ -32,7 +32,10 @@ for (const file of [
   "005_notifications.sql",
 ])
   await db.exec(
-    await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"),
+    await readFile(
+      new URL(`../supabase/migrations/${file}`, import.meta.url),
+      "utf8",
+    ),
   );
 for (const [id, name, role] of [
   [landlord, "Dana Fictional", "landlord"],
@@ -49,7 +52,9 @@ const as = async (id: string) => {
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
 };
 const scalar = async (sql: string, params: unknown[] = []) =>
-  Object.values((await db.query<Record<string, unknown>>(sql, params)).rows[0])[0] as string;
+  Object.values(
+    (await db.query<Record<string, unknown>>(sql, params)).rows[0],
+  )[0] as string;
 const inbox = async () =>
   (
     await db.query<{ title: string; body: string; created_at: string }>(
@@ -72,7 +77,9 @@ const slot = await scalar(
   `select public.manage_slot($1,now()+interval '11 days',now()+interval '11 days'+interval '30 minutes','in-person',null)`,
   [home],
 );
-console.log("Dana publishes a viewing of 9 Fictional Larkspur Lane, 11 days out.");
+console.log(
+  "Dana publishes a viewing of 9 Fictional Larkspur Lane, 11 days out.",
+);
 
 await as(student);
 const booking = await scalar("select public.book_viewing($1)", [slot]);
@@ -89,7 +96,9 @@ show("Mai's notices after the cancellation", after);
 
 const cancelled = after.filter((row) => /cancelled/i.test(row.title));
 const unread = Number(
-  await scalar("select count(*) from public.notifications where read_at is null"),
+  await scalar(
+    "select count(*) from public.notifications where read_at is null",
+  ),
 );
 console.log(
   `\nBooking status in Mai's record: ${await scalar("select status from public.bookings where id=$1", [booking])}`,

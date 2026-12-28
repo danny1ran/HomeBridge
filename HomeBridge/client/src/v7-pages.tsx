@@ -10,6 +10,7 @@ import { useLocalFavorites } from "./local-favorites";
 import { PropertyMap } from "./lazy-property-map";
 import { rentalMapAreas } from "./rental-areas";
 import { PlanReturnLink } from "./plan-return";
+import { listLink } from "./listing-views";
 
 const mapCities = ["North York", "Toronto", "Mississauga", "Hamilton", "Waterloo"];
 export const roomTypes = ["Private room", "Shared room", "Studio", "Entire apartment"];
@@ -212,6 +213,7 @@ export function RentalsMap() {
           {loading ? <Loading /> : error ? <Notice error>{error}</Notice> : cityHomes.length ? (
             <>
               <p className="v7-map-count" role="status">{cityHomes.length} {configured ? "" : "sample "}{cityHomes.length === 1 ? "home" : "homes"}</p>
+              <Link className="v7-clear-filters" to={listLink(params)}>See these homes as a list</Link>
               {cityHomes.map(home => (
                 <div className="v7-map-list-item" key={home.id} data-selected={selectedId === home.id}>
                   <PropertyCard property={home} />

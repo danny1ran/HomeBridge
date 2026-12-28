@@ -47,6 +47,7 @@ import { EditorialHero, roomTypes } from "./v7-pages";
 import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
+import { mapLink } from "./listing-views";
 
 export function Home() {
   const { data } = useLoad(
@@ -195,6 +196,9 @@ export function Browse() {
         <p className="subtitle">
           Explore student-friendly spaces, on your terms.
         </p>
+        <Link className="text-link" to={mapLink(params)}>
+          See these homes on the map <ArrowRight size={15} />
+        </Link>
         <button type="button" className="button secondary browse-filter-toggle" aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>Filters</button>
         <div className="browse-filter-motion" data-open={filtersOpen}><div className="motion-collapse-clip">
         <form id="browse-filters" key={key} className="filter-panel browse-filters" data-open={filtersOpen} onSubmit={filter}>

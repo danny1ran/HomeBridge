@@ -5,17 +5,20 @@ import { photos } from "../../shared/demo";
 import type { Property } from "../../shared/types";
 import { DemoBanner, PropertyImage } from "./components";
 import { money } from "./lib";
+import { campusesIn } from "./uni/campuses";
 import { readPlanContext, savePlanContext } from "./uni/plan-context";
 import { LEVELS, UNIVERSITIES, isLevel, isUniId } from "./uni/universities";
 import "./landing-v7.css";
 
+// The campus names come from uni/campuses.ts, the one list the whole product reads,
+// so the homepage can no longer advertise a campus the plan quiz does not know about.
 const cities = [
-  { name: "North York", campuses: ["York University", "Seneca Polytechnic"], photo: photos[4] },
-  { name: "Toronto", campuses: ["University of Toronto", "Toronto Metropolitan University"], photo: photos[1] },
-  { name: "Mississauga", campuses: ["University of Toronto Mississauga", "Sheridan College"], photo: photos[0] },
-  { name: "Hamilton", campuses: ["McMaster University", "Mohawk College"], photo: photos[5] },
-  { name: "Waterloo", campuses: ["University of Waterloo", "Wilfrid Laurier University"], photo: photos[3] },
-];
+  { name: "North York", photo: photos[4] },
+  { name: "Toronto", photo: photos[1] },
+  { name: "Mississauga", photo: photos[0] },
+  { name: "Hamilton", photo: photos[5] },
+  { name: "Waterloo", photo: photos[3] },
+].map((city) => ({ ...city, campuses: campusesIn(city.name).map((campus) => campus.name) }));
 
 const planParts = [
   { title: "The real residence cost", description: "Quoted from your university’s own fee page, with the date we checked it." },

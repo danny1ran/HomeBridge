@@ -200,6 +200,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div>
             <h3>Explore</h3>
             <Link to="/map">Explore rentals</Link>
+            <Link to="/browse">All homes as a list</Link>
             <Link to="/map?tab=saved">Saved homes</Link>
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
