@@ -368,9 +368,21 @@ export function Bookings() {
                         : "The owner has edited this listing since you booked. Your appointment is for the home as described above."}
                     </p>
                   )}
-                {profile?.role === "landlord" && (
-                  <p>
-                    Student: {a.student_name} · {a.student_email}
+                {profile?.role === "landlord" &&
+                  (a.student_name ? (
+                    <p>
+                      Student: {a.student_name} · {a.student_email}
+                    </p>
+                  ) : (
+                    <p className="muted">
+                      The student&rsquo;s name and email were withdrawn when
+                      this viewing was cancelled.
+                    </p>
+                  ))}
+                {a.status === "cancelled" && profile?.role === "student" && (
+                  <p className="muted">
+                    Your name and email are no longer shown to the owner of
+                    this listing.
                   </p>
                 )}
                 {a.status === "cancelled" && a.cancelled_by && (

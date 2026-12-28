@@ -14,7 +14,7 @@ Open the local URL printed in the terminal. This starts the interface with ficti
 
 ## Enable accounts and bookings
 
-Follow README.md to create Supabase, run every file in supabase/migrations in order, 001_homebridge.sql through 006_pin_required.sql, and configure authentication redirects. Skipping 003_coordinates.sql leaves a site that cannot save a listing. Copy .env.example to a new file named .env using VS Code, then fill in your project URL and public key.
+Follow README.md to create Supabase, run every file in supabase/migrations in order, 001_homebridge.sql through 007_contact_retention.sql, and configure authentication redirects. Skipping 003_coordinates.sql leaves a site that cannot save a listing. Copy .env.example to a new file named .env using VS Code, then fill in your project URL and public key.
 
 Run `pnpm dev` to start both the frontend and backend. Never put a service-role key in a VITE_ variable.
 

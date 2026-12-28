@@ -15,6 +15,7 @@ import {
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
+import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
 import { hasMapPin } from "./listing-views";
 import { PinPicker } from "./pin-picker";
 export function Listings() {
@@ -131,16 +132,19 @@ export function PropertyForm() {
       });
       savedId = p.id;
       for (const file of files) {
-        const ext =
-          file.type === "image/png"
-            ? "png"
-            : file.type === "image/webp"
-              ? "webp"
-              : "jpg";
-        const path = `${profile!.id}/${p.id}/${crypto.randomUUID()}.${ext}`;
+        // What the file says it is comes from its name. What it is comes from
+        // its first bytes, and the bucket is public, so read those instead.
+        const sniffed = sniffImageType(
+          new Uint8Array(await file.slice(0, 16).arrayBuffer()),
+        );
+        if (!sniffed)
+          throw new Error(
+            `${file.name} is not a JPEG, PNG or WebP image. Renaming a file does not change what is inside it; export it as an image and try again.`,
+          );
+        const path = `${profile!.id}/${p.id}/${crypto.randomUUID()}.${IMAGE_EXTENSIONS[sniffed]}`;
         const upload = await supabase!.storage
           .from("property-images")
-          .upload(path, file, { contentType: file.type, upsert: false });
+          .upload(path, file, { contentType: sniffed, upsert: false });
         if (upload.error) throw upload.error;
         try {
           await api(`/properties/${p.id}/images`, {
