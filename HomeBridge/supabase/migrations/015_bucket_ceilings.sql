@@ -1,0 +1,234 @@
+-- Run once, after 014_one_rule_one_place.sql, in the Supabase SQL editor.
+--
+-- MAKE THE BUCKET'S OWN CEILINGS TRUE OF THIS PROJECT, instead of true only of
+-- a project where the bucket did not exist yet.
+--
+-- THE PREMISE THIS FILE WAS WRITTEN TO SERVE IS FALSE, and that is said first
+-- because nine rounds carried it. "Storage bytes are unchecked" has sat in the
+-- settled-facts list of nine consecutive briefs. There IS a per-object size
+-- limit, 001 sets it, and it is enforced. Measured against a real local
+-- Supabase with the anon key, as a landlord who signed up through GoTrue and
+-- owns the listing he is uploading to:
+--
+--   5 MiB exactly, image/png, own listing          ACCEPTED
+--   6 MiB                                          413 "The object exceeded the maximum allowed size"
+--   12 MiB                                         413
+--   64 MiB                                         413
+--   5 bytes declared text/plain                    415 "mime type text/plain is not supported"
+--
+-- 001 line 165 is where that comes from:
+--
+--   insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+--    values('property-images','property-images',true,5242880,
+--     array['image/jpeg','image/png','image/webp']) on conflict(id) do nothing;
+--
+-- WHICH LEAVES ONE REAL HOLE, and it is the three words at the end. ON CONFLICT
+-- (id) DO NOTHING. If a row with that id already existed when 001 ran -- and
+-- the ordinary way to get a bucket in a Supabase project is to click New bucket
+-- in the dashboard, which writes that row with file_size_limit NULL and
+-- allowed_mime_types NULL -- then 001 inserted nothing, said nothing, and the
+-- bucket has NO SIZE LIMIT AT ALL. Every migration after it applied normally.
+-- Nothing in this repository fails. The product looks exactly the same.
+--
+-- That is not reasoned. It is measured, on the same stack, by clearing the
+-- limit to NULL as a dashboard-created bucket would carry it:
+--
+--   file_size_limit NULL,  64 MiB, image/png, own listing    ACCEPTED (667ms)
+--   file_size_limit 5242880, same upload, same account        413
+--
+-- So whether this product has a per-object size limit depends on a fact about
+-- the owner's project that nobody here can see: whether storage.buckets already
+-- held a property-images row the day 001 ran. This file removes the dependency.
+-- It is an UPDATE and not an INSERT, it asserts the two values 001 already
+-- chose and invents neither, and it is safe to run twice.
+--
+-- IT TAKES EFFECT WITHOUT RESTARTING ANYTHING, which was checked rather than
+-- hoped: the limit was lowered to 1 MiB by this statement alone, with no
+-- container restarted and no cache cleared, and a 4 MiB upload that had been
+-- accepted a moment earlier came back 413. Raised again by the same statement,
+-- the same upload was accepted. The storage service reads this row per request.
+--
+-- WHY THE LIMITS ARE NOT CHANGED, only asserted. 5 MiB and those three mime
+-- types are the owner's numbers. Section D costs what they allow and says what
+-- choosing differently would buy him, because the arithmetic is his to act on
+-- and not mine to act on for him.
+do $$
+begin
+ update storage.buckets
+  set file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg','image/png','image/webp']
+  where id = 'property-images'
+   and (file_size_limit is distinct from 5242880
+    or allowed_mime_types is distinct from array['image/jpeg','image/png','image/webp']);
+ if not found then
+  raise notice 'RabbitNest 015: the property-images bucket already carries 001''s ceilings (5242880 bytes; image/jpeg, image/png, image/webp). Nothing to change.';
+ end if;
+exception when insufficient_privilege or undefined_table then
+ raise notice 'RabbitNest 015: could not update storage.buckets (%). Nothing else in this file needed to apply. Run the statement in the comment at the end of this file as the storage owner, or set the two values in the dashboard: Storage, property-images, Edit bucket, Restrict file size 5 MB and Allowed MIME types image/jpeg, image/png, image/webp.', sqlerrm;
+end $$;
+
+
+-- =============================================================================
+-- D. WHAT THIS FILE DOES NOT CLOSE, each one measured.
+-- =============================================================================
+-- Everything below was run against the real local stack with the anon key only,
+-- as a fictional landlord with a fictional listing. No service-role key exists
+-- in this project and none was added.
+--
+-- D1. THE EXTENSION IS NOT EVIDENCE OF THE CONTENT, and nothing in a policy can
+-- make it so. The bucket checks the mime type the CLIENT DECLARES, which the
+-- client chooses:
+--
+--   a text file, named .jpg, declared image/jpeg                  ACCEPTED
+--   an HTML document with a <script> tag, named .jpg, image/jpeg   ACCEPTED
+--   eight bytes of ZIP header, named .png, declared image/png      ACCEPTED
+--   the same text file declared text/plain                         415
+--
+-- SAY WHAT THAT MEANS AND NOT MORE. It means the bucket is a place a signed-up
+-- landlord can park arbitrary bytes that are publicly readable at a URL: a
+-- storage-cost problem and a content problem. It does NOT mean code execution.
+-- The object is served from the storage host, not from this product's origin;
+-- the HTML above came back with Content-Type image/png, which no browser
+-- renders as a document; and nothing in this product fetches an object and
+-- interprets it. What it does mean is that this product's public bucket can
+-- host a file whose content RabbitNest has never looked at and cannot see,
+-- addressable by anyone who has the URL, which is a thing the owner should know
+-- about a bucket with his name on it.
+--
+-- The one place the bytes ARE read is server/src/app.ts, which ranges the first
+-- sixteen bytes of the object before it writes the property_images row and
+-- removes the object if they are not a JPEG, PNG or WebP. That is a real check
+-- and it guards the only path to a LISTING. It is not a guard on the BUCKET: a
+-- client holding the anon key uploads without ever calling that route, as every
+-- measurement above did.
+--
+-- D2. THE 24-OBJECT CEILING IS EXACT SEQUENTIALLY AND ADVISORY UNDER
+-- CONCURRENCY. This is new and it is a defect in 014, which this round wrote up
+-- rather than hid. 014's count-then-insert is not atomic: each upload's WITH
+-- CHECK counts the objects its own transaction can see, and concurrent
+-- transactions cannot see each other's uncommitted rows. Filling a folder to 23
+-- one at a time and then firing N uploads at once, seven runs of the unmodified
+-- 014 function:
+--
+--   N=16  ->  26      N=16  ->  36      N=16  ->  24 (held)
+--   N=48  ->  25      N=48  ->  24 (held)
+--   N=96  ->  31      N=96  ->  38
+--
+-- in a folder whose policy says fewer than 24. IT IS INTERMITTENT: breached in
+-- five of seven runs, held in two, worst observed 38 objects where 24 is the
+-- rule. Sequentially it stops at exactly 24, every time. So the ceiling is real
+-- and it is soft at the edge, and a single run that holds proves nothing, which
+-- is why there are seven and not one.
+--
+-- A per-folder advisory lock inside listing_image_writable() is the obvious
+-- mechanism and IT DOES NOT WORK. Tried, with
+-- pg_advisory_xact_lock(hashtextextended(folder,0)) taken before the count and
+-- the function made volatile: 28, 28 and 24 objects at N=16, 48 and 96. Better
+-- than nothing is not the same as closed, and the honest report is that I do not
+-- know from this evidence why it did not hold. What I did establish is that the
+-- policy gates every upload path, so the breach is inside the check and not
+-- around it: with listing_image_writable() replaced by `select false`, sixteen
+-- concurrent uploads landed nothing. The remedy is likely in the storage
+-- service's own concurrency behaviour, which is not in this repository.
+-- NOT FIXED, and 014's "< 24" is left exactly as it stands rather than replaced
+-- with a lock that reads like a control and measures like one only sometimes.
+--
+-- D3. THE CEILING IS PER LISTING AND THERE IS NO CEILING PER ACCOUNT. Item 5 on
+-- the standing list, now with a number. One account created 41 active listings
+-- in a loop that stopped because the loop stopped, not because the product did.
+-- Every one of them gets its own folder and its own 24. A per-account ceiling IS
+-- writable in exactly the mechanism 014 already uses -- one more count, one
+-- level up the path -- and it is NOT written here, because the number is a
+-- product decision the owner has not made and section D4 is what he needs to
+-- make it. The statement, for him, whatever N he picks:
+--
+--   -- inside listing_image_writable(), alongside the per-folder count:
+--   and (select count(*) from storage.objects o
+--    where o.bucket_id='property-images'
+--     and o.name like split_part(p_name,'/',1)||'/%') < N
+--
+-- D4. WHAT THE CEILINGS ALLOW, in bytes and in money, because this product has
+-- no revenue and the free tier is the whole budget.
+--
+--   one object                       5,242,880 B      (5 MiB, enforced)
+--   one listing's folder            125,829,120 B      (24 x 5 MiB = 120 MiB)
+--   the 41 listings measured      5,158,993,920 B      (4.80 GiB, 5.16 GB)
+--   the worst folder observed       199,229,440 B      (38 x 5 MiB, per D2)
+--   listings per account                 no bound found
+--
+-- Against Supabase's published plans, read on 28 December 2026:
+--
+--   Free: 1 GB file storage, 5 GB egress. ONE ACCOUNT FILLS IT WITH EIGHT
+--   LISTINGS. 1 GB / 120 MiB is 7.95 folders, or 191 objects of 5 MiB. The
+--   pricing page does not say what happens to a free project that goes over, so
+--   this file does not guess; what it does say is that the ceiling the whole
+--   product lives under is reachable by one signup and an afternoon.
+--
+--   Pro: $25/month, 100 GB storage included, then $0.0213 per GB. In DOLLARS
+--   this abuse is almost free: filling the 100 GB allowance takes about 795
+--   listings from one account, and every listing past it costs 0.125829 GB x
+--   $0.0213 = $0.0027 a month. A thousand abusive listings beyond the allowance
+--   is $2.68 a month. THE COST IS NOT THE STORAGE BILL. On Free it is the
+--   project hitting a wall it cannot be billed past; on Pro it is egress,
+--   because every one of these objects is publicly readable and Free includes
+--   5 GB with non-cached egress beyond Pro's 250 GB at $0.09 per GB, which is
+--   four times the storage rate.
+--
+-- D5. NO LIFECYCLE RULE CAN HELP HERE, which is worth saying because
+-- storage.buckets carries a lifecycle_configuration column and it looks like the
+-- answer. A lifecycle rule expires objects by age. The bucket holds no
+-- distinction between a photo on a live listing and an orphan, so any rule old
+-- enough to catch the orphans deletes the listings' real photographs too. The
+-- distinction lives in public.property_images, which a bucket rule cannot read.
+-- The design that creates the distinction is in 014 part D and is still the
+-- owner's call. (The column's behaviour was NOT exercised on this stack; that
+-- it exists is read from the catalog, that it cannot be targeted is reasoned
+-- from the bucket holding no attachment, and both are flagged here as such.)
+--
+-- D6. An object whose listing is deleted is still not removed with it. 014 part
+-- D said so and it is still true; nothing in this file touches it.
+--
+-- D7. AND ORPHANED BYTES CANNOT BE SWEPT FROM SQL, which this round found by
+-- trying to clean up after its own measurements and failing. storage.objects
+-- carries a protect_objects_delete trigger:
+--
+--   delete from storage.objects where ...
+--     -> ERROR: Direct deletion from storage tables is not allowed.
+--        Use the Storage API instead.
+--   alter table storage.objects disable trigger protect_objects_delete
+--     -> ERROR: must be owner of table objects
+--   set role supabase_storage_admin
+--     -> ERROR: permission denied to set role "supabase_storage_admin"
+--
+-- all three as `postgres`, which is the role the SQL editor runs as and the
+-- role every migration here runs as. So for an object whose owning account no
+-- longer exists there is no route left inside this product: not SQL, because of
+-- the above, and not the Storage API, because 008's delete policy requires a
+-- token whose auth.uid() is the first path segment and no such token can be
+-- minted once the account is gone. The remaining routes are the dashboard and
+-- the service-role key, neither of which this project has and neither of which
+-- was exercised here, so that last sentence is ASSUMED and the three errors
+-- above are not.
+--
+-- That matters to section D4 more than it looks. It means abusive bytes are not
+-- only unattached and publicly readable, they are unreclaimable by the owner
+-- through the only interface this repository uses. The bound this file asserts
+-- is therefore the whole of the defence, because there is no cleaning up after.
+--
+--
+-- IF THE BLOCK ABOVE COULD NOT APPLY, the statement to run as the owner of
+-- storage.buckets, which in a Supabase project means the SQL editor's own role
+-- or supabase_storage_admin:
+--
+--   update storage.buckets
+--    set file_size_limit = 5242880,
+--        allowed_mime_types = array['image/jpeg','image/png','image/webp']
+--    where id = 'property-images';
+--
+-- Verification, to run after this migration.
+--   select file_size_limit, allowed_mime_types from storage.buckets
+--    where id='property-images';        -- 5242880; {image/jpeg,image/png,image/webp}
+--   As a landlord, through the Storage API with the anon key:
+--     upload 5 MiB to <your id>/<a listing you own>/<uuid>.png   -- accepted
+--     upload 6 MiB to the same folder                            -- 413
+--     upload 5 bytes declared text/plain                         -- 415
