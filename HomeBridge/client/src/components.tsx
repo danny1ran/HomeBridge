@@ -34,6 +34,7 @@ import {
   useAuth,
 } from "./lib";
 import { BackToTop, PageMotion } from "./motion";
+import { NoticeBell } from "./notifications";
 import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
 
 export function Logo() {
@@ -146,6 +147,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
+            {session && <NoticeBell />}
             {session ? (
               <>
                 <Link className="login-link" to="/dashboard">
@@ -414,6 +416,7 @@ export function DashboardNav() {
           <NavLink to="/saved">Saved homes</NavLink>
         </>
       )}
+      <NavLink to="/notifications">Notifications</NavLink>
       <NavLink to="/profile">Profile settings</NavLink>
     </nav>
   );

@@ -372,6 +372,51 @@ export function createApp(config: {
       res.status(204).end();
     },
   );
+  // Notices. A recipient reads their own and marks them read; nothing else is
+  // possible from here, because the database grants INSERT and DELETE on the
+  // table to nobody. Both of these go through the reader's own token, so the
+  // row-level policy is what enforces ownership, not this code.
+  app.get("/api/notifications", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    // The count is asked separately rather than derived from the list, so a
+    // reader with more unread notices than one page still sees the true number.
+    const unread = await r.db
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null);
+    result(unread);
+    res.json({
+      unread: unread.count ?? 0,
+      items: result(
+        await r.db
+          .from("notifications")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50),
+      ),
+    });
+  });
+  app.patch("/api/notifications/:id/read", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    result(
+      await r.db
+        .from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .eq("id", uuid.parse(req.params.id))
+        .is("read_at", null),
+    );
+    res.status(204).end();
+  });
+  app.post("/api/notifications/read", async (req, res) => {
+    const r = req as unknown as AuthRequest;
+    result(
+      await r.db
+        .from("notifications")
+        .update({ read_at: new Date().toISOString() })
+        .is("read_at", null),
+    );
+    res.status(204).end();
+  });
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(

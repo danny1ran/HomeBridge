@@ -5289,3 +5289,73 @@ html {
 @media (max-width: 600px) {
   .logo .logo-mark { flex-basis: 34px; width: 34px; height: 34px; }
 }
+
+/* Notices. Built from the tokens already in this file: no new palette, no new
+   typeface. The badge is the one existing action colour, and the unread mark on
+   a row is a left edge rather than a filled card, which keeps a long list calm. */
+.notice-bell {
+  position: relative;
+  color: var(--text);
+}
+.notice-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--action);
+  color: var(--action-text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+[data-theme="dark"] .notice-count {
+  background: var(--button);
+  color: var(--button-text);
+}
+.notice-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.notice-item {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+}
+.notice-item.unread {
+  border-left-color: var(--action);
+}
+[data-theme="dark"] .notice-item.unread {
+  border-left-color: var(--button);
+}
+.notice-item-icon {
+  color: var(--teal);
+  line-height: 1;
+  padding-top: 2px;
+}
+.notice-item h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.notice-item p {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.notice-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}

@@ -23,6 +23,7 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
     "002_integrity.sql",
     "003_coordinates.sql",
     "004_booking_snapshot.sql",
+    "005_notifications.sql",
   ])
     await db.exec(
       await readFile(
@@ -464,6 +465,231 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
       assert.equal(afterwards.status, "cancelled");
       assert.equal(afterwards.title, "Quiet room by the escarpment trail");
       assert.equal(afterwards.address, "77 Fictional Juniper Street");
+    },
+  );
+  // Notices. The product's whole purpose is a meeting between two strangers,
+  // and until 005 neither was told when the meeting changed.
+  type Notice = {
+    id: string;
+    recipient_id: string;
+    kind: string;
+    title: string;
+    body: string;
+    booking_id: string | null;
+    actor_id: string | null;
+    read_at: string | null;
+  };
+  const notices = async (kind?: string) =>
+    (
+      await db.query<Notice>(
+        kind
+          ? "select * from public.notifications where kind=$1 order by created_at"
+          : "select * from public.notifications order by created_at",
+        kind ? [kind] : [],
+      )
+    ).rows;
+  await t.test(
+    "a cancellation is no longer silent: the other party is told",
+    async () => {
+      await as(ids.landlord);
+      const home = await scalar(
+        `insert into public.properties(landlord_id,title,description,city,address,monthly_rent,room_type,bedrooms,bathrooms,available_from) values($1,'Room above the fictional bakery','A sufficiently detailed fictional listing description','Hamilton','9 Fictional Larkspur Lane',880,'Private room',1,1,current_date) returning id`,
+        [ids.landlord],
+      );
+      const when = await scalar(
+        `select public.manage_slot($1,now()+interval '11 days',now()+interval '11 days'+interval '30 minutes','in-person',null)`,
+        [home],
+      );
+      // The landlord learns a stranger is coming.
+      await as(ids.student);
+      const appointment = await scalar(`select public.book_viewing($1)`, [when]);
+      await as(ids.landlord);
+      const booked = (await notices("booking_confirmed")).filter(
+        (n) => n.booking_id === appointment,
+      );
+      assert.equal(booked.length, 1);
+      assert.equal(booked[0].recipient_id, ids.landlord);
+      assert.match(booked[0].body, /booked a viewing of .+\(in-person\)/);
+      // The landlord calls it off. Before 005 this wrote one row and told the
+      // student nothing, so she could travel to 9 Fictional Larkspur Lane.
+      await db.query(`select public.cancel_booking($1)`, [appointment]);
+      await as(ids.student);
+      const told = (
+        await db.query<Notice>(
+          "select * from public.notifications where booking_id=$1 and kind='booking_cancelled'",
+          [appointment],
+        )
+      ).rows;
+      assert.equal(told.length, 1);
+      assert.equal(told[0].actor_id, ids.landlord);
+      assert.match(told[0].title, /cancelled/i);
+      // The notice names the home she agreed to and tells her not to go.
+      assert.match(told[0].body, /Room above the fictional bakery/);
+      assert.match(told[0].body, /9 Fictional Larkspur Lane/);
+      assert.match(told[0].body, /Do not travel to it/);
+      assert.equal(told[0].read_at, null);
+    },
+  );
+  await t.test("a student cancelling tells the landlord", async () => {
+    await as(ids.landlord);
+    const when = await scalar(
+      `select public.manage_slot($1,now()+interval '13 days',now()+interval '13 days'+interval '30 minutes','virtual','https://example.com/private-meeting')`,
+      [property],
+    );
+    await as(ids.student);
+    const appointment = await scalar(`select public.book_viewing($1)`, [when]);
+    await db.query(`select public.cancel_booking($1)`, [appointment]);
+    // The student acted, so the student is told nothing about her own click.
+    assert.equal(
+      (
+        await db.query(
+          "select 1 from public.notifications where booking_id=$1 and kind='booking_cancelled'",
+          [appointment],
+        )
+      ).rows.length,
+      0,
+    );
+    await as(ids.landlord);
+    const told = (
+      await db.query<Notice>(
+        "select * from public.notifications where booking_id=$1 and kind='booking_cancelled'",
+        [appointment],
+      )
+    ).rows;
+    assert.equal(told.length, 1);
+    assert.equal(told[0].actor_id, ids.student);
+  });
+  await t.test("completing a viewing tells the student", async () => {
+    await as(ids.landlord);
+    const when = await scalar(
+      `select public.manage_slot($1,now()+interval '15 days',now()+interval '15 days'+interval '30 minutes','in-person',null)`,
+      [property],
+    );
+    await as(ids.student);
+    const appointment = await scalar(`select public.book_viewing($1)`, [when]);
+    await db.exec("reset role");
+    await db.query(
+      "update viewing_slots set start_time=now()-interval '2 hours',end_time=now()-interval '1 hour' where id=$1",
+      [when],
+    );
+    await as(ids.landlord);
+    await db.query(`select public.complete_booking($1)`, [appointment]);
+    await as(ids.student);
+    const told = (
+      await db.query<Notice>(
+        "select * from public.notifications where booking_id=$1 and kind='booking_completed'",
+        [appointment],
+      )
+    ).rows;
+    assert.equal(told.length, 1);
+    assert.match(told[0].body, /marked your viewing/);
+  });
+  await t.test(
+    "retiring a listing under a confirmed viewing tells the student",
+    async () => {
+      await as(ids.landlord);
+      const home = await scalar(
+        `insert into public.properties(landlord_id,title,description,city,address,monthly_rent,room_type,bedrooms,bathrooms,available_from) values($1,'Attic room on fictional Rowan Street','A sufficiently detailed fictional listing description','Hamilton','14 Fictional Rowan Street',790,'Private room',1,1,current_date) returning id`,
+        [ids.landlord],
+      );
+      const when = await scalar(
+        `select public.manage_slot($1,now()+interval '17 days',now()+interval '17 days'+interval '30 minutes','in-person',null)`,
+        [home],
+      );
+      await as(ids.student);
+      const appointment = await scalar(`select public.book_viewing($1)`, [when]);
+      await as(ids.landlord);
+      await db.query("update properties set status='archived' where id=$1", [
+        home,
+      ]);
+      await as(ids.student);
+      const told = (
+        await db.query<Notice>(
+          "select * from public.notifications where booking_id=$1 and kind='listing_retired'",
+          [appointment],
+        )
+      ).rows;
+      assert.equal(told.length, 1);
+      assert.match(told[0].body, /14 Fictional Rowan Street/);
+      // It says what is true: the viewing still stands, nobody cancelled it.
+      assert.match(told[0].body, /has not been cancelled/);
+      assert.equal(
+        await scalar("select status from bookings where id=$1", [appointment]),
+        "confirmed",
+      );
+      // Unavailable is the same retirement with a different word, and a second
+      // edit that does not leave 'active' must not repeat the notice.
+      await as(ids.landlord);
+      await db.query("update properties set status='unavailable' where id=$1", [
+        home,
+      ]);
+      // Read back as the recipient: a landlord cannot see a student's notices.
+      await as(ids.student);
+      assert.equal(
+        (
+          await db.query(
+            "select 1 from public.notifications where booking_id=$1 and kind='listing_retired'",
+            [appointment],
+          )
+        ).rows.length,
+        1,
+      );
+    },
+  );
+  await t.test(
+    "a notice belongs to its recipient and cannot be forged, edited or hidden",
+    async () => {
+      await as(ids.student);
+      const mine = await notices();
+      assert.ok(mine.length > 0);
+      assert.ok(mine.every((n) => n.read_at === null));
+      // A stranger sees none of them, by policy rather than by filtering.
+      await as(ids.stranger);
+      assert.equal((await notices()).length, 0);
+      // Nobody can write one. INSERT is granted to no role at all, so a client
+      // cannot congratulate itself or invent a cancellation.
+      await assert.rejects(
+        db.query(
+          "insert into public.notifications(recipient_id,kind,title,body) values($1,'booking_cancelled','Forged','Forged')",
+          [ids.stranger],
+        ),
+        /permission denied/,
+      );
+      // And cannot erase one that is inconvenient.
+      await assert.rejects(
+        db.query("delete from public.notifications"),
+        /permission denied/,
+      );
+      await as(ids.student);
+      const one = (await notices())[0];
+      // Marking read is the recipient's own business.
+      await db.query(
+        "update public.notifications set read_at=now() where id=$1",
+        [one.id],
+      );
+      assert.ok(
+        await scalar(
+          "select read_at is not null from public.notifications where id=$1",
+          [one.id],
+        ),
+      );
+      // The wording is a record, not a field. Only read_at is writable.
+      await assert.rejects(
+        db.query("update public.notifications set body='Rewritten' where id=$1", [
+          one.id,
+        ]),
+        /permission denied/,
+      );
+      await as(ids.stranger);
+      assert.equal(
+        (
+          await db.query(
+            "update public.notifications set read_at=now() where id=$1 returning id",
+            [one.id],
+          )
+        ).rows.length,
+        0,
+      );
     },
   );
   await db.close();

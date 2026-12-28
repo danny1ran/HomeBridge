@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
+import { NoticesProvider } from "./notifications";
 import { ErrorBoundary } from "./error-boundary";
 import { Landlords, RentalsMap } from "./v7-pages";
 const PlanPage = lazy(() => import("./plan-page").then((m) => ({ default: m.PlanPage })));
@@ -37,6 +38,9 @@ const Saved = lazy(() =>
 );
 const ProfileSettings = lazy(() =>
   import("./account-pages").then((m) => ({ default: m.ProfileSettings })),
+);
+const NoticesPage = lazy(() =>
+  import("./notices-page").then((m) => ({ default: m.NoticesPage })),
 );
 const Listings = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Listings })),
@@ -71,6 +75,7 @@ function ScrollReset() {
       "/saved": "Favorites",
       "/messages": "Messages",
       "/settings": "Settings",
+      "/notifications": "Notifications",
       "/profile": "Profile settings",
       "/listings": "Your properties",
       "/listings/new": "Create a listing",
@@ -125,6 +130,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <NoticesProvider>
         <ScrollReset />
         <Layout>
           <RouteErrors>
@@ -166,6 +172,14 @@ function App() {
                 path="/saved"
                 element={
                   configured ? <Protected role="student"><Saved /></Protected> : <DemoFavorites />
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <Protected>
+                    <NoticesPage />
+                  </Protected>
                 }
               />
               <Route
@@ -212,6 +226,7 @@ function App() {
             </Routes>
           </RouteErrors>
         </Layout>
+        </NoticesProvider>
       </AuthProvider>
     </BrowserRouter>
   );

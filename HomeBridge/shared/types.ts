@@ -50,3 +50,25 @@ export interface Appointment extends Slot {
   cancelled_by?: string | null;
   cancelled_at?: string | null;
 }
+// A notice is a record of what a recipient was told, at the time it happened.
+// The wording is stored with the row rather than rebuilt from the listing, so
+// a later edit cannot reach backwards and change what someone was told.
+export interface Notice {
+  id: string;
+  kind:
+    | "booking_confirmed"
+    | "booking_cancelled"
+    | "booking_completed"
+    | "listing_retired";
+  title: string;
+  body: string;
+  booking_id: string | null;
+  property_id: string | null;
+  actor_id: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+export interface Notices {
+  unread: number;
+  items: Notice[];
+}

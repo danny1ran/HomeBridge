@@ -19,7 +19,12 @@ test("API refuses unauthenticated mutations before touching database", async () 
   const address = server.address();
   assert.ok(address && typeof address !== "string");
   try {
-    for (const path of ["/api/bookings", "/api/properties", "/api/slots"]) {
+    for (const path of [
+      "/api/bookings",
+      "/api/properties",
+      "/api/slots",
+      "/api/notifications/read",
+    ]) {
       const response: Response = await fetch(
         `http://127.0.0.1:${address.port}${path}`,
         {
@@ -189,3 +194,43 @@ test("listing edits can omit, set or clear a pin only as a pair", () => {
     assert.equal(propertyPatchSchema.safeParse(pin).success, false);
   }
 });
+
+test("notices are readable and markable, and nothing else is offered", async () => {
+  const app = createApp({
+    url: "https://example.supabase.co",
+    key: "test-public-key",
+    origins: ["http://localhost:5173"],
+  });
+  // Read the registered routes rather than call them: calling needs a real
+  // Supabase, and an unauthenticated call cannot tell a missing route from a
+  // refused one, because /api authenticates before it dispatches.
+  const routes = new Set<string>();
+  for (const layer of (app.router as unknown as { stack: Layer[] }).stack)
+    if (layer.route)
+      for (const method of Object.keys(layer.route.methods))
+        routes.add(`${method.toUpperCase()} ${layer.route.path}`);
+  assert.ok(
+    routes.has("GET /api/notifications"),
+    "a recipient can read theirs",
+  );
+  assert.ok(
+    routes.has("PATCH /api/notifications/:id/read"),
+    "a recipient can mark one read",
+  );
+  assert.ok(
+    routes.has("POST /api/notifications/read"),
+    "a recipient can clear the lot",
+  );
+  // No route writes or deletes a notice. The database grants neither, and the
+  // server must not look as though it might.
+  for (const route of routes)
+    assert.ok(
+      !/^(POST|PUT|DELETE) \/api\/notifications$/.test(route),
+      `${route} should not exist`,
+    );
+  assert.ok(
+    !routes.has("DELETE /api/notifications/:id"),
+    "a notice is a record, not a message a reader can destroy",
+  );
+});
+type Layer = { route?: { path: string; methods: Record<string, boolean> } };
