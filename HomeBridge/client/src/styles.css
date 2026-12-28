@@ -2542,8 +2542,22 @@ select option {
    product. They take the same treatment #main already has one rule above. The
    3px #36b3a1 ring on the buttons themselves is untouched, and nothing here
    introduces a colour, a variable or a font. */
+/* RN-OFFSCREEN adds the third selector and no new rule. The same treatment,
+   because it is the same pattern: the cancellation and completion notice is
+   now focused when the action finishes, so a student is scrolled to the one
+   sentence that tells her a viewing at a stranger's address is called off,
+   instead of it rendering 281px above the top of her phone. Measured here,
+   not reasoned: confirming by keyboard made this element match :focus-visible
+   and Chrome painted outline-style "auto" on it. The two selectors above do
+   not cover a .notice, so this line is required. Nothing here introduces a
+   colour, a variable or a font, and the 3px #36b3a1 ring on real controls is
+   untouched. The cost, stated rather than hidden: a keyboard user gets no
+   ring on the landing itself. It is a panel with its own background and
+   border and it is not operable, so there is nothing to tell them they can
+   press, which is the same judgement the two lines above already made. */
 .appointment-actions > p[tabindex="-1"]:focus,
-.confirmation > h4[tabindex="-1"]:focus {
+.confirmation > h4[tabindex="-1"]:focus,
+.notice[tabindex="-1"]:focus {
   outline: none;
 }
 .mobile-nav-action {

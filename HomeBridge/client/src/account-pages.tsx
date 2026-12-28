@@ -469,6 +469,23 @@ export function Bookings() {
   useEffect(() => {
     if (pending) confirmPrompt.current?.focus();
   }, [pending]);
+  /* RN-OFFSCREEN, and measured the same way the prompt above was. Eight rounds
+     argued about whether the sentence below is ANNOUNCED and none checked
+     whether it was ON SCREEN. It was not: at 375x812, cancelling the second of
+     two upcoming viewings left the notice at getBoundingClientRect().top =
+     -281 with scrollY 690, so a sighted student pressed the button that calls
+     off a viewing at a stranger's address and saw nothing happen at all, while
+     document.activeElement fell to <body>. Moving focus to the notice is one
+     change that serves both readers: the browser scrolls a focused element
+     into view, and focus is the reliable channel for the spoken half where a
+     live region inserted with its text already inside it is not. Same path
+     serves the owner's "Mark completed". The ring this would draw is handled
+     by the one stylesheet rule RN-DESIGN disclosed, now extended to cover
+     .notice as well; see styles.css. */
+  const doneNotice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (actionDone) doneNotice.current?.focus();
+  }, [actionDone]);
   async function action(id: string, type: string) {
     setBusy(true);
     setActionError("");
@@ -535,7 +552,7 @@ export function Bookings() {
         ))}
       </div>
       {actionError && <Notice error>{actionError}</Notice>}
-      {actionDone && <Notice>{actionDone}</Notice>}
+      {actionDone && <Notice landing={doneNotice}>{actionDone}</Notice>}
       <div className="motion-content" key={tab}>
       {loading ? (
         <Loading />
@@ -543,8 +560,21 @@ export function Bookings() {
         <Notice error>{error}</Notice>
       ) : filtered?.length ? (
         <div className="appointment-list">
+          {/* RN-OFFSCREEN. RN-WEIGHT recorded that this <article> had no
+              accessible name, so a reader jumping by element heard a run of
+              text and nothing saying which viewing it was: role article,
+              aria-label null. It is named now by pointing at the two things
+              already on the card that tell them apart, the listing's name and
+              when it is. aria-labelledby and not aria-label on purpose: it
+              introduces not one new word, so there is no second copy of the
+              title or the date to drift from the first and nothing new to
+              translate, and the name changes when the card does. */}
           {filtered.map((a) => (
-            <article className="appointment-card" key={a.id}>
+            <article
+              className="appointment-card"
+              key={a.id}
+              aria-labelledby={`appointment-${a.id}-home appointment-${a.id}-when`}
+            >
               <div className="appointment-icon">
                 {a.viewing_type === "virtual" ? <Video /> : <MapPin />}
               </div>
@@ -553,10 +583,10 @@ export function Bookings() {
                   <span className={`tag ${pillState(a)}`}>{pillState(a)}</span>{" "}
                   {whatHappened(a, profile)}
                 </p>
-                <h3>
+                <h3 id={`appointment-${a.id}-home`}>
                   <Link to={`/properties/${a.property_id}`}>{a.title}</Link>
                 </h3>
-                <p>
+                <p id={`appointment-${a.id}-when`}>
                   {timeRange(
                     a.start_time,
                     a.end_time,

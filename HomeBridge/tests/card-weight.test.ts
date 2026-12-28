@@ -56,9 +56,12 @@ test("the appointment card says the viewing's date once", async (t) => {
   const lib = uncommented(await src("lib.tsx"));
 
   await t.test("the card asks for a range, not for two stamps", () => {
+    // RN-OFFSCREEN gave this <p> an id so the card above it can borrow it as
+    // half of its accessible name. The call inside is byte for byte what
+    // RN-ENTRY pinned; only the opening tag is allowed to carry attributes.
     assert.match(
       page,
-      /<p>\s*\{timeRange\(\s*a\.start_time,\s*a\.end_time,\s*profile!\.preferred_timezone,?\s*\)\}\s*<\/p>/,
+      /<p[^>]*>\s*\{timeRange\(\s*a\.start_time,\s*a\.end_time,\s*profile!\.preferred_timezone,?\s*\)\}\s*<\/p>/,
     );
   });
 

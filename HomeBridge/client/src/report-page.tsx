@@ -128,9 +128,11 @@ export function ReportPage() {
               person at the viewing, not anybody running RabbitNest.
             </li>
             <li>
-              <strong>Nobody reads it.</strong> There is no mailbox being
-              watched, no queue and no staff. Nothing is sent to anyone.{" "}
-              <strong>You will not get a reply.</strong> Do not wait for one.
+              <strong id="report-nobody-reads">Nobody reads it.</strong> There
+              is no mailbox being watched, no queue and no staff. Nothing is
+              sent to anyone.{" "}
+              <strong id="report-no-reply">You will not get a reply.</strong> Do
+              not wait for one.
             </li>
             <li>
               Nothing happens to the home, to the viewing or to anyone&rsquo;s
@@ -176,9 +178,23 @@ export function ReportPage() {
           </p>
         </section>
         <form className="form-stack panel" onSubmit={submit}>
+          {/* RN-OFFSCREEN. RN-VOICEOVER proved linear reading hears the
+              honest block first, and the two pinned-order tests still pass,
+              but a reader jumping by form control skips every word of it: the
+              first control in this form is this one, and measured in Chrome
+              its accessible name is "What happened" and its description was
+              empty. A heading on the form would not have closed that, because
+              a control jump does not stop at headings. A description does, and
+              it points at the two settled sentences THEMSELVES rather than
+              restating them, so there is not a second copy of "Nobody reads
+              it" anywhere to drift from the first. No new words on this page. */}
           <label>
             What happened
-            <select name="kind" defaultValue="frightened_or_pressured">
+            <select
+              name="kind"
+              defaultValue="frightened_or_pressured"
+              aria-describedby="report-nobody-reads report-no-reply"
+            >
               {kinds.map(([value, text]) => (
                 <option key={value} value={value}>
                   {text}

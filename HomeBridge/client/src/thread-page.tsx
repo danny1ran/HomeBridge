@@ -117,7 +117,7 @@ export function ThreadPage() {
               else, including anybody running RabbitNest.
             </li>
             <li>
-              <strong>
+              <strong id="thread-no-filter">
                 RabbitNest does not read, check or filter what you write.
               </strong>{" "}
               Whatever you type, including a phone number, an address or
@@ -228,6 +228,13 @@ export function ThreadPage() {
               </p>
             )}
             <form className="form-stack panel" onSubmit={submit}>
+              {/* RN-OFFSCREEN, the same hole as /report and the same close.
+                  This box is the only control in this form, so a reader
+                  jumping by form control lands here having heard none of the
+                  block above it. The description points at the bullet's own
+                  bold sentence, the one RN-WEIGHT made the single voice for
+                  this guarantee, so the three verbs here are that sentence and
+                  not a fourth copy of it. No new words on this page. */}
               <label>
                 Write to the other person
                 <textarea
@@ -235,6 +242,7 @@ export function ThreadPage() {
                   rows={4}
                   required
                   maxLength={1000}
+                  aria-describedby="thread-no-filter"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Running ten minutes late, sorry."

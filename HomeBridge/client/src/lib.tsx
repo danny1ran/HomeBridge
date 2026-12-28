@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Navigate, useLocation, Link } from "react-router-dom";
 import type { Profile } from "../../shared/types";
@@ -265,17 +266,31 @@ export const monthOnly = (v: string) =>
     month: "long",
     year: "numeric",
   }).format(new Date(v));
+/* `landing` is opt-in and off everywhere it is not passed, so the eighteen
+   other <Notice> calls in this app render exactly the byte they rendered
+   before. A caller that passes a ref is saying this notice is somewhere a
+   person has to be taken, not merely somewhere text appeared: it gets
+   tabIndex -1 so focus can be moved to it, which scrolls it into view for a
+   sighted reader and puts a screen reader on it. Measured, not reasoned:
+   RN-OFFSCREEN found the cancellation notice rendering at top -281 in an 812px
+   viewport with focus on <body>, so the one sentence confirming the most
+   consequential action in the product was off the top of the screen and
+   nothing scrolled to it. */
 export function Notice({
   children,
   error = false,
+  landing,
 }: {
   children: ReactNode;
   error?: boolean;
+  landing?: RefObject<HTMLDivElement | null>;
 }) {
   return (
     <div
       className={`notice ${error ? "error" : ""}`}
       role={error ? "alert" : "status"}
+      ref={landing}
+      tabIndex={landing ? -1 : undefined}
     >
       {children}
     </div>

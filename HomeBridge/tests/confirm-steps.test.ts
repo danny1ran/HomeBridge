@@ -45,7 +45,15 @@ test("the cancellation step is operable without a mouse", async (t) => {
 
   await t.test("a cancellation that works says so out loud", () => {
     assert.match(page, /\[actionDone, setActionDone\] = useState\(""\)/);
-    assert.match(page, /\{actionDone && <Notice>\{actionDone\}<\/Notice>\}/);
+    // RN-OFFSCREEN changed this one line and nothing else about it: the
+    // notice is the same <Notice>, in the same place, with the same role, and
+    // it now carries the ref it is focused by. The assertion is widened to
+    // exactly that and no wider, so it still fails if the notice moves, loses
+    // its guard, or stops being a <Notice>.
+    assert.match(
+      page,
+      /\{actionDone && <Notice landing=\{doneNotice\}>\{actionDone\}<\/Notice>\}/,
+    );
     assert.match(page, /This viewing is cancelled\./);
     assert.match(page, /This viewing is marked completed\./);
   });
