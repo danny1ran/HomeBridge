@@ -51,14 +51,24 @@ const NOT_CHECKED =
 test("the card says what happened first, and says it only when it is true", async (t) => {
   const page = uncommented(await src("account-pages.tsx"));
 
+  /* CHANGED BY ROUND RN-TRUTH, deliberately and not by accident. This
+     assertion used to pin `tag ${a.status}` and `{a.status}`, which is the
+     exact defect that round was sent to fix: the pill printed the column. The
+     shape being asserted is unchanged, that the sentence sits beside the pill
+     in the same paragraph; only the source of the pill's word moved from the
+     row to pillState(), which reads the row and the clock. tests/
+     card-truth.test.ts asserts what pillState() may say. */
   await t.test("the cancellation sentence sits beside the status pill", () => {
     assert.match(
       page,
-      /<span className=\{`tag \$\{a\.status\}`\}>\{a\.status\}<\/span>\{" "\}\s*\{whatHappened\(a, profile\)\}/,
+      /<span className=\{`tag \$\{pillState\(a\)\}`\}>\{pillState\(a\)\}<\/span>\{" "\}\s*\{whatHappened\(a, profile\)\}/,
     );
   });
 
   await t.test("nothing is invented for a booking nobody cancelled", () => {
+    // RN-TRUTH added one state above this guard, an ended-and-unrecorded
+    // viewing, and the guard itself is untouched: a standing booking still
+    // gets no sentence.
     assert.match(
       page,
       /function whatHappened[\s\S]*?if \(a\.status !== "cancelled" \|\| !a\.cancelled_by\) return "";/,

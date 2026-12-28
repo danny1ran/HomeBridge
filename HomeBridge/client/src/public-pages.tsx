@@ -716,6 +716,29 @@ function PropertyDetailPage({
                     )}{" "}
                     · {viewing}
                   </p>
+                  {/* The moment the exchange of names becomes true is this
+                      button, and until now nothing said so here. The product
+                      said it on /privacy, which somebody has to go and find,
+                      and in a 55-word paragraph further up this page which is
+                      about the owner rather than about her. The round that
+                      built the mutual disclosure chose the harm knowingly and
+                      called the exposure bounded; a bound nobody is told about
+                      is not a bound anyone can act on.
+
+                      Nothing here grants anything. 009 already decides who
+                      reads what, and this sentence is read off the same two
+                      clauses: the window opens at the booking and closes 30
+                      days after the slot's end, or at once if either of them
+                      cancels. `.muted` works inside `.confirmation`, which
+                      sets only a size, so the quieter tier costs no new rule:
+                      it is the no-op in `.appointment-card` that was the
+                      exception, not the rule. */}
+                  <p className="muted">
+                    Confirming shows the owner your full name and email
+                    address, and shows you theirs. RabbitNest shows both until
+                    30 days after the viewing ends, and stops sooner if either
+                    of you cancels.
+                  </p>
                   <button
                     className="button full"
                     disabled={busy}

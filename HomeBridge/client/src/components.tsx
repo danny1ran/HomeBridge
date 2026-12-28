@@ -402,8 +402,45 @@ export function Empty({
 }
 export function DashboardNav() {
   const { profile } = useAuth();
+  /* ITEM 13, AND THE THING UNDER IT. Two rounds measured this strip
+     overflowing its box at 375px and left it, calling it pre-existing and
+     deliberate. Measured again on 28 December 2026 at 375px: 588px of links
+     inside 331px, so 257px of it is off-screen, and `overflow: auto` on
+     .dashboard-nav means it does scroll. That much is a missing affordance
+     and a matter of taste.
+
+     What is under it is not. On /profile the active link sits at x 496 to
+     610 while the strip's right edge is at 353, so the whole of it is 143px
+     past the edge: the page a person is looking at is highlighted in a nav
+     that never shows the highlight, and the strip opens on "Overview" as
+     though that were where they are. Nothing is wrong with the markup; the
+     box simply opens at scrollLeft 0 every time.
+
+     So the fix is to open it where the person is, not to draw a cue on the
+     owner's chrome: no gradient, no arrow, no stylesheet rule, nothing
+     proposed about the art direction. Scrolling the active link into the
+     middle also IS the cue, because the strip then visibly starts part-way
+     along. scrollLeft is set rather than scrollIntoView() called, because
+     scrollIntoView walks up and scrolls the page as well, and it is set with
+     no `behavior`, so a reduced-motion setting has nothing to suppress. */
+  const strip = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const nav = strip.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const active = nav.querySelector<HTMLAnchorElement>("a.active");
+    if (!active) return;
+    nav.scrollLeft = Math.max(
+      0,
+      active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2,
+    );
+  }, [pathname, profile?.role]);
   return (
-    <nav className="dashboard-nav" aria-label="Account navigation">
+    <nav
+      className="dashboard-nav"
+      aria-label="Account navigation"
+      ref={strip}
+    >
       <NavLink end to="/dashboard">
         Overview
       </NavLink>

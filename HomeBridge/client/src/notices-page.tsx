@@ -81,6 +81,30 @@ export function NoticesPage() {
                     {!n.read_at && <span className="tag">New</span>}
                   </h2>
                   <p>{n.body}</p>
+                  {/* The owner's half of the same disclosure, and the only
+                      moment the product has with him: he presses nothing when
+                      a viewing is booked, so there is no step of his to put it
+                      in. 005's body already tells him he is being shown her
+                      name and email; it has never told him she is being shown
+                      his. This is the sentence that says so, at the event
+                      rather than on a page he has to go and find.
+
+                      Written here and not in the notification row, because the
+                      row is 005's text in the database and rewriting it would
+                      mean a migration, and because it is the same for every
+                      booking and so is not news that belongs in a record. No
+                      role test: book_viewing() addresses this kind to the
+                      landlord and to nobody else, and a test asserts that, so
+                      a role test here would be a second opinion about a fact
+                      the migration already settles. */}
+                  {n.kind === "booking_confirmed" && (
+                    <p>
+                      They can see your full name and email address on their
+                      appointments page, as you can see theirs. RabbitNest shows
+                      both until 30 days after the viewing ends, and stops
+                      sooner if either of you cancels.
+                    </p>
+                  )}
                   <p className="muted">{dateTime(n.created_at, zone)}</p>
                   <div className="notice-item-actions">
                     {n.booking_id && (

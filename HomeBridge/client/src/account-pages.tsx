@@ -297,11 +297,60 @@ export function Dashboard() {
    carried word for word out of a 48-word paragraph and given a row of its own,
    which makes it louder than it was, not friendlier. */
 
-/** Tier 1: the thing a person opens the page to find out. Empty unless the
-    booking was cancelled, because on a confirmed or completed one the status
-    pill beside it already says what happened and inventing a sentence for it
-    would be writing copy nobody measured a need for. */
+/** Has the slot been and gone? One expression, named once, because three
+    things already asked it separately: the tab filter, the Complete control
+    and now the pill. Two of them disagreeing is how a card ends up filed under
+    "Past & cancelled" while calling itself confirmed. */
+const hasEnded = (a: Appointment) => Date.parse(a.end_time) <= Date.now();
+
+/** Tier 0: the pill, which is the loudest thing on the card and until now
+    printed a database column.
+
+    Measured at 375px on 28 December 2026, against a real local Supabase with
+    008, 009 and 010 applied, on a fixture holding every combination the
+    product can reach: a booking whose slot ended on 29 September 2026 and
+    which nobody ever marked completed showed `confirmed`, in the same ink as
+    a viewing happening on Friday, under a tab called "Past & cancelled".
+    `confirmed` is true of the row and false of the world, and it sat above
+    three careful sentences saying the viewing was over.
+
+    Only one of the status column's three values can disagree with the clock,
+    and this is the whole table:
+
+      confirmed  slot still to come   -> confirmed   (the reservation stands)
+      confirmed  slot ended           -> ended       (THE ONE THAT LIED)
+      completed  slot ended           -> completed   (the owner recorded it)
+      cancelled  slot still to come   -> cancelled
+      cancelled  slot ended           -> cancelled
+
+    There is no sixth row. `complete_booking()` in 010 will not mark a booking
+    completed unless its slot has already ended, and refuses a cancelled one
+    outright, so (completed, still to come) cannot be built: attacked through
+    PostgREST as the owner against this fixture, both attempts answered 403
+    `Only the landlord can complete an ended viewing`. A cancelled booking
+    says cancelled whatever the clock says, because cancelling is a thing
+    somebody did and the hour it was booked for does not undo it.
+
+    The word is `ended` and it is the product's own: 010 uses it in the one
+    sentence it says out loud about this state. This reads the two values
+    already on the row and writes nothing: no migration, no new column, and in
+    particular no new reason for anything to consult a booking's status, which
+    is the dependency 008 took out of the retention rule. */
+const pillState = (a: Appointment) =>
+  a.status === "confirmed" && hasEnded(a) ? "ended" : a.status;
+
+/** Tier 1: the thing a person opens the page to find out. Empty on a booking
+    that is simply standing, because the pill beside it already says so and
+    inventing a sentence for it would be writing copy nobody measured a need
+    for. Two states do need one: a cancellation, which names who did it, and a
+    viewing whose hour has passed with nothing recorded against it, where the
+    pill can honestly say `ended` but cannot say that the one person who could
+    close it has not. */
 function whatHappened(a: Appointment, profile: Profile | null) {
+  if (a.status === "confirmed" && hasEnded(a))
+    return profile?.role === "landlord"
+      ? "The time for this viewing has passed. You have not marked it completed."
+      : "The time for this viewing has passed. The owner has not marked it completed.";
   if (a.status !== "cancelled" || !a.cancelled_by) return "";
   const who =
     a.cancelled_by === profile?.id
@@ -319,9 +368,7 @@ function whatHappened(a: Appointment, profile: Profile | null) {
 const canCancel = (a: Appointment) =>
   a.status === "confirmed" && Date.parse(a.start_time) > Date.now();
 const canComplete = (a: Appointment, profile: Profile | null) =>
-  profile?.role === "landlord" &&
-  a.status === "confirmed" &&
-  Date.parse(a.end_time) <= Date.now();
+  profile?.role === "landlord" && a.status === "confirmed" && hasEnded(a);
 
 /** Tier 3: what RabbitNest is doing with the details, as term and detail pairs
     for one <dl>. Pulled out of the JSX so the wording can be asserted against
@@ -441,10 +488,13 @@ export function Bookings() {
       setBusy(false);
     }
   }
+  /* The same question the pill asks, asked through the same function, so the
+     two cannot drift apart: everything in "Past & cancelled" is cancelled,
+     completed, or confirmed-and-ended, and `ended` is exactly the third. */
   const filtered = data?.filter((a) =>
     tab === "upcoming"
-      ? a.status === "confirmed" && Date.parse(a.end_time) > Date.now()
-      : a.status !== "confirmed" || Date.parse(a.end_time) <= Date.now(),
+      ? a.status === "confirmed" && !hasEnded(a)
+      : a.status !== "confirmed" || hasEnded(a),
   );
   return (
     <div className="v7-page">
@@ -494,7 +544,7 @@ export function Bookings() {
               </div>
               <div className="appointment-info">
                 <p>
-                  <span className={`tag ${a.status}`}>{a.status}</span>{" "}
+                  <span className={`tag ${pillState(a)}`}>{pillState(a)}</span>{" "}
                   {whatHappened(a, profile)}
                 </p>
                 <h3>

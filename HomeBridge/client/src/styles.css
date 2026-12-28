@@ -1175,6 +1175,16 @@ footer {
   background: var(--completed);
   color: var(--completed-text);
 }
+/* `ended` is the one word this pill says that is not a value of the status
+   column: it is what a confirmed booking becomes when its hour has passed and
+   nobody recorded an outcome. One declaration, no new colour and no new
+   variable: it keeps the pill's own background and drops the ink from
+   var(--teal) to var(--muted), which this file already pairs with that
+   background everywhere else, so an elapsed viewing stops wearing the same
+   ink as one happening on Friday. */
+.tag.ended {
+  color: var(--muted);
+}
 .detail-gallery {
   display: flex;
   gap: 16px;
