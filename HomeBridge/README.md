@@ -20,7 +20,7 @@ pnpm build
 
 ## Enable accounts and live bookings
 
-1. Create a Supabase project and apply [the initial migration](supabase/migrations/001_homebridge.sql) once to the new database. Then apply [the integrity migration](supabase/migrations/002_integrity.sql) and [the coordinates migration](supabase/migrations/003_coordinates.sql) once each, in that order.
+1. Create a Supabase project and apply [the initial migration](supabase/migrations/001_homebridge.sql) once to the new database. Then apply every later migration once each, in order: [integrity](supabase/migrations/002_integrity.sql), [coordinates](supabase/migrations/003_coordinates.sql), [booking snapshot](supabase/migrations/004_booking_snapshot.sql), [notifications](supabase/migrations/005_notifications.sql) and [the map pin rule](supabase/migrations/006_pin_required.sql). Listings carry a map pin, so until the coordinates migration is applied the site cannot save a listing at all, and it will say so.
 2. In Supabase Auth URL configuration, set the Site URL to the deployed frontend and allow its `/dashboard` and `/reset-password` redirect URLs. Add the equivalent localhost URLs for local testing.
 3. Copy [.env.example](.env.example) to `.env` and fill in the Supabase URL and public key for both the `VITE_SUPABASE_*` and server `SUPABASE_*` variables. Leave `VITE_API_URL` empty locally so Vite routes API requests to Express.
 4. Run `pnpm dev` to start both the frontend and API. Test sign-up, email confirmation, sign-in, and password reset with a test account before enabling access for students. Configure a production SMTP provider in Supabase for sending account emails.

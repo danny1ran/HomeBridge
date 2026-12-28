@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Property } from "../../shared/types";
 import { money } from "./lib";
+import { hasMapPin } from "./listing-views";
 
 type CityExplorer = {
   areas: { city: string; point: L.LatLngTuple }[];
@@ -40,7 +41,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
   const [tileError, setTileError] = useState(false);
   const [mapArea, setMapArea] = useState(initialCity ?? "");
   const listingPage = Boolean(listingId);
-  const mapped = properties.filter((p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude) && Math.abs(p.latitude!) <= 90 && Math.abs(p.longitude!) <= 180);
+  const mapped = properties.filter(hasMapPin);
   const signature = JSON.stringify(mapped.map((p) => [p.id, p.latitude, p.longitude, p.title, p.city, p.monthly_rent, p.is_demo]));
   const areas = cityExplorer?.areas;
   const activeCity = cityExplorer?.activeCity;

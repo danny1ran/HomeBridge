@@ -12,7 +12,9 @@ const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 // Places the map pin that the rentals map reads. No geocoding service, so the
 // landlord positions the listing themselves; the typed city only decides where
-// the map opens.
+// the map opens. The pin is required: the map plots only listings that have
+// one, so a listing saved without it would be invisible on the surface the
+// product leads with.
 export function PinPicker({
   city,
   latitude,
@@ -110,8 +112,8 @@ export function PinPicker({
     <div className="pin-picker">
       <p className="pin-picker-help" id="pin-picker-help">
         Click the map where this home is. Students see the pin, not an exact
-        street number. Without a pin the listing still appears in search, just
-        not on the map.
+        street number. Every listing needs one: the map shows only homes that
+        have been pinned, and it is how most students start looking.
       </p>
       <div
         ref={container}
@@ -130,6 +132,7 @@ export function PinPicker({
             value={point ? point[0] : ""}
             onChange={(e) => setFrom(e.target.value, 0)}
             aria-describedby="pin-picker-help"
+            required
           />
         </label>
         <label>
@@ -143,6 +146,7 @@ export function PinPicker({
             value={point ? point[1] : ""}
             onChange={(e) => setFrom(e.target.value, 1)}
             aria-describedby="pin-picker-help"
+            required
           />
         </label>
         <button
@@ -151,13 +155,13 @@ export function PinPicker({
           onClick={() => setPoint(null)}
           disabled={!point}
         >
-          Remove pin
+          Clear and place again
         </button>
       </div>
       <p className="pin-picker-state" role="status">
         {point
           ? `Pin placed at ${point[0]}, ${point[1]}.`
-          : "No pin yet. This listing will not appear on the map."}
+          : "No pin yet. A listing cannot be saved until the pin is placed."}
       </p>
     </div>
   );

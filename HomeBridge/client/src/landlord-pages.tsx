@@ -15,6 +15,7 @@ import {
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
+import { hasMapPin } from "./listing-views";
 import { PinPicker } from "./pin-picker";
 export function Listings() {
   const { data, error, loading } = useLoad(
@@ -48,14 +49,23 @@ export function Listings() {
               />
               <div>
                 <span className="tag">{p.status}</span>
+                {hasMapPin(p) ? null : (
+                  <span className="tag">Not on the map</span>
+                )}
                 <h3>{p.title}</h3>
                 <p>
                   {money(p.monthly_rent)} / month · {p.city}
                 </p>
+                {hasMapPin(p) ? null : (
+                  <p>
+                    This listing has no map pin, so students browsing the map
+                    cannot see it. Open it and click the map where the home is.
+                  </p>
+                )}
                 <div className="listing-actions">
                   <Link className="text-link" to={`/listings/${p.id}/edit`}>
                     <Pencil size={15} />
-                    Edit listing
+                    {hasMapPin(p) ? "Edit listing" : "Add the map pin"}
                   </Link>
                   <Link
                     className="text-link"

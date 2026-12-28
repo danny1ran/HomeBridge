@@ -91,6 +91,8 @@ test("server strips forged owner IDs and rejects invalid data", () => {
     bathrooms: 1,
     amenities: [],
     available_from: "2027-01-01",
+    latitude: 44.3,
+    longitude: -78.32,
   });
   assert.ok(!("landlord_id" in p));
   assert.equal(
@@ -162,6 +164,8 @@ const fullListing = {
   bathrooms: "1",
   amenities: [],
   available_from: "2027-01-01",
+  latitude: "44.3",
+  longitude: "-78.32",
 };
 test("an edit sends only the fields that change and never revives a status", () => {
   const single = propertyPatchSchema.parse({ monthly_rent: "900" });
@@ -179,14 +183,23 @@ test("an edit sends only the fields that change and never revives a status", () 
   assert.equal(propertyPatchSchema.safeParse({ title: "Tiny" }).success, false);
 });
 
-test("listing edits can omit, set or clear a pin only as a pair", () => {
+// Changed on 28 December 2026, with the rule it tests. It used to accept
+// clearing the pin as a pair, because a pinless listing was a supported state.
+// It is not one any more: the map draws only pinned homes, so clearing the pin
+// retires the listing from the only surface most students use.
+test("a listing edit can set a pin or leave it alone, but not clear it", () => {
+  assert.deepEqual(
+    propertyPatchSchema.parse({ latitude: 43, longitude: -79 }),
+    {
+      latitude: 43,
+      longitude: -79,
+    },
+  );
+  // Saying nothing about the pin keeps the stored one.
+  assert.equal("latitude" in propertyPatchSchema.parse({ bedrooms: 2 }), false);
   for (const pin of [
-    { latitude: 43, longitude: -79 },
     { latitude: null, longitude: null },
-  ]) {
-    assert.deepEqual(propertyPatchSchema.parse(pin), pin);
-  }
-  for (const pin of [
+    { latitude: "", longitude: "" },
     { latitude: 43 },
     { longitude: null },
     { latitude: null, longitude: -79 },

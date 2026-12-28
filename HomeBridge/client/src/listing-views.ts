@@ -47,3 +47,22 @@ export function mapLink(search: URLSearchParams | string): string {
   const carried = sharedFilters(search).toString();
   return carried ? `/map?${carried}` : "/map";
 }
+
+/**
+ * Whether the map can draw this home. The map plots a listing only when both
+ * coordinates are real numbers inside their range, so this is the one test that
+ * decides whether a listing exists on the map or only in the list. It lives
+ * here, beside the two views, so the dashboard can warn a landlord with the
+ * same rule the map applies and a test can check it without a browser.
+ */
+export function hasMapPin(home: {
+  latitude?: number | null;
+  longitude?: number | null;
+}): boolean {
+  return (
+    Number.isFinite(home.latitude) &&
+    Number.isFinite(home.longitude) &&
+    Math.abs(home.latitude!) <= 90 &&
+    Math.abs(home.longitude!) <= 180
+  );
+}

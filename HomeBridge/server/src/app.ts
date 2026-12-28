@@ -33,6 +33,10 @@ class HttpError extends Error {
 // something that is not it. Nothing the reader types can change this.
 const UNREACHABLE =
   "RabbitNest cannot reach its database at the moment. This is a problem at our end, not with anything you entered. Please try again shortly.";
+// Said when the database has no latitude and longitude columns, so it is
+// older than supabase/migrations/003_coordinates.sql.
+const MISSING_COORDINATES =
+  "RabbitNest cannot save listings yet: its database is missing the map pin columns. Whoever runs this site needs to apply supabase/migrations/003_coordinates.sql. This is a problem at our end, not with anything you entered.";
 function result<T>(r: {
   data: T;
   error: { code?: string; message: string } | null;
@@ -45,6 +49,13 @@ function result<T>(r: {
     // is not a bad request, and the reader must not be told to check entries
     // they cannot fix.
     if (!e.code) throw new HttpError(503, UNREACHABLE);
+    // PostgREST answers PGRST204 when the request names a column the database
+    // does not have. For the map pin that means 003_coordinates.sql was never
+    // applied, and until it is, no listing can be saved at all, because every
+    // insert carries the pin. Say which file is missing: the reader cannot fix
+    // their entries, and whoever runs the site needs the one fact that helps.
+    if (e.code === "PGRST204" && /latitude|longitude/.test(e.message))
+      throw new HttpError(503, MISSING_COORDINATES);
     // A check constraint rejected a value. Postgres names the constraint it
     // tripped over, which tells the caller nothing, so say what the rule is
     // where the form cannot state it first.

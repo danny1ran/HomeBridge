@@ -8,14 +8,22 @@ export const timezone = z.string().refine((v) => {
     return false;
   }
 }, "Choose a valid IANA time zone");
-// A map pin. Blank means the listing has no pin and will not appear on the map.
-const coordinate = (limit: number) =>
-  z
-    .preprocess(
-      (v) => (v === "" || v === undefined ? null : v),
-      z.coerce.number().min(-limit).max(limit).nullable(),
-    )
-    .default(null);
+// A map pin. A listing with no pin is filtered out of the map before it is
+// drawn, so the pin is not optional: a landlord who cannot place it would be
+// publishing a home that students can only find by scrolling a list. There is
+// no geocoder in this product, so nothing can derive the pin from the address.
+const coordinate = (limit: number, axis: string) => {
+  const missing = `Place the pin on the map so students can find this home. The ${axis} is empty.`;
+  return z.preprocess(
+    (v) =>
+      v === "" || v === null || v === undefined ? undefined : Number(v),
+    z
+      .number({ required_error: missing, invalid_type_error: missing })
+      .finite(missing)
+      .min(-limit)
+      .max(limit),
+  );
+};
 const propertyFields = z.object({
   title: z.string().trim().min(5).max(120),
   description: z.string().trim().min(20).max(5000),
@@ -35,20 +43,15 @@ const propertyFields = z.object({
   amenities: z.array(z.string().trim().min(1).max(60)).max(30),
   available_from: z.string().date(),
   status: z.enum(["active", "unavailable", "archived"]).default("active"),
-  latitude: coordinate(90),
-  longitude: coordinate(180),
+  latitude: coordinate(90, "latitude"),
+  longitude: coordinate(180, "longitude"),
 });
-export const propertySchema = propertyFields.refine(
-  (v) => (v.latitude === null) === (v.longitude === null),
-  "A map pin needs both a latitude and a longitude",
-);
+export const propertySchema = propertyFields;
 // Every field is optional on an update, so a caller changing one thing does
 // not have to resend the rest, and an omitted field keeps its stored value
 // instead of falling back to the default meant for a brand new listing.
 export const propertyPatchSchema = propertyFields.partial().refine(
-  (v) =>
-    (v.latitude === undefined) === (v.longitude === undefined) &&
-    (v.latitude === null) === (v.longitude === null),
+  (v) => (v.latitude === undefined) === (v.longitude === undefined),
   "A map pin needs both a latitude and a longitude",
 );
 export const filtersSchema = z
