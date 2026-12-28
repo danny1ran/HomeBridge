@@ -92,7 +92,7 @@ export function Home() {
               ],
               [
                 "Can I cancel a viewing?",
-                "Yes. You can cancel an upcoming confirmed appointment from My Appointment. The slot becomes available for other students.",
+                "Yes. You can cancel an upcoming confirmed appointment from Appointments. The slot becomes available for other students.",
               ],
             ].map(([q, a]) => (
               <FaqItem key={q} question={q} answer={a} />
@@ -639,7 +639,7 @@ function PropertyDetailPage({
               <p className="owner-review-note">
                 {owner
                   ? "RabbitNest has not checked that this is who they say they are: nobody here verifies an owner's identity, and this page will not pretend otherwise. Book a viewing and you will see their full name and email address on your appointments page, for as long as the viewing stands and 30 days after it ends. They see yours on the same terms."
-                  : "No reviews yet. Check the listing and ask the landlord questions before you commit."}
+                  : "No reviews yet. Check the listing and ask the owner questions before you commit."}
               </p>
               <Link className="text-link" to="/safety">
                 What to check before renting <ArrowUpRight size={14} />

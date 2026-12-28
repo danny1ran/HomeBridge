@@ -210,7 +210,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <h3>RabbitNest</h3>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
-            <Link to="/bookings">My Appointment</Link>
+            <Link to="/bookings">Appointments</Link>
           </div>
 
         </div>
@@ -444,6 +444,20 @@ export function DashboardNav() {
       <NavLink end to="/dashboard">
         Overview
       </NavLink>
+      {/* RN-COHERENCE. This nav carried the route's two names four lines
+          apart: the landlord branch said "Appointments" and the student
+          branch "My Appointment", for one route, one page and one component.
+          card-weight.test.ts already asserted /Appointments/ here and passed
+          on the landlord branch alone, so the student's word was pinned by
+          nothing. The word kept is the plural, because the identity sentence
+          in public-pages.tsx says "on your appointments page" and that
+          sentence is byte-identical on two surfaces with a test: the page has
+          to be called what the settled sentence calls it, not the reverse.
+          The branch is left standing and the order with it, because the two
+          sides differ in their other link and reordering a landlord's nav is
+          not a thing this round was sent to do. What stops the two words
+          drifting apart again is coherent-names.test.ts, which fails if the
+          singular comes back anywhere in client/src. */}
       {profile?.role === "landlord" ? (
         <>
           <NavLink to="/listings">My listings</NavLink>
@@ -451,7 +465,7 @@ export function DashboardNav() {
         </>
       ) : (
         <>
-          <NavLink to="/bookings">My Appointment</NavLink>
+          <NavLink to="/bookings">Appointments</NavLink>
           <NavLink to="/saved">Saved homes</NavLink>
         </>
       )}

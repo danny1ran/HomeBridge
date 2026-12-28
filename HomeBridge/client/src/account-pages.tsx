@@ -524,9 +524,11 @@ export function Bookings() {
       <div className="page v7-bookings-content">
       {configured && <DashboardNav />}
       <p className="v7-label">Your viewing schedule</p>
-      <h1>
-        {profile?.role === "landlord" ? "Your appointments." : "My Appointment"}
-      </h1>
+      {/* RN-COHERENCE. This branched on role: "Your appointments." for a
+          landlord and "My Appointment" for a student, one page, one heading
+          slot, two names. The landlord's wording is the one kept, because the
+          settled identity sentence calls this "your appointments page". */}
+      <h1>Your appointments.</h1>
       <p className="subtitle">
         {configured
           ? `All times shown in ${profile?.preferred_timezone || "America/Toronto"}.`
@@ -534,7 +536,17 @@ export function Bookings() {
       </p>
       {configured && params.has("booked") && (
         <Notice>
-          Your viewing is confirmed and saved. The landlord can see this same
+          {/* RN-COHERENCE. This said "The landlord" ninety-two lines above a
+              card that labels the same person "Owner:". Across the four files
+              a student reads, this file, public-pages, thread-page and
+              notices-page, the word is "owner" twenty-six times and
+              "landlord" was five, of which three were a landlord being
+              addressed or the role being named and two were this and the
+              no-reviews line in public-pages. Changing those two makes an
+              almost universal rule exceptionless rather than inventing one:
+              the person is "the owner" when a student is being addressed and
+              "a landlord" where the role itself is the subject. */}
+          Your viewing is confirmed and saved. The owner can see this same
           reservation in their dashboard.
         </Notice>
       )}
@@ -783,9 +795,20 @@ export function Bookings() {
             profile?.role === "landlord" ? "Manage listings" : "Explore rentals"
           }
         >
-          {configured
-            ? "Choose a rental and book a viewing to add it to your schedule."
-            : "Explore a rental on the map and try its viewing flow. Your preview choices are not saved."}
+          {/* RN-COHERENCE. The link and the label above are branched on role
+              and this sentence was not, so an empty appointments page told a
+              landlord to "Choose a rental and book a viewing", which
+              book_viewing() in 005 refuses him outright: "Student account
+              required", errcode 42501. Half a role branch is how a slice
+              leaves a contradiction behind. The landlord's sentence is not
+              new words: it is the one this same Empty already shows him on
+              the dashboard at line 273, so the two empty states he can reach
+              now say the same thing. */}
+          {!configured
+            ? "Explore a rental on the map and try its viewing flow. Your preview choices are not saved."
+            : profile?.role === "landlord"
+              ? "Add viewing availability to your properties to let students reserve a time."
+              : "Choose a rental and book a viewing to add it to your schedule."}
         </Empty>
       )}
       </div>
