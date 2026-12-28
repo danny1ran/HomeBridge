@@ -239,10 +239,30 @@ export function ThreadPage() {
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Running ten minutes late, sorry."
                 />
-                <small>
-                  Up to 1000 characters. Any language. Nothing here is
-                  translated, checked or read by anything.
-                </small>
+                {/* ROUND RN-WEIGHT. This said "Nothing here is translated,
+                    checked or read by anything", which is the fact the bullet
+                    above states in bold and at length, before the box, where
+                    the product promised to state it: "RabbitNest does not read,
+                    check or filter what you write ... Nothing is translated and
+                    nothing is scanned."
+
+                    TWO VOICES FOR ONE GUARANTEE, which is the defect rather
+                    than the pixels: the bullet named three verbs and this named
+                    four, for the same promise, so a reader who noticed would
+                    have had to work out which list was the authoritative one.
+                    The bullet is the one with a test on it and the one that
+                    comes first, so it keeps the fact. This keeps only what
+                    nothing else says, the length limit. "Any language" stays
+                    because it is an invitation, not a restatement.
+
+                    Measured, and the figure is the honest argument AGAINST this
+                    as well as for it: at 375px the two sat 1041px apart, more
+                    than a screen, so the reader at the box had long left the
+                    bullet. That is why the one sentence kept is the one before
+                    the box and in bold. If the owner wants the reminder back at
+                    the point of typing it costs 18px and must use the bullet's
+                    own three verbs, not a fourth. */}
+                <small>Up to 1000 characters. Any language.</small>
               </label>
               <button className="button" disabled={busy || !draft.trim()}>
                 {busy ? "Sending…" : "Send"}

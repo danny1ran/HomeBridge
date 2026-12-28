@@ -19,6 +19,7 @@ import {
   message,
   Notice,
   supabase,
+  timeRange,
   useAuth,
   useLoad,
 } from "./lib";
@@ -556,8 +557,11 @@ export function Bookings() {
                   <Link to={`/properties/${a.property_id}`}>{a.title}</Link>
                 </h3>
                 <p>
-                  {dateTime(a.start_time, profile!.preferred_timezone)} →{" "}
-                  {dateTime(a.end_time, profile!.preferred_timezone)}
+                  {timeRange(
+                    a.start_time,
+                    a.end_time,
+                    profile!.preferred_timezone,
+                  )}
                 </p>
                 <p>
                   {a.viewing_type === "virtual" ? "Virtual viewing" : a.address}

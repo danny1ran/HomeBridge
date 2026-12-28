@@ -204,6 +204,47 @@ export const dateTime = (v: string, tz: string) =>
     minute: "2-digit",
     timeZoneName: "short",
   }).format(new Date(v));
+/* One viewing, one date. Measured at 375px on 28 December 2026 against the
+   real local stack: `${dateTime(start)} → ${dateTime(end)}` printed
+   "Dec 29, 2026, 11:25 p.m. EST → Dec 29, 2026, 11:55 p.m. EST", which is the
+   same date and the same zone twice, and it wrapped to two lines, 41px. The
+   half-hour slot this product books cannot straddle a day in all but the
+   rarest case, so the second date was noise on every card the product can
+   show. Saying it once is 20px back on every appointment card in every state
+   on both sides, and it removes a repetition rather than a disclosure: no fact
+   leaves the card.
+
+   A viewing that DOES cross midnight in the reader's own timezone, which
+   nothing stops an owner publishing, falls back to the two full stamps,
+   because then the second date is a fact and not an echo. The day is compared
+   in the reader's timezone, not in UTC, using the formatter's own parts: a
+   viewing that crosses midnight in Toronto and not in UTC must still read as
+   two days to a reader in Toronto.
+
+   AND THE ZONE IS SAID ONCE TOO, which this function got wrong on its first
+   try: `${dateTime(start)} → ${clock(end)}` rendered
+   "Dec 29, 2026, 11:25 p.m. EST → 11:55 p.m. EST" in the browser, which is a
+   round meant to stop things being said twice saying EST twice. The zone
+   governs both ends of a range, so it goes at the end of the range, once. */
+export const timeRange = (start: string, end: string, tz: string) => {
+  const day = (v: string) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(v));
+  if (day(start) !== day(end))
+    return `${dateTime(start, tz)} → ${dateTime(end, tz)}`;
+  const clock = (v: string, zone: boolean) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      hour: "numeric",
+      minute: "2-digit",
+      ...(zone ? { timeZoneName: "short" as const } : {}),
+    }).format(new Date(v));
+  return `${dateOnly(start, tz)}, ${clock(start, false)} → ${clock(end, true)}`;
+};
 // For something that happened on a day, where the minute it happened is noise.
 export const dateOnly = (v: string, tz: string) =>
   new Intl.DateTimeFormat("en-CA", {

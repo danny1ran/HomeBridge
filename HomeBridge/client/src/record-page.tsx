@@ -20,6 +20,18 @@
 //   claiming more than it has.
 //
 // No new CSS: this uses the notice list's own classes, which already exist.
+//
+// ROUND RN-WEIGHT, 28 December 2026. FOURTEEN LINKS TO ONE PLACE. Measured at
+// 375px against the real local stack, on a record of thirteen rows: every row
+// carrying a booking rendered its own "Open appointments" link, thirteen of
+// them, every one with the identical href="/bookings" and the identical
+// accessible name, and DashboardNav at the top of this same page already
+// carries "Appointments" to the same route. They were never per-row links: the
+// log holds a booking id and the link never used it. So the fourteenth copy is
+// the one that was already there and the thirteen are gone; nothing is added,
+// and the destination a reader needs is still one tap away at the top of the
+// page. 234px of a 3365px page, and in a screen reader's links list thirteen
+// indistinguishable entries.
 import { Link } from "react-router-dom";
 import {
   CalendarPlus,
@@ -103,6 +115,16 @@ export function RecordPage() {
               exact pixel the paragraph's ended: 427.47 to 427.47. The rule is a
               single margin, and 13px is the value the owner already uses under
               .section-heading .eyebrow. */}
+          {/* The sentence that was on twelve of thirteen rows. It is true of
+              every entry the log records, which is why it was on all of them,
+              and that is exactly why it belongs here and not there. An entry
+              that was NOT written down when it happened still says so on its
+              own line, which is the only distinction this page has ever had to
+              make. */}
+          <p className="subtitle">
+            Each entry is written down when it happens, unless the entry itself
+            says otherwise.
+          </p>
           <p className="record-intro-link">
             <Link className="text-link" to="/privacy">
               What RabbitNest shows about you
@@ -129,20 +151,26 @@ export function RecordPage() {
                 <div>
                   <h2>{line(event)}</h2>
                   <p>{cause[event.actor_role]}</p>
+                  {/* THE DEFAULT IS SAID ONCE, ABOVE. Measured at 375px on 28
+                      December 2026 against the real local stack, on a record
+                      of thirteen rows: "Written down when it happened." was
+                      printed TWELVE times, once per recorded row, and cost
+                      266px of a 3365px page. It is a property of the log and
+                      not of the row, so it now sits in the intro, where the
+                      reader meets the list.
+
+                      The distinction this page exists to make is not softened
+                      by that, it is louder: the derived row's sentence is now
+                      the only sentence of its kind on the page instead of one
+                      of thirteen, and a reader who skims still learns which
+                      kind they are looking at. No disclosure left the page;
+                      one sentence stopped being repeated. */}
                   <p className="muted">
                     {dateTime(event.occurred_at, zone)}
-                    {". "}
                     {event.recorded
-                      ? "Written down when it happened."
-                      : "Worked out from the viewing time, because nothing runs at the moment a window closes."}
+                      ? "."
+                      : ". Worked out from the viewing time, because nothing runs at the moment a window closes."}
                   </p>
-                  {event.booking_id && (
-                    <div className="notice-item-actions">
-                      <Link className="text-link" to="/bookings">
-                        Open appointments
-                      </Link>
-                    </div>
-                  )}
                 </div>
               </li>
             );
