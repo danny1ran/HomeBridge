@@ -68,6 +68,16 @@ export interface Appointment extends Slot {
   // When the window closes, or null once it has and on a cancelled booking,
   // where there is no window. Absent on a server that has not run 008.
   student_contact_until?: string | null;
+  // When 012's procedure ran on the student's account, or null if it never
+  // did, under the same gate as the name and the address above: null whenever
+  // those are null. It is the fact behind the card's row saying that the
+  // address beside it is a placeholder nothing can be delivered to, and it is
+  // the fact rather than the fingerprint of it, which is what the card read
+  // before. Absent on a server that has not run 018, where the row is simply
+  // not drawn. It does NOT mean the row currently holds a placeholder name:
+  // 012 part A is explicit that a person may type a new name afterwards. The
+  // address is the part that cannot be typed back.
+  student_withdrawn_at?: string | null;
   // The mirror of the four fields above, and governed by the same clause in
   // the same function: the student is shown the owner's name and email while
   // the viewing is coming up and for 30 days after its slot ended, and never
@@ -82,6 +92,9 @@ export interface Appointment extends Slot {
   landlord_contact_withdrawn?: boolean;
   landlord_contact_withdrawn_reason?: "cancelled" | "retention_elapsed" | null;
   landlord_contact_until?: string | null;
+  // The mirror of student_withdrawn_at, governed by the same clause in the
+  // same function and differing only by which id is compared with auth.uid().
+  landlord_withdrawn_at?: string | null;
   cancelled_by?: string | null;
   cancelled_at?: string | null;
 }

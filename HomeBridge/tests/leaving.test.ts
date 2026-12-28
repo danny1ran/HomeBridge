@@ -13,6 +13,12 @@
 // never be delivered to is the other person's contact, "Shown here until" a
 // date.
 //
+// EDITED ONCE SINCE, by RN-WITHDRAWN-PUBLIC, and the count is now eighteen.
+// "both of 012's two values are required, not either" was replaced by "the
+// condition is the fact, not the fingerprint of it" and one block was added
+// beside it. The reason is written out above that block. No other assertion of
+// the seventeen was touched, and the wording they pin did not move.
+//
 // These assertions read the source, as disclose-consequences.test.ts and
 // confirm-steps.test.ts do, because this repository has no DOM harness. Where a
 // fact is about ORDER or about ABSENCE the assertion asks that instead of
@@ -33,6 +39,14 @@
 //   * "the client's placeholder agrees with 012's" passed, because it reads
 //     only the migration, which this round did not touch. It is here so that
 //     the client's check cannot quietly become dead code.
+//     RN-WITHDRAWN-PUBLIC: that second sentence is now out of date and is left
+//     standing rather than quietly corrected, because the stale claim is the
+//     record of why the block is here. The client no longer checks 012's
+//     placeholder at all; it reads withdrawn_at, which 018 returns. These
+//     assertions read 012 alone and still pass, and what they now pin is that
+//     012 still writes the placeholder the card's sentence describes. The
+//     dead-code guard moved to "and the field it reads is one the database
+//     sends", which reads 018.
 //   * "no removal word of the contact details, still" passed, and is the rule
 //     this round was most able to break while writing about leaving.
 //   * the four in the last block pin settled wording this round did not touch.
@@ -162,20 +176,55 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
     assert.ok(!cond.includes("Date.now"), "the helper is reading the clock");
   });
 
-  await t.test("both of 012's two values are required, not either", () => {
-    // Either one alone is something a person could put in their own profile:
-    // a name reading "Withdrawn account", or, on a stack with confirmations
-    // off, an address at withdrawn.invalid. The sound signal is withdrawn_at
-    // and my_appointments() does not return it; ROUND-LEAVING.md proposes that
-    // and this round did not build it. What is pinned here is that the weaker
-    // check is at least the conjunction and not the disjunction.
+  // REWRITTEN BY RN-WITHDRAWN-PUBLIC, and it is the only assertion of this
+  // file's seventeen that was edited. What stood here asserted that the
+  // condition required BOTH of 012's values rather than either: it matched
+  // /@withdrawn\.invalid/ and /"Withdrawn account"/ against the helper and
+  // refused a `||`. RN-LEAVING wrote it knowing the conjunction was only the
+  // least bad fingerprint available, said so in the test's own comment, and
+  // proposed the fact instead. 018 exposes withdrawn_at through
+  // my_appointments(), the helper now reads it, and the two string literals
+  // this block required are gone from the client on purpose, so the old
+  // assertion could not pass and could not be made to pass without putting the
+  // smell back. It is replaced by the claim it was standing in for rather than
+  // deleted, and the row's wording, which is what the other sixteen pin, is
+  // byte for byte what RN-LEAVING shipped.
+  await t.test("the condition is the fact, not the fingerprint of it", () => {
     const cond = page.slice(
       page.indexOf("const placeholderContact"),
       page.indexOf("function contactRows"),
     );
-    assert.match(cond, /@withdrawn\.invalid/);
-    assert.match(cond, /"Withdrawn account"/);
-    assert.equal(cond.includes("||"), false, "either value alone is enough");
+    assert.ok(cond.length > 0, "the helper moved below its caller");
+    assert.match(cond, /withdrawnAt/, "the helper no longer reads the fact");
+    // The fingerprint must not come back beside it. Both were wrong in a
+    // measurable direction: 001 grants update(full_name) to authenticated, so
+    // a person who withdraws and then types a new name keeps an undeliverable
+    // address and would lose the row that says so, and a person who types
+    // "Withdrawn account" into their own profile would gain the row without
+    // having withdrawn anything.
+    assert.equal(cond.includes("@withdrawn.invalid"), false, "name-matching");
+    assert.equal(cond.includes('"Withdrawn account"'), false, "name-matching");
+    // And both call sites pass the field rather than the two old values, so
+    // the helper cannot be sound while its callers are not.
+    assert.match(rows, /placeholderContact\(a\.student_withdrawn_at\)/);
+    assert.match(rows, /placeholderContact\(a\.landlord_withdrawn_at\)/);
+  });
+
+  await t.test("and the field it reads is one the database sends", async () => {
+    // The helper would be dead code against a server that never returns the
+    // field, which is what the assertion below this one used to guard for the
+    // old check against 012's placeholder. Both keys, because the card's two
+    // sides are a mirror and a missing half would silently disclose nothing on
+    // one of them.
+    const m = await sql("018_withdrawn_public.sql");
+    assert.match(m, /'student_withdrawn_at',case when b\.student_id=auth\.uid/);
+    assert.match(
+      m,
+      /'landlord_withdrawn_at',case when p\.landlord_id=auth\.uid/,
+    );
+    // 018 is NOT the listing-retirement change ROUND-LEAVING proposed under
+    // the same number, and it says so in its own first paragraph.
+    assert.match(m, /THIS IS NOT THE LISTING-RETIREMENT CHANGE/);
   });
 
   await t.test("the client's placeholder agrees with 012's", async () => {

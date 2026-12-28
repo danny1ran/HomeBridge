@@ -397,18 +397,27 @@ const canComplete = (a: Appointment, profile: Profile | null) =>
    contact window has nothing to do with an account leaving, so both of them
    still said the details were current. The condition reads neither.
 
-   Keyed on the two values 012 writes, both of them, because either alone is
-   something a person could put in their own profile. That is still not a sound
-   signal and the sound one is profiles.withdrawn_at, which my_appointments()
-   does not return; ROUND-LEAVING.md proposes exposing it and this round did
-   not, because it is a migration and the round's instruction was to prefer
-   words. The cost of a false positive is one true sentence shown to somebody
-   who named themselves "Withdrawn account": nothing is hidden by it and no
-   control changes. */
-const placeholderContact = (email?: string | null, name?: string | null) =>
-  !!email &&
-  email.endsWith("@withdrawn.invalid") &&
-  name === "Withdrawn account";
+   THE CONDITION WAS THE FINGERPRINT OF 012'S VALUES AND IS NOW THE FACT.
+   Until 018 this read the email against "@withdrawn.invalid" and the name
+   against "Withdrawn account", both of them, and said in this comment that the
+   sound signal was profiles.withdrawn_at and that my_appointments() did not
+   return it. 018 returns it, under exactly the gate that already governs the
+   name and the address beside it, with no new grant and no new policy. The
+   fingerprint was wrong in both directions and both were measured against the
+   schema rather than argued: 001 grants update(full_name) to authenticated and
+   012 part A says in writing that a person may type a new name afterwards, so
+   somebody who withdraws and then renames themselves keeps an undeliverable
+   address and loses the row that says so; and somebody who simply types
+   "Withdrawn account" into their own profile gets the row without having
+   withdrawn anything. The address cannot be typed back by its owner, because
+   001's update grant is column-scoped to (full_name, preferred_timezone),
+   which is why withdrawn_at being set is enough to know the address is a
+   placeholder for good.
+
+   The row's wording does not change and must not: what changes is the
+   evidence under it. On a server that has not run 018 the field is absent,
+   the condition is false, and the card reads exactly what it read before. */
+const placeholderContact = (withdrawnAt?: string | null) => !!withdrawnAt;
 function contactRows(
   a: Appointment,
   profile: Profile | null,
@@ -420,7 +429,7 @@ function contactRows(
     if (a.student_name) {
       if (a.student_contact_until)
         rows.push(["The student’s details", until(a.student_contact_until)]);
-      if (placeholderContact(a.student_email, a.student_name))
+      if (placeholderContact(a.student_withdrawn_at))
         rows.push([
           "The student’s email address",
           "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
@@ -448,7 +457,7 @@ function contactRows(
         "Who the owner is",
         "RabbitNest has not checked that this is who they say they are.",
       ]);
-      if (placeholderContact(a.landlord_email, a.landlord_name))
+      if (placeholderContact(a.landlord_withdrawn_at))
         rows.push([
           "The owner’s email address",
           "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
@@ -1015,7 +1024,33 @@ export function ProfileSettings() {
           <label>
             Email address
             <input value={profile?.email || ""} disabled />
-            <small>Your account email is managed by Supabase Auth.</small>
+            {/* TASK 3's one hit, and it is adjacent to the question rather
+                than an answer to it: nothing else in the product offers the
+                placeholder to anybody AS A CONTACT. There is no mailto: in
+                this codebase and three tests pin its absence, no mailer of any
+                kind is installed, and the only email address that ever leaves
+                the database for another person's screen is the pair of fields
+                in my_appointments(), which is the card RN-LEAVING disclosed.
+                Every notification body carries a name and a POINTER, "their
+                name and email are on your appointments page", never an
+                address.
+
+                What this field does instead is misdescribe where the value
+                came from. Measured, not quoted: 012 writes public.profiles
+                and never touches auth.users, so after withdrawal this input
+                shows the placeholder while the address the person signs in
+                with is unchanged, and the panel lower down this same page
+                tells them in so many words that the same email address still
+                signs them in. The help text said that value was the account
+                email from Supabase Auth, which is the one thing it is not.
+                Keyed on withdrawn_at, which is on the person's own profile
+                row, is sent by the server and cannot be typed back by a
+                client. The unwithdrawn sentence is unchanged. */}
+            <small>
+              {profile?.withdrawn_at
+                ? "This is the placeholder RabbitNest shows in place of your email address, and nothing sent to it can arrive. The address you sign in with has not changed."
+                : "Your account email is managed by Supabase Auth."}
+            </small>
           </label>
           <label>
             Account type
