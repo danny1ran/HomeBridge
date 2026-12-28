@@ -383,6 +383,32 @@ const canComplete = (a: Appointment, profile: Profile | null) =>
     009 field being PRESENT rather than on its value, because a server that has
     not run 009 sends no landlord fields and must not be made to look like one
     that withdrew them. */
+/* A WITHDRAWN ACCOUNT'S ADDRESS IS NOT A MAILBOX, and until this round the
+   card presented it as one. Measured on the running stack: after the owner ran
+   012's procedure, the student's card still carried "Owner: Withdrawn account"
+   and "withdrawn-896d9b796117@withdrawn.invalid" above the row that says her
+   contact details are "Shown here until" a date a month away, with
+   landlord_contact_withdrawn still false. The mirror is exact: after the
+   student ran it, the owner's card carried hers the same way. 012 derives the
+   placeholder from the account's own id and ends it in @withdrawn.invalid,
+   which RFC 2606 reserves so that nothing can ever be delivered there.
+
+   008's fields are the wrong signal and were measured to be: a viewing's
+   contact window has nothing to do with an account leaving, so both of them
+   still said the details were current. The condition reads neither.
+
+   Keyed on the two values 012 writes, both of them, because either alone is
+   something a person could put in their own profile. That is still not a sound
+   signal and the sound one is profiles.withdrawn_at, which my_appointments()
+   does not return; ROUND-LEAVING.md proposes exposing it and this round did
+   not, because it is a migration and the round's instruction was to prefer
+   words. The cost of a false positive is one true sentence shown to somebody
+   who named themselves "Withdrawn account": nothing is hidden by it and no
+   control changes. */
+const placeholderContact = (email?: string | null, name?: string | null) =>
+  !!email &&
+  email.endsWith("@withdrawn.invalid") &&
+  name === "Withdrawn account";
 function contactRows(
   a: Appointment,
   profile: Profile | null,
@@ -394,6 +420,11 @@ function contactRows(
     if (a.student_name) {
       if (a.student_contact_until)
         rows.push(["The student’s details", until(a.student_contact_until)]);
+      if (placeholderContact(a.student_email, a.student_name))
+        rows.push([
+          "The student’s email address",
+          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+        ]);
     } else if (a.student_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([
         "The student’s details",
@@ -417,6 +448,11 @@ function contactRows(
         "Who the owner is",
         "RabbitNest has not checked that this is who they say they are.",
       ]);
+      if (placeholderContact(a.landlord_email, a.landlord_name))
+        rows.push([
+          "The owner’s email address",
+          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+        ]);
     } else if (a.landlord_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([
         "The owner’s details",
@@ -1019,7 +1055,7 @@ export function ProfileSettings() {
             never be written to. Everywhere RabbitNest showed your name, it
             shows that instead.
           </p>
-          <p>Before you do it, four things that are true afterwards.</p>
+          <p>Before you do it, six things that are true afterwards.</p>
           <ul>
             <li>
               Your bookings, your notices and your record stay exactly as they
@@ -1037,6 +1073,21 @@ export function ProfileSettings() {
               If you have a viewing still to come, it stands, and the other
               person sees &ldquo;Withdrawn account&rdquo; where your name was.
               Cancel it first if you would rather they knew who was coming.
+            </li>
+            <li>
+              The other person is shown the placeholder address where your
+              email address was, and nothing sent to a placeholder can arrive.
+              For a viewing that still stands, the messages on it are the only
+              way they can reach you, and you still get a notice for every one.
+              You also still see their name and email address, because the
+              viewing is still theirs as well as yours.
+            </li>
+            <li>
+              If you own listings, every one of them stays on RabbitNest
+              exactly as it is, addresses and all, and a student can still book
+              a viewing at one. Taking your name back is not taking your homes
+              off the site. Archive each listing first if that is what you
+              meant.
             </li>
             <li>
               Your own notes about what went wrong at a viewing are not changed.
