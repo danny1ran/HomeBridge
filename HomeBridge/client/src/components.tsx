@@ -201,7 +201,25 @@ export function Layout({ children }: { children: ReactNode }) {
             <h3>Explore</h3>
             <Link to="/map">Explore rentals</Link>
             <Link to="/browse">All homes as a list</Link>
-            <Link to="/map?tab=saved">Saved homes</Link>
+            {/* RN-STRUCTURE. "Saved homes" was one label on two routes: this
+                one, and /saved in DashboardNav and in the dashboard stat. A
+                signed-in student saw both words on one screen, pointing at two
+                pages drawing the same set (v7-pages.tsx reads savedIds, the
+                same ids /saved loads). The label moved and not the route,
+                because /saved is Protected role="student" and this link is in
+                a footer on every page, signed out included. /saved keeps the
+                bare name: it carries it on three surfaces to this one's two,
+                and coherent-names.test.ts already pins "/saved": "Saved homes"
+                as the browser tab. This names the view instead, which is the
+                footer's own pattern two lines up, where the same homes are
+                "Explore rentals" on the map and "All homes as a list", and it
+                borrows the header heart's word for the same route, so the two
+                surfaces pointing here now say the same thing. "Saved homes on
+                the map" was written first and measured at 375px: it wrapped,
+                taking the link from 28px to 45.19px and the Explore column
+                from 210.19px to 227.38px. This one is 28px, so the footer is
+                the height it was. */}
+            <Link to="/map?tab=saved">Saved on the map</Link>
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
             <Link to="/privacy">What RabbitNest shows about you</Link>

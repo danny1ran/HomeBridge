@@ -194,3 +194,88 @@ test("an empty appointments page does not tell a landlord to book a viewing", as
     ),
   );
 });
+
+// =============================================================================
+// Round RN-STRUCTURE. The structural half of the same defect.
+//
+// RN-COHERENCE fixed the naming half and said so: two pages are both headed
+// "Messages", two are both the settings, /settings is reachable from nothing,
+// and "Saved homes" is one label on two routes. Four rounds then listed those
+// four lines without taking any of them. Walking every route in main.tsx and
+// counting what links to each, two of the four turn out to be collisions
+// between a page a reader can reach and a page she cannot:
+//
+//   /settings is linked from nowhere in client/src, and /messages is linked
+//   from exactly one place, the Help & privacy card ON /settings. So the demo
+//   at /messages has no reachable door at all, and "two pages both called
+//   Messages" is a collision in the product's vocabulary rather than one a
+//   reader can walk into. RN-SPEAK recorded /messages as "still reachable from
+//   the Settings card", which is true of the card and false of the product.
+//
+//   The one of the four that a signed-in student really does see is "Saved
+//   homes": the word is in DashboardNav pointing at /saved and in the footer
+//   pointing at /map?tab=saved, on the same screen, and the two pages draw the
+//   same set of homes. The footer's label moved, because /saved carries the
+//   bare name on three surfaces (nav, dashboard stat, browser tab, the last of
+//   them pinned above) to the footer's one, and because the footer's own
+//   pattern already names the view: the same homes are "Explore rentals" on
+//   the map and "All homes as a list".
+//
+// Neither page was merged and neither was deleted. That is the owner's call
+// and it is proposed in make-it-work/ROUND-STRUCTURE.md, which also carries
+// the route map these assertions were counted from.
+// =============================================================================
+
+test("the two message pages do not answer to one name", async (t) => {
+  await t.test("the demo heads itself a demo", async () => {
+    const demo = uncommented(await src("messages-page.tsx"));
+    assert.match(demo, /<h1>Messages demo<\/h1>/);
+    assert.ok(
+      !/<h1>Messages<\/h1>/.test(demo),
+      "the demo is called Messages again",
+    );
+  });
+
+  await t.test("the real thread keeps the bare name", async () => {
+    // The thread is the reachable one, from the appointment card, so the name
+    // it already had is the one it keeps. If this fails the fix was applied
+    // backwards: the unreachable demo was left and the real page renamed.
+    const thread = uncommented(await src("thread-page.tsx"));
+    assert.match(thread, /<h1>Messages<\/h1>/);
+  });
+
+  await t.test(
+    "the browser tab and the one link to the demo say the same word",
+    async () => {
+      const main = uncommented(await src("main.tsx"));
+      assert.match(main, /"\/messages": "Messages demo",/);
+      const workspace = uncommented(await src("workspace-pages.tsx"));
+      assert.match(workspace, /Messages demo<ArrowUpRight/);
+    },
+  );
+});
+
+test("saved homes is one label on one route", async (t) => {
+  await t.test("the footer names the view and not the page", async () => {
+    const shell = uncommented(await src("components.tsx"));
+    assert.match(shell, /to="\/map\?tab=saved">Saved on the map</);
+    assert.ok(
+      !/to="\/map\?tab=saved">Saved homes</.test(shell),
+      "the footer claims the name /saved carries",
+    );
+  });
+
+  await t.test("the bare label points at one route only", async () => {
+    // Every link in client/src whose own text is exactly "Saved homes". The
+    // header's heart says "Saved", which is a different string and a different
+    // claim, and is deliberately left.
+    const files = await clientFiles();
+    const routes = new Set<string>();
+    for (const f of files)
+      for (const m of uncommented(await src(f)).matchAll(
+        /<(?:Nav)?Link[^>]*to="([^"]+)"[^>]*>Saved homes<\//g,
+      ))
+        routes.add(m[1]);
+    assert.deepEqual([...routes], ["/saved"]);
+  });
+});

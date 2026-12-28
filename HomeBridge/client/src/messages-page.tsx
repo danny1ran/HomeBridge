@@ -46,7 +46,20 @@ export function MessagesPage() {
 
   return <div className="page workspace-page rabbit-messages">
     <div className="messages-heading">
-      <h1>Messages</h1>
+      {/* RN-STRUCTURE. This heading and thread-page.tsx's both read
+          "Messages", for two different pages. RN-SPEAK named that collision
+          "the single clearest reason the coherence row does not move" and
+          corrected this page's banner and its meta description without
+          touching its name. The name moved here and not on the real thread
+          for two reasons, both counted: the thread is the route a reader can
+          reach, from the appointment card, and this one is reached only from
+          the card on /settings, which nothing in the product links to; and
+          this page already calls itself a demo on three surfaces (the tag
+          below, the banner under it, and main.tsx's description, "A demo of
+          the RabbitNest message view, with scripted replies") against the two
+          that called it Messages. The word added is the one the page had
+          already settled on. */}
+      <h1>Messages demo</h1>
       <Link className="button secondary" to="/browse">Browse rentals</Link>
     </div>
     <div className="inbox-layout" data-thread-open={mobileOpen}>

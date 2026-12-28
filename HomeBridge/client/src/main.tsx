@@ -88,7 +88,10 @@ function ScrollReset() {
       "/dashboard": "Your dashboard",
       "/bookings": "Appointments",
       "/saved": "Saved homes",
-      "/messages": "Messages",
+      // RN-STRUCTURE. The tab said "Messages" over the demo and "Messages
+      // about a viewing" over the real thread below. The demo's own heading,
+      // its tag and its description all now agree it is a demo.
+      "/messages": "Messages demo",
       "/settings": "Settings",
       "/notifications": "Notifications",
       "/profile": "Profile settings",
