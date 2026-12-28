@@ -2468,6 +2468,19 @@ select option {
 #main:focus {
   outline: none;
 }
+/* RN-DESIGN, and the only rule this round adds. The two confirm-in-place
+   steps, cancelling a viewing and booking one, now move focus to their own
+   question, because measured in Chrome at 375px the button that had focus was
+   unmounted and document.activeElement fell to <body>. Those questions are
+   landing places rather than controls, and Chrome paints its own orange ring
+   on a programmatically focused [tabindex="-1"], which is not a colour in this
+   product. They take the same treatment #main already has one rule above. The
+   3px #36b3a1 ring on the buttons themselves is untouched, and nothing here
+   introduces a colour, a variable or a font. */
+.appointment-actions > p[tabindex="-1"]:focus,
+.confirmation > h4[tabindex="-1"]:focus {
+  outline: none;
+}
 .mobile-nav-action {
   display: none !important;
 }

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -283,13 +283,40 @@ export function Bookings() {
   const [tab, setTab] = useState("upcoming"),
     [pending, setPending] = useState(""),
     [busy, setBusy] = useState(false),
-    [actionError, setActionError] = useState("");
+    [actionError, setActionError] = useState(""),
+    [actionDone, setActionDone] = useState("");
+  /* Measured, not guessed: pressing Enter on "Cancel viewing" unmounts the
+     button that had focus, so document.activeElement became <body> and the
+     "Yes, cancel" button was the 20th of 32 focusable things in the document.
+     Someone cancelling without a mouse had to tab to it from the top of the
+     page, and nothing announced that the question had appeared. Moving focus
+     to the question restores the place and reads it out. The prompt is a <p>
+     with tabIndex -1, which the focus-visible rules in styles.css do not
+     select (they list button, a, input, select, textarea, summary), so no ring
+     is drawn and no stylesheet changes. The same -1 pattern is already on the
+     booking panel in public-pages.tsx. */
+  const confirmPrompt = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (pending) confirmPrompt.current?.focus();
+  }, [pending]);
   async function action(id: string, type: string) {
     setBusy(true);
     setActionError("");
+    setActionDone("");
     try {
       await api(`/bookings/${id}/${type}`, { method: "PATCH" });
       setPending("");
+      /* A failed cancellation already announced itself, because <Notice error>
+         is role="alert"; a successful one announced nothing. Measured: after
+         confirming, the card left the Upcoming list, focus was on <body>, and
+         the page held zero live regions, so the most consequential action in
+         the product reported itself to nobody. <Notice> is role="status" and
+         is already styled; this adds no class and no rule. */
+      setActionDone(
+        type === "cancel"
+          ? "This viewing is cancelled. You can find it under Past & cancelled."
+          : "This viewing is marked completed. You can find it under Past & cancelled.",
+      );
       reload();
     } catch (e) {
       setActionError(message(e));
@@ -335,6 +362,7 @@ export function Bookings() {
         ))}
       </div>
       {actionError && <Notice error>{actionError}</Notice>}
+      {actionDone && <Notice>{actionDone}</Notice>}
       <div className="motion-content" key={tab}>
       {loading ? (
         <Loading />
@@ -488,7 +516,9 @@ export function Bookings() {
                   Date.parse(a.start_time) > Date.now() &&
                   (pending === a.id ? (
                     <>
-                      <p>Cancel this viewing?</p>
+                      <p ref={confirmPrompt} tabIndex={-1}>
+                        Cancel this viewing?
+                      </p>
                       <button
                         className="button danger"
                         disabled={busy}

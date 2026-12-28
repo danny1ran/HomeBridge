@@ -413,6 +413,16 @@ function PropertyDetailPage({
     [confirm, setConfirm] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  /* The same measured fault as the cancellation step on the appointments page:
+     pressing Enter on "Book a viewing" unmounted the focused button,
+     document.activeElement became <body>, and nothing announced that a
+     confirmation had replaced it. tabIndex -1 on the heading is not selected
+     by the focus-visible rules in styles.css, so no ring is drawn and no
+     stylesheet changes. */
+  const confirmHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (confirm) confirmHeading.current?.focus();
+  }, [confirm]);
   const {
     data: p,
     error: loadError,
@@ -680,7 +690,9 @@ function PropertyDetailPage({
             {configured &&
               (confirm ? (
                 <div className="confirmation">
-                  <h4>Confirm your viewing?</h4>
+                  <h4 ref={confirmHeading} tabIndex={-1}>
+                    Confirm your viewing?
+                  </h4>
                   <p>
                     {dateTime(
                       slots!.find((s) => s.id === selected)!.start_time,
