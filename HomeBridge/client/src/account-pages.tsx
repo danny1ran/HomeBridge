@@ -370,8 +370,27 @@ export function Bookings() {
                   )}
                 {profile?.role === "landlord" &&
                   (a.student_name ? (
-                    <p>
-                      Student: {a.student_name} · {a.student_email}
+                    <>
+                      <p>
+                        Student: {a.student_name} · {a.student_email}
+                      </p>
+                      {a.student_contact_until && (
+                        <p className="muted">
+                          Their name and email stay on this page until{" "}
+                          {dateTime(
+                            a.student_contact_until,
+                            profile!.preferred_timezone,
+                          )}
+                          , 30 days after the viewing ends. RabbitNest stops
+                          showing them to you after that.
+                        </p>
+                      )}
+                    </>
+                  ) : a.student_contact_withdrawn_reason ===
+                    "retention_elapsed" ? (
+                    <p className="muted">
+                      RabbitNest stopped showing you the student&rsquo;s name
+                      and email 30 days after this viewing ended.
                     </p>
                   ) : (
                     <p className="muted">
@@ -385,6 +404,15 @@ export function Bookings() {
                     this listing.
                   </p>
                 )}
+                {profile?.role === "student" &&
+                  a.student_contact_withdrawn_reason ===
+                    "retention_elapsed" && (
+                    <p className="muted">
+                      The owner can no longer see your name and email.
+                      RabbitNest stopped showing them 30 days after this
+                      viewing ended.
+                    </p>
+                  )}
                 {a.status === "cancelled" && a.cancelled_by && (
                   <p className="muted">
                     {a.cancelled_by === profile?.id

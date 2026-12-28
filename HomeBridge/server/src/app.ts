@@ -20,6 +20,7 @@ import {
   slotSchema,
   uuid,
 } from "../../shared/validation.js";
+import { sniffImageType } from "../../shared/image-sniff.js";
 type AuthRequest = Request & { db: SupabaseClient; user: User };
 class HttpError extends Error {
   constructor(
@@ -33,6 +34,19 @@ class HttpError extends Error {
 // something that is not it. Nothing the reader types can change this.
 const UNREACHABLE =
   "RabbitNest cannot reach its database at the moment. This is a problem at our end, not with anything you entered. Please try again shortly.";
+// Said when the uploaded file's own first bytes are not one of the three image
+// types the bucket takes. The reader is told what the file really is in the
+// only terms that help: it is not one of the three.
+const NOT_AN_IMAGE =
+  "That file is not a JPEG, PNG or WebP image. RabbitNest read its first bytes rather than trusting its name, and they do not match any of the three. It has been removed and no listing shows it.";
+// Said when the same check refused the file but the bucket would not give it
+// up. Removing an object needs a select policy on storage.objects that 001
+// never wrote, so on a database older than 008 every remove() silently deletes
+// nothing, including the one behind DELETE /api/images/:id. The listing is
+// still safe: the row that would put the file on it was refused. The file is
+// not gone, and saying otherwise would be a lie.
+const NOT_AN_IMAGE_KEPT =
+  "That file is not a JPEG, PNG or WebP image. RabbitNest read its first bytes rather than trusting its name, and they do not match any of the three, so no listing shows it. The file could not be removed from storage: whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
 // Said when the database has no latitude and longitude columns, so it is
 // older than supabase/migrations/003_coordinates.sql.
 const MISSING_COORDINATES =
@@ -269,12 +283,60 @@ export function createApp(config: {
       .parse(req.body);
     if (
       !storage_path.startsWith(`${r.user.id}/${p}/`) ||
-      storage_path.includes("..")
+      storage_path.includes("..") ||
+      // Only the characters a path this product builds can contain. The three
+      // checks together mean the URL below is the configured storage host and
+      // one of this landlord's own folders, and nothing else.
+      !/^[A-Za-z0-9/._-]+$/.test(storage_path)
     )
       throw new HttpError(403, "Invalid image path.");
     const { data } = r.db.storage
       .from("property-images")
       .getPublicUrl(storage_path);
+    // Read the file's own first bytes before the row that puts it on a listing
+    // exists. shared/image-sniff.ts runs in the browser too, but that copy is
+    // on the uploader's machine and so is not a boundary: it stops the file
+    // that is wrong by accident and nothing else. This copy runs here, where
+    // the uploader has no say, and it is what the row depends on.
+    //
+    // What it closes and what it does not. It closes the only path by which a
+    // file reaches a listing: no row, no listing, whatever the bytes are. It
+    // does NOT stop someone writing their own client against the anon key,
+    // uploading to the bucket and never calling this route at all. That object
+    // is then publicly readable at its URL and attached to nothing, and
+    // closing it needs a rule inside storage that this product has no place to
+    // put: there is no service-role key and no edge function. Stated plainly
+    // rather than claimed shut.
+    let head: Uint8Array;
+    try {
+      const probe = await fetch(data.publicUrl, {
+        headers: { Range: "bytes=0-15" },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!probe.ok) throw new Error(String(probe.status));
+      head = new Uint8Array((await probe.arrayBuffer()).slice(0, 16));
+    } catch {
+      // Fail closed. An unreadable file is not a checked one, and the row must
+      // not be written on the strength of a check that did not happen.
+      throw new HttpError(503, UNREACHABLE);
+    }
+    if (!sniffImageType(head)) {
+      // Whether this works depends on the database, so the reader is told
+      // which of the two happened rather than the more flattering one.
+      //
+      // Judged on data and not on error, which is the whole trap: measured
+      // against a real Supabase, remove() on a file row-level security hides
+      // answers { data: [], error: null }. It reports success having deleted
+      // nothing. The rows it did delete come back in data, so an empty data is
+      // the only honest signal that the file is still there.
+      const removed = await r.db.storage
+        .from("property-images")
+        .remove([storage_path]);
+      throw new HttpError(
+        400,
+        removed.data?.length ? NOT_AN_IMAGE : NOT_AN_IMAGE_KEPT,
+      );
+    }
     res
       .status(201)
       .json(

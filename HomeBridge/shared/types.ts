@@ -45,13 +45,24 @@ export interface Appointment extends Slot {
   // quietly swapped in. Absent on a server that has not run 004.
   current_title?: string;
   current_address?: string;
-  // The landlord is shown these while the viewing stands and never again once
-  // it is called off, so both are null on a cancelled booking when the reader
-  // is the landlord. A student always sees their own. Absent on a server that
-  // has not run 007, where the fields were always present for both parties.
+  // The landlord is shown these while the viewing is coming up and for 30 days
+  // after its slot ended, and never again: both are null to him on a cancelled
+  // booking, and on one whose slot ended more than 30 days ago whatever its
+  // status says. A student always sees their own, in every state and for ever.
+  // Absent on a server that has not run 007, where the fields were always
+  // present for both parties.
   student_name: string | null;
   student_email: string | null;
+  // Describes the landlord's access and not the reader's, so a student sees it
+  // true on her own cancelled booking and still reads her own name below it.
   student_contact_withdrawn?: boolean;
+  // Why, so the product can say which of the two happened rather than guess.
+  // 'cancelled' wins when both are true: it is the one the student acted on.
+  // Absent on a server that has not run 008.
+  student_contact_withdrawn_reason?: "cancelled" | "retention_elapsed" | null;
+  // When the window closes, or null once it has and on a cancelled booking,
+  // where there is no window. Absent on a server that has not run 008.
+  student_contact_until?: string | null;
   cancelled_by?: string | null;
   cancelled_at?: string | null;
 }
