@@ -273,6 +273,123 @@ export function Dashboard() {
     </div>
   );
 }
+/* THREE TIERS ON THE APPOINTMENT CARD, and why the flat stack was wrong.
+
+   Measured at 375px on 28 December 2026, against a local Supabase with 008,
+   009 and 010 applied: the cancelled card was 7 blocks and 355px tall, and its
+   last three paragraphs carried three different kinds of fact in identical
+   type. "Identical" is not a figure of speech, and it is worse than the round
+   that found it said. `.appointment-card p` in styles.css already paints EVERY
+   paragraph in the card `var(--muted)` at 12px, and it outranks `.muted`, so
+   the class marks nothing: the withdrawal notes, the times and the address all
+   render rgb(73,91,106) 12px weight 400. Below the title the card had no quiet
+   tier at all, so there was nowhere to demote anything to.
+
+   The stack is therefore split by what a sentence is FOR, not by the round
+   that added it. What happened goes beside the status pill, because it is what
+   a person opens this page to find out and it was last. Who and when stay in
+   the middle, unchanged. What the product is doing with the two people's
+   details goes last, in one list, in a tier that is now visibly quieter.
+
+   Every sentence below was re-checked against migrations 008, 009 and 010 and
+   not against the wording it replaces. None of them promises more than the SQL
+   does. "RabbitNest has not checked that this is who they say they are" is
+   carried word for word out of a 48-word paragraph and given a row of its own,
+   which makes it louder than it was, not friendlier. */
+
+/** Tier 1: the thing a person opens the page to find out. Empty unless the
+    booking was cancelled, because on a confirmed or completed one the status
+    pill beside it already says what happened and inventing a sentence for it
+    would be writing copy nobody measured a need for. */
+function whatHappened(a: Appointment, profile: Profile | null) {
+  if (a.status !== "cancelled" || !a.cancelled_by) return "";
+  const who =
+    a.cancelled_by === profile?.id
+      ? "You called this viewing off"
+      : profile?.role === "landlord"
+        ? "The student called this viewing off"
+        : "The owner called this viewing off";
+  return a.cancelled_at
+    ? `${who} on ${dateOnly(a.cancelled_at, profile!.preferred_timezone)}.`
+    : `${who}.`;
+}
+
+/** The two controls the card can carry, named once so the wrapper that draws
+    a border around them can ask whether there are any. */
+const canCancel = (a: Appointment) =>
+  a.status === "confirmed" && Date.parse(a.start_time) > Date.now();
+const canComplete = (a: Appointment, profile: Profile | null) =>
+  profile?.role === "landlord" &&
+  a.status === "confirmed" &&
+  Date.parse(a.end_time) <= Date.now();
+
+/** Tier 3: what RabbitNest is doing with the details, as term and detail pairs
+    for one <dl>. Pulled out of the JSX so the wording can be asserted against
+    the migrations in a test without a DOM. The guards are the ones that were
+    already in the markup, to the character: the owner rows are keyed on the
+    009 field being PRESENT rather than on its value, because a server that has
+    not run 009 sends no landlord fields and must not be made to look like one
+    that withdrew them. */
+function contactRows(
+  a: Appointment,
+  profile: Profile | null,
+): [string, string][] {
+  const rows: [string, string][] = [];
+  const until = (v: string) =>
+    `Shown here until ${dateTime(v, profile!.preferred_timezone)}, 30 days after the viewing ends.`;
+  if (profile?.role === "landlord") {
+    if (a.student_name) {
+      if (a.student_contact_until)
+        rows.push(["The student’s details", until(a.student_contact_until)]);
+    } else if (a.student_contact_withdrawn_reason === "retention_elapsed") {
+      rows.push([
+        "The student’s details",
+        "RabbitNest stopped showing you their name and email 30 days after this viewing ended.",
+      ]);
+    } else {
+      rows.push([
+        "The student’s details",
+        "Withdrawn when this viewing was cancelled.",
+      ]);
+    }
+  }
+  if (profile?.role === "student" && "landlord_contact_withdrawn" in a) {
+    if (a.landlord_name) {
+      if (a.landlord_contact_until)
+        rows.push([
+          "The owner’s details",
+          until(a.landlord_contact_until),
+        ]);
+      rows.push([
+        "Who the owner is",
+        "RabbitNest has not checked that this is who they say they are.",
+      ]);
+    } else if (a.landlord_contact_withdrawn_reason === "retention_elapsed") {
+      rows.push([
+        "The owner’s details",
+        "RabbitNest stopped showing you their name and email 30 days after this viewing ended.",
+      ]);
+    } else {
+      rows.push([
+        "The owner’s details",
+        "Withdrawn when this viewing was cancelled.",
+      ]);
+    }
+  }
+  if (profile?.role === "student") {
+    if (a.status === "cancelled")
+      rows.push([
+        "Your details",
+        "No longer shown to the owner of this listing.",
+      ]);
+    else if (a.student_contact_withdrawn_reason === "retention_elapsed")
+      rows.push([
+        "Your details",
+        "RabbitNest stopped showing the owner your name and email 30 days after this viewing ended.",
+      ]);
+  }
+  return rows;
+}
 export function Bookings() {
   const { profile } = useAuth();
   const [params] = useSearchParams();
@@ -376,7 +493,10 @@ export function Bookings() {
                 {a.viewing_type === "virtual" ? <Video /> : <MapPin />}
               </div>
               <div className="appointment-info">
-                <span className={`tag ${a.status}`}>{a.status}</span>
+                <p>
+                  <span className={`tag ${a.status}`}>{a.status}</span>{" "}
+                  {whatHappened(a, profile)}
+                </p>
                 <h3>
                   <Link to={`/properties/${a.property_id}`}>{a.title}</Link>
                 </h3>
@@ -396,102 +516,41 @@ export function Bookings() {
                         : "The owner has edited this listing since you booked. Your appointment is for the home as described above."}
                     </p>
                   )}
-                {profile?.role === "landlord" &&
-                  (a.student_name ? (
-                    <>
-                      <p>
-                        Student: {a.student_name} · {a.student_email}
-                      </p>
-                      {a.student_contact_until && (
-                        <p className="muted">
-                          Their name and email stay on this page until{" "}
-                          {dateTime(
-                            a.student_contact_until,
-                            profile!.preferred_timezone,
-                          )}
-                          , 30 days after the viewing ends. RabbitNest stops
-                          showing them to you after that.
-                        </p>
-                      )}
-                    </>
-                  ) : a.student_contact_withdrawn_reason ===
-                    "retention_elapsed" ? (
-                    <p className="muted">
-                      RabbitNest stopped showing you the student&rsquo;s name
-                      and email 30 days after this viewing ended.
-                    </p>
-                  ) : (
-                    <p className="muted">
-                      The student&rsquo;s name and email were withdrawn when
-                      this viewing was cancelled.
-                    </p>
-                  ))}
-                {/* The mirror of the block above, and the thing four rounds
-                    left out: she is being sent to an address to meet a person,
-                    and until now the product told her only the address. Same
-                    clause, same clock, same wording, so the two sides can be
-                    read against each other. Guarded on the key being present
-                    rather than on its value, because a server that has not run
-                    009 sends no landlord fields at all and must not be made to
-                    look like one that withdrew them. */}
-                {profile?.role === "student" &&
-                  "landlord_contact_withdrawn" in a &&
-                  (a.landlord_name ? (
-                    <>
-                      <p>
-                        Owner: {a.landlord_name} · {a.landlord_email}
-                      </p>
-                      {a.landlord_contact_until && (
-                        <p className="muted">
-                          Their name and email stay on this page until{" "}
-                          {dateTime(
-                            a.landlord_contact_until,
-                            profile!.preferred_timezone,
-                          )}
-                          , 30 days after the viewing ends. RabbitNest stops
-                          showing them to you after that, and RabbitNest has not
-                          checked that this is who they say they are.
-                        </p>
-                      )}
-                    </>
-                  ) : a.landlord_contact_withdrawn_reason ===
-                    "retention_elapsed" ? (
-                    <p className="muted">
-                      RabbitNest stopped showing you the owner&rsquo;s name and
-                      email 30 days after this viewing ended.
-                    </p>
-                  ) : (
-                    <p className="muted">
-                      The owner&rsquo;s name and email were withdrawn when this
-                      viewing was cancelled.
-                    </p>
-                  ))}
-                {a.status === "cancelled" && profile?.role === "student" && (
-                  <p className="muted">
-                    Your name and email are no longer shown to the owner of
-                    this listing.
+                {profile?.role === "landlord" && a.student_name && (
+                  <p className="appointment-contact">
+                    Student: {a.student_name}
+                    <br />
+                    {a.student_email}
                   </p>
                 )}
+                {/* The mirror of the block above, and the thing four rounds
+                    left out: she is being sent to an address to meet a person,
+                    and until now the product told her only the address. Guarded
+                    on the key being present rather than on its value, because a
+                    server that has not run 009 sends no landlord fields at all
+                    and must not be made to look like one that withdrew them.
+                    The name and the email address go on separate lines:
+                    measured at 375px, a 54-character email painted 316px of
+                    text inside a 289px paragraph, because nothing on this card
+                    set overflow-wrap. */}
                 {profile?.role === "student" &&
-                  a.student_contact_withdrawn_reason ===
-                    "retention_elapsed" && (
-                    <p className="muted">
-                      The owner can no longer see your name and email.
-                      RabbitNest stopped showing them 30 days after this
-                      viewing ended.
+                  "landlord_contact_withdrawn" in a &&
+                  a.landlord_name && (
+                    <p className="appointment-contact">
+                      Owner: {a.landlord_name}
+                      <br />
+                      {a.landlord_email}
                     </p>
                   )}
-                {a.status === "cancelled" && a.cancelled_by && (
-                  <p className="muted">
-                    {a.cancelled_by === profile?.id
-                      ? "You called this viewing off"
-                      : profile?.role === "landlord"
-                        ? "The student called this viewing off"
-                        : "The owner called this viewing off"}
-                    {a.cancelled_at
-                      ? ` on ${dateOnly(a.cancelled_at, profile!.preferred_timezone)}.`
-                      : "."}
-                  </p>
+                {contactRows(a, profile).length > 0 && (
+                  <dl className="appointment-details">
+                    {contactRows(a, profile).map(([term, detail]) => (
+                      <div key={term}>
+                        <dt>{term}</dt>
+                        <dd>{detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
                 {a.meeting_url && a.status !== "cancelled" && (
                   <a
@@ -511,9 +570,14 @@ export function Bookings() {
                     </p>
                   )}
               </div>
+              {/* Rendered only when it holds a control. On a phone
+                  .appointment-actions carries a border-top, so on every past or
+                  cancelled card it drew a hairline under an empty box: visible
+                  in copy-evidence/02 before this round touched anything, and it
+                  is the 21px the quiet tier below needed. */}
+              {(canCancel(a) || canComplete(a, profile)) && (
               <div className="appointment-actions">
-                {a.status === "confirmed" &&
-                  Date.parse(a.start_time) > Date.now() &&
+                {canCancel(a) &&
                   (pending === a.id ? (
                     <>
                       <p ref={confirmPrompt} tabIndex={-1}>
@@ -542,9 +606,7 @@ export function Bookings() {
                       Cancel viewing
                     </button>
                   ))}
-                {profile?.role === "landlord" &&
-                  a.status === "confirmed" &&
-                  Date.parse(a.end_time) <= Date.now() && (
+                {canComplete(a, profile) && (
                     <button
                       className="button"
                       disabled={busy}
@@ -554,6 +616,7 @@ export function Bookings() {
                     </button>
                   )}
               </div>
+              )}
             </article>
           ))}
         </div>

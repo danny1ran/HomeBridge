@@ -588,7 +588,23 @@ function PropertyDetailPage({
                 </span>
                 <div>
                   <p className="eyebrow">KNOW WHO YOU RENT FROM</p>
-                  <h3 id="owner-ratings-title">Owner ratings</h3>
+                  {/* "Owner ratings" was Danny's heading and it named something
+                      this product does not have: there is no review system, no
+                      rating of any kind is stored, and nobody is verified. What
+                      sits under it is a first name, the month the account was
+                      made and a count of live listings. A student reading
+                      "Owner ratings" on a page that then says RabbitNest has
+                      checked nothing is being promised reputation data that
+                      does not exist, which is the one thing a page about a
+                      stranger must not do. The new heading says exactly what
+                      the three rows are: facts RabbitNest holds, not judgements
+                      anyone has made. His eyebrow above is left alone and is
+                      reported instead: it promises more than three rows can
+                      keep, but it is a claim about the page's purpose rather
+                      than a label on data, and one copy change at a time. */}
+                  <h3 id="owner-ratings-title">
+                    What RabbitNest knows about this owner
+                  </h3>
                 </div>
               </div>
               {/* The eyebrow above has promised this since the listing page was

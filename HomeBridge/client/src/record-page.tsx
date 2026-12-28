@@ -83,7 +83,18 @@ export function RecordPage() {
             Bookings, cancellations, completed viewings and the moments contact
             details stopped being shown. Only you can read this, and nobody,
             including you, can change or remove an entry. It holds no names and
-            no email addresses.{" "}
+            no email addresses.
+          </p>
+          {/* The link used to sit at the end of the sentence above, with one
+              space before it, so it read as a continuation of "It holds no
+              names and no email addresses" rather than as somewhere to go. Its
+              own line now. The one class it needs exists because
+              `.section-heading p:not(.eyebrow)` sets margin-bottom: 0 and the
+              reset sets margin-top: 0, so measured, the link's box began at the
+              exact pixel the paragraph's ended: 427.47 to 427.47. The rule is a
+              single margin, and 13px is the value the owner already uses under
+              .section-heading .eyebrow. */}
+          <p className="record-intro-link">
             <Link className="text-link" to="/privacy">
               What RabbitNest shows about you
             </Link>

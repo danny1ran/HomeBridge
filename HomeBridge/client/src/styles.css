@@ -1542,6 +1542,44 @@ footer {
   align-items: start;
   gap: 8px;
 }
+/* Tier 3 of the appointment card: what RabbitNest is doing with the two
+   people's details. Every declaration is copied from .owner-rating-categories,
+   the dt/dd block the listing page already uses for facts about an owner. No
+   new colour, no new variable, no new font, no new value that was not already
+   in this file. It has to exist because .muted is a no-op inside this card:
+   `.appointment-card p` above already paints every paragraph var(--muted) and
+   outranks .muted, so until now there was no quieter tier to demote anything
+   to. The dt inherits the card's ink and the dd is var(--muted), which is the
+   same loud/quiet pair the listing page draws. The rule is on the top of each
+   row rather than the bottom, because .appointment-actions already draws a
+   border-top under the card on a phone and two hairlines met there. */
+.appointment-details {
+  margin: 10px 0 0;
+}
+.appointment-details > div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.appointment-details dd {
+  margin: 0;
+  color: var(--muted);
+}
+/* Measured at 375px: a 54-character email address paints 316px of text inside
+   a 289px paragraph and spills past the card. The owner's own stylesheets
+   answer that with overflow-wrap: anywhere in six places; this is the
+   seventh. */
+.appointment-contact {
+  overflow-wrap: anywhere;
+}
+/* /record: the link to /privacy sits under the intro sentence instead of
+   running on from it. `.section-heading p:not(.eyebrow)` zeroes the bottom
+   margin and the reset zeroes the top, so without this the two boxes met at
+   the same pixel. 13px is the gap the owner already uses under
+   .section-heading .eyebrow. */
+.record-intro-link {
+  margin-top: 13px;
+}
 .tabs {
   display: flex;
   gap: 15px;
