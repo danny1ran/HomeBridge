@@ -79,6 +79,31 @@ const IMAGE_URL_NOT_HTTPS =
 // older than supabase/migrations/003_coordinates.sql.
 const MISSING_COORDINATES =
   "RabbitNest cannot save listings yet: its database is missing the map pin columns. Whoever runs this site needs to apply supabase/migrations/003_coordinates.sql. This is a problem at our end, not with anything you entered.";
+// Said for every other column PostgREST cannot find, and it is the same fault
+// as MISSING_COORDINATES with a different column in it. The map pin got its own
+// sentence because the file to apply can be named exactly; for any other column
+// the file cannot be named from here, so this says to apply them all.
+//
+// Measured on a database missing supabase/migrations/005_owner_ads.sql, which
+// is a database anybody gets by following this repository's own installation
+// instructions, because neither README.md nor START-HERE.md has ever listed
+// that file. A landlord pressing Publish on his first listing gets
+//
+//   {"code":"PGRST204","details":null,"hint":null,"message":"Could not find
+//    the 'kijiji_url' column of 'properties' in the schema cache"}
+//
+// because the create form sends both ad links on every listing, as null when
+// empty, and PostgREST refuses a column it does not have whatever the value is.
+// Until this sentence existed that fell through to the generic 400 and told him
+// to check entries that were correct and that he could not change.
+//
+// The column is named because whoever runs the site needs the one fact that
+// helps. It is lifted out of PostgREST's sentence by pattern and not passed
+// through whole, so only a column name can ever reach the page.
+const missingColumn = (message: string) => {
+  const named = /'([A-Za-z0-9_]+)' column/.exec(message)?.[1];
+  return `RabbitNest cannot save or load this yet: its database is missing ${named ? `the ${named} column` : "a column"} that this site asks for. Whoever runs this site needs to apply every file in supabase/migrations once each, in order. This is a problem at our end, not with anything you entered.`;
+};
 // Said when the file store answered and refused. DELETE /api/images/:id asks
 // the bucket before it touches the row, and both of those calls come back
 // through this function, so a refusal from storage is read here by a function
@@ -142,12 +167,25 @@ export function result<T>(r: {
     // they cannot fix.
     if (!e.code) throw new HttpError(503, UNREACHABLE);
     // PostgREST answers PGRST204 when the request names a column the database
-    // does not have. For the map pin that means 003_coordinates.sql was never
-    // applied, and until it is, no listing can be saved at all, because every
-    // insert carries the pin. Say which file is missing: the reader cannot fix
-    // their entries, and whoever runs the site needs the one fact that helps.
-    if (e.code === "PGRST204" && /latitude|longitude/.test(e.message))
-      throw new HttpError(503, MISSING_COORDINATES);
+    // does not have. That is a migration this install has not applied, and it
+    // is never anything the reader typed: no form on this site can name a
+    // column, so a 400 asking them to check their entries is false about whose
+    // fault it is and gives them nothing they can act on. So every PGRST204 is
+    // 503 and "a problem at our end", whichever column it is.
+    //
+    // This was scoped to latitude and longitude, and a database missing any
+    // other column fell through to the generic 400 at the bottom of this
+    // function. That is how a landlord on a stock install was told to check
+    // correct entries when the real cause was a missing kijiji_url column. The
+    // map pin keeps its own sentence because its migration can be named
+    // exactly; see missingColumn above for the rest.
+    if (e.code === "PGRST204")
+      throw new HttpError(
+        503,
+        /latitude|longitude/.test(e.message)
+          ? MISSING_COORDINATES
+          : missingColumn(e.message),
+      );
     // A check constraint rejected a value. Postgres names the constraint it
     // tripped over, which tells the caller nothing, so say what the rule is
     // where the form cannot state it first.

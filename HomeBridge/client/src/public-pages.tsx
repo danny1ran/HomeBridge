@@ -796,7 +796,7 @@ export function About() {
   return (
     <div className="v7-page v7-about">
       <EditorialHero label="About RabbitNest" title="Find your student rental before you arrive.">
-        <p>Compare homes near Ontario campuses, meet the landlord, and choose a viewing time in your own time zone.</p>
+        Compare homes near Ontario campuses, meet the landlord, and choose a viewing time in your own time zone.
       </EditorialHero>
       <div className="v7-editorial-content">
         <section className="v7-about-story" aria-labelledby="about-purpose">
