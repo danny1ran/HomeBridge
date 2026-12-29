@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { signupEmailIssue } from "./signup-email";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -31,12 +32,49 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const [error, setError] = useState(""),
     [success, setSuccess] = useState(""),
     [busy, setBusy] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [retryAt, setRetryAt] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  const seconds = Math.max(0, Math.ceil((retryAt - now) / 1000));
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= retryAt) setRetryAt(0);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
+  function cooldown() {
+    const time = Date.now();
+    setNow(time);
+    setRetryAt(time + 60000);
+  }
+  async function resend() {
+    if (!supabase || !pendingEmail || busy || seconds) return;
+    setBusy(true);
+    setError("");
+    setSuccess("");
+    cooldown();
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup", email: pendingEmail,
+        options: { emailRedirectTo: location.origin + "/dashboard" },
+      });
+      if (error) throw error;
+      setSuccess("Request received. Check your inbox and spam folder for the latest link.");
+    } catch (e) {
+      setError(signupEmailIssue(e) ?? message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   const next = params.get("next");
   const landlord = register && params.get("role") === "landlord";
   const safeNext =
     next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || (register && seconds)) return;
     if (!supabase) {
       setError(
         "Supabase setup is required before creating accounts. Follow README.md in the source project.",
@@ -50,7 +88,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     try {
       if (register) {
         const { data, error } = await supabase.auth.signUp({
-          email: String(f.get("email")),
+          email: String(f.get("email")).trim(),
           password: String(f.get("password")),
           options: {
             data: { full_name: f.get("full_name"), role: f.get("role") },
@@ -59,18 +97,26 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         });
         if (error) throw error;
         if (data.session) navigate(safeNext);
-        else
-          setSuccess("Check your email to confirm your account, then log in.");
+        else {
+          setPendingEmail(String(f.get("email")).trim());
+          cooldown();
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email: String(f.get("email")),
+          email: String(f.get("email")).trim(),
           password: String(f.get("password")),
         });
+        if (error?.code === "email_not_confirmed") {
+          setPendingEmail(String(f.get("email")).trim());
+          return;
+        }
         if (error) throw error;
         navigate(safeNext);
       }
     } catch (e) {
-      setError(message(e));
+      const issue = register ? signupEmailIssue(e) : null;
+      if (issue && (e as {status?: number})?.status === 429) cooldown();
+      setError(issue ?? message(e));
     } finally {
       setBusy(false);
     }
@@ -99,10 +145,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {landlord ? "Create a landlord account." : register ? "Create your RabbitNest account." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
+          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? "Create your RabbitNest account." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
         </h2>
         <p className="muted">
-          {landlord ? "Get ready to publish your listing and offer viewings." : register
+          {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : register
             ? "Your housing search starts with a connection."
             : "Log in to your homes, viewings, and next steps."}
         </p>
@@ -112,6 +158,19 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             <Link to="/map">Browse student rentals</Link> to explore the homes.
           </Notice>
         )}
+        {pendingEmail ? (
+          <section className="form-stack" aria-label="Confirm your email">
+            <Notice>Check {pendingEmail} for a link to confirm your account. Check your spam folder too.</Notice>
+            {error && <Notice error>{error}</Notice>}
+            {success && <Notice>{success}</Notice>}
+            <button type="button" className="button full" disabled={busy || seconds > 0} onClick={resend}>
+              {busy ? "Sending…" : seconds ? `Resend available in ${seconds}s` : "Resend confirmation email"}
+            </button>
+            <button type="button" disabled={busy} onClick={() => {
+              setPendingEmail(""); setError(""); setSuccess("");
+            }}>Use a different address</button>
+          </section>
+        ) : (
         <form className="form-stack" onSubmit={submit}>
           {register && (
             <>
@@ -157,12 +216,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             {register && <small>Use at least 8 characters.</small>}
           </label>
           {error && <Notice error>{error}</Notice>}
-          {success && <Notice>{success}</Notice>}
-          <button className="button full" disabled={busy || !configured}>
-            {busy ? "Please wait…" : register ? "Create account" : "Log in"}
+          <button className="button full" disabled={busy || !configured || (register && seconds > 0)}>
+            {busy ? "Please wait…" : register && seconds ? `Try again in ${seconds}s` : register ? "Create account" : "Log in"}
             <ArrowRight size={17} />
           </button>
-        </form>
+        </form>)}
         {!register && <p className="auth-switch"><Link to="/forgot-password">Forgot your password?</Link></p>}
         <p className="auth-switch">
           {register ? "Already have an account?" : "New to RabbitNest?"}{" "}

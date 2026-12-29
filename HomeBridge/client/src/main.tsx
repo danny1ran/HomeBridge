@@ -145,7 +145,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/safety" element={<Safety />} />
               <Route path="/login" element={<AuthPage />} />
-              <Route path="/register" element={<AuthPage register />} />
+              <Route path="/register" element={<AuthPage key="register" register />} />
               <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
               <Route path="/reset-password" element={<PasswordRecoveryPage reset />} />
               <Route
