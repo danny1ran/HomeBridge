@@ -61,13 +61,27 @@ const NOT_AN_IMAGE_KEPT =
 // will not do is call it one when it did not happen.
 const PHOTO_FILE_KEPT =
   "That photo is still on your listing. The file itself could not be removed from storage, and RabbitNest will not take a photograph off a listing while its file can still be opened by anyone holding the address, so nothing was changed and you can press Remove again. Whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
+// Said when 001's https-only check refuses a photograph row. Measured on an
+// http install: PostgREST answers
+//
+//   {"code":"23514","details":null,"hint":null,"message":"new row for relation
+//    \"property_images\" violates check constraint
+//    \"property_images_image_url_check\""}
+//
+// and until this line the reader got the 23514 fallback, "One of these values
+// is outside the range this field allows", about a photograph they chose, for a
+// rule that is about the site's own address and that they cannot do anything
+// at all about. The check itself is the owner's line in 001 and is not touched
+// here: only what a person is told when it fires.
+const IMAGE_URL_NOT_HTTPS =
+  "RabbitNest could not put that photograph on your listing. This database only accepts photograph addresses that begin with https, and this site is serving its files over http. Nothing was added to your listing and nothing you already had was changed. Whoever runs this site needs to serve it over https.";
 // Said when the database has no latitude and longitude columns, so it is
 // older than supabase/migrations/003_coordinates.sql.
 const MISSING_COORDINATES =
   "RabbitNest cannot save listings yet: its database is missing the map pin columns. Whoever runs this site needs to apply supabase/migrations/003_coordinates.sql. This is a problem at our end, not with anything you entered.";
-function result<T>(r: {
+export function result<T>(r: {
   data: T;
-  error: { code?: string; message: string } | null;
+  error: { code?: string; message: string; details?: string | null } | null;
 }): T {
   if (r.error) {
     const e = r.error;
@@ -96,7 +110,9 @@ function result<T>(r: {
             ? "A viewing can last at most four hours, and must end after it starts."
             : e.message.includes("properties_status_check")
               ? "That is not a listing status this site recognises."
-              : "One of these values is outside the range this field allows.",
+              : e.message.includes("property_images_image_url_check")
+                ? IMAGE_URL_NOT_HTTPS
+                : "One of these values is outside the range this field allows.",
       );
     // An exclusion-constraint violation is a conflict, the same as a unique one.
     if (e.code === "23P01")
@@ -113,7 +129,25 @@ function result<T>(r: {
         : e.code === "42501"
           ? "You do not have permission for this action."
           : e.code === "P0001"
-            ? e.message
+            ? // Every P0001 in this database is a sentence one of our own
+              // migrations raised, so the message may be passed through. What
+              // was being thrown away is DETAIL, and 017 is the proof: it
+              // raises 'RabbitNest removes a photograph's file before its row'
+              // with the whole explanation in DETAIL, and this line used to
+              // print only the first half. Measured against the real stack,
+              // PostgREST DOES carry it:
+              //
+              //   {"code":"P0001","details":"property_images <id> still points
+              //    at property-images/<path>. ...","message":"RabbitNest
+              //    removes a photograph's file before its row"}
+              //
+              // which is the opposite of Supabase Storage, which keeps only
+              // `message` and is why the 24-photograph ceiling cannot speak
+              // through DETAIL at all. Where the helpful half survives
+              // transport, say it.
+              e.details
+              ? `${e.message}${/[.!?]$/.test(e.message) ? "" : "."} ${e.details}`
+              : e.message
             : "Unable to save or load this request. Check your entries and try again.",
     );
   }

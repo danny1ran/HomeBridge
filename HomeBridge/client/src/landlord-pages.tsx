@@ -17,6 +17,14 @@ import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
 import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
 import { hasMapPin } from "./listing-views";
+import {
+  imageCeilingRefusal,
+  isStorageRefusal,
+  LISTING_IMAGE_CEILING,
+  NOTHING_UPLOADED,
+  UPLOAD_FAILED,
+  UPLOAD_REFUSED_UNEXPLAINED,
+} from "./image-ceiling";
 import { CAMPUSES } from "./uni/campuses";
 import { PinPicker } from "./pin-picker";
 export function Listings() {
@@ -93,6 +101,35 @@ export function Listings() {
     </div>
   );
 }
+/**
+ * How many files this listing's folder already holds, or null when the bucket
+ * would not say.
+ *
+ * It counts the same objects 016's trigger counts, in the same folder, which is
+ * why it can speak for the ceiling. It does NOT count property_images rows:
+ * measured on the local stack, that folder held 24 objects while the table held
+ * 0 rows for the same listing, because 001's https-only check refuses the row
+ * on an http install. The rows are what the page shows; the objects are what
+ * the rule is about.
+ *
+ * Null, not 0, when the list fails. An upload then goes ahead and meets the
+ * trigger, which is the backstop doing its job, and the caller says only what
+ * it knows.
+ */
+async function countListingFolder(folder: string): Promise<number | null> {
+  const listed = await supabase!.storage
+    .from("property-images")
+    .list(folder, { limit: 100 });
+  if (listed.error || !listed.data) return null;
+  // Every entry, with nothing filtered out, because 016's trigger counts every
+  // row whose name is under this folder and the number here has to be the
+  // number that will refuse the upload. A filter that looked more like "the
+  // photographs on the page" - skipping a zero-byte .emptyFolderPlaceholder,
+  // say - would count 23 where the trigger counts 24, and then the pre-flight
+  // would pass and the landlord would meet the raw sentence again, which is
+  // the whole defect. Agreeing with the enforcer matters more than the noun.
+  return listed.data.length;
+}
 export function PropertyForm() {
   const { id } = useParams();
   const nav = useNavigate();
@@ -132,6 +169,17 @@ export function PropertyForm() {
         body: JSON.stringify(values),
       });
       savedId = p.id;
+      const folder = `${profile!.id}/${p.id}`;
+      // Before a byte is sent. The trigger that holds this ceiling cannot say
+      // why it refused: Supabase Storage keeps a refusal's `message` and throws
+      // its `detail` away, so 016's own sentence has never reached a screen.
+      // Counting here is the only place the sentence can be ours AND arrive.
+      if (files.length) {
+        const already = await countListingFolder(folder);
+        const refusal =
+          already === null ? null : imageCeilingRefusal(already, files.length);
+        if (refusal) throw new Error(refusal + NOTHING_UPLOADED);
+      }
       for (const file of files) {
         // What the file says it is comes from its name. What it is comes from
         // its first bytes, and the bucket is public, so read those instead.
@@ -146,7 +194,20 @@ export function PropertyForm() {
         const upload = await supabase!.storage
           .from("property-images")
           .upload(path, file, { contentType: sniffed, upsert: false });
-        if (upload.error) throw upload.error;
+        // The backstop fired, or something else refused the row. Storage says
+        // the same sentence for all of them, so the sentence decides nothing:
+        // count the folder again and let the number decide. The race this
+        // catches is real, a second tab uploading between the count above and
+        // this upload, and it is exactly the case the trigger exists for.
+        if (upload.error) {
+          if (!isStorageRefusal(upload.error)) throw new Error(UPLOAD_FAILED);
+          const now = await countListingFolder(folder);
+          throw new Error(
+            now !== null && now >= LISTING_IMAGE_CEILING
+              ? imageCeilingRefusal(now, 1)!
+              : UPLOAD_REFUSED_UNEXPLAINED,
+          );
+        }
         try {
           await api(`/properties/${p.id}/images`, {
             method: "POST",
