@@ -7036,6 +7036,12 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
    above this comment. Below 1100px not one of these rules applies, so the
    phone and the tablet render exactly as they did at 76a829e.
 
+   RN-DESK2, 29 December 2026: that last sentence described this block when it
+   held nine rules. It now holds five. The notification feed's four rules moved
+   to the `min-width: 901px` block below, on measurements RN-DESK did not have,
+   and they do apply between 901 and 1100. The phone and the tablet are still
+   untouched: nothing in either block applies below 901px.
+
    THE HONEST BLOCK IS STILL FIRST. It is first in the DOM on both pages, so
    linear reading and tab order are unchanged and the pinned-order tests still
    read the same source. At a desktop width it stops being a screen ABOVE the
@@ -7078,11 +7084,61 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   .desk-split-main .notice-item[data-mine="true"] {
     margin-inline-start: auto;
   }
+}
+
+/* RN-DESK2, 29 December 2026. THE BAND RN-DESK NEVER PHOTOGRAPHED, AND WHAT
+   MOVED BECAUSE OF IT.
+
+   RN-DESK wrote down that 1100px was a chosen number and that nothing between
+   820 and 1100 had been looked at. It was the wrong number for three of its
+   own rules. Measured on the real local stack, characters counted by walking a
+   Range and grouping by line-box top:
+
+     the landlord's notification list, a notice body, longest line
+       768 -> 92    820 -> 103   900 -> 119   1000 -> 133
+       1043 -> 143  1099 -> 151  1100 -> 89 (RN-DESK's rules begin)
+     the same page's subtitle
+       820 -> 106   900 -> 118   1000 -> 138  1099 -> 154   1100 -> 118
+
+   So at 1099px, one pixel under RN-DESK's breakpoint, the subtitle ran to 154
+   characters: WORSE than the 138 it reported at 1280 and reported as the
+   defect. The cliff was in the wrong place.
+
+   WHY THESE RULES MOVED TO 901 AND THE SPLIT DID NOT. 901px is the owner's own
+   desktop floor, already in landing-v7.css as `@media (min-width: 901px)`; it
+   is not a number invented here. A text cap needs no room, so it can start
+   wherever the lines get long. `.desk-split` needs room: at 1100 its main
+   column measures 576px and the thread reads 78 characters, and at 901 the
+   same column would be about 377px, which is not a layout. One media query was
+   carrying two rules with two different natural widths.
+
+   WHAT IS STILL OVER THE BAND AND IS NOT FIXED HERE. At 820px the notice body
+   reads 103 characters, over the 45 to 90 band, and nothing here changes it.
+   Capping text below the owner's own desktop floor is a tablet decision and
+   nobody has photographed a tablet deciding it. Named, not quietly fixed.
+
+   Nothing below 901px changes, 768 included, which section 4 of ROUND-DESK2.md
+   measures before and after. No colour, font, radius, border, shadow or
+   dependency is added, and 720px is the cap already used twice above. */
+@media (min-width: 901px) {
   /* The notice keeps the card's full width and spends it on putting the two
      controls at the end of the row they act on, rather than on a 163
-     character line. */
+     character line.
+
+     RN-DESK2 CORRECTS THE CAP, NOT THE IDEA. RN-DESK set this to 720px and
+     wrote beside it that "at 14px it lands the line at 90 characters or
+     fewer". Measured here: this element computes to 12px, not 14px, because
+     `.section-heading p:not(.eyebrow)` sets it, and at 720px its longest line
+     was 118 characters. 720px IS right for the report page's subtitle, which
+     really is 14px and really does land at 103. It was reused here without
+     being re-measured. 580px is this file's own proven figure for 12px text:
+     it is the text column of the notice row three rules below, and that
+     column's body measures 89 characters. Re-measured on this element after
+     the change, because a figure borrowed from a neighbour is how the 720px
+     got here: 118 -> 92, not the 89 I first wrote. Characters per line depend
+     on which characters they are. */
   .notice-feed-heading .subtitle {
-    max-width: 720px;
+    max-width: 580px;
   }
   .notice-feed .notice-item > div {
     flex: 1;
@@ -7099,5 +7155,27 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
     grid-row: 1 / span 20;
     align-self: center;
     justify-content: flex-end;
+  }
+  /* /record, opened at a desktop width for the first time by RN-DESK2. Its
+     intro paragraph is the longest uncapped line in the product: measured 115
+     characters at 768, 172 at 1099 and 197 at 1440, in a 1184px heading that
+     has never had a cap. Same remedy and same 720px as the feed above, scoped
+     by one class so the heading pattern on every other page is untouched.
+     580px and not 720px, for the reason given against the feed's subtitle
+     above: this paragraph is 12px. Measured on this element after the change:
+     197 -> 98. Not 89, which was the neighbouring notice body's figure and
+     not this paragraph's. */
+  .record-heading .subtitle {
+    max-width: 580px;
+  }
+  /* The landlord's listing form, `.narrow.left.wide`, the one surface where
+     RN-DESK's parting note about an empty gutter held. The gutter is not the
+     defect and is not touched: 900px glued left is the owner's form measure
+     aligned with the nav strip above it, and the slack beside a form buys a
+     form nothing. The defect inside it is the explanatory notice, which at
+     900px ran to 134 characters against 99 at 768. 12px again, so 580px
+     again. Measured after the change on this element: 134 -> 89. */
+  .narrow.left.wide .notice {
+    max-width: 580px;
   }
 }

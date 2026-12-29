@@ -96,7 +96,7 @@ export function RecordPage() {
   return (
     <div className="page">
       <DashboardNav />
-      <div className="section-heading">
+      <div className="section-heading record-heading">
         <div>
           <p className="eyebrow">YOUR RECORD</p>
           <h1>What happened on your account.</h1>
