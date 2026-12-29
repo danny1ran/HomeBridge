@@ -4605,8 +4605,25 @@ html {
   font-size: 11px;
 }
 @media (max-width: 600px) {
+  /* RN-OVERLAP. The 72px offset dodged .chat-widget, which chat-assistant.tsx
+     draws and nothing imports, so at 375px it put an opaque 38px control at
+     [265, 755, 303, 793], inside the body text column, which runs x 66..331.
+     Swept /profile every 20px of scroll: the button had text under it at 85 of
+     117 positions and covered 150 line boxes, up to a whole 38.0px. right:16px
+     returns it to the corner a reader expects: 41 positions and 47 line boxes,
+     worst 9.7px. Zero needs right:5px, since no body text passes x 332 and the
+     button is 38px wide; rejected, because a 38px target that close to the edge
+     sits inside the platform's own edge-swipe region. The bottom offset is left
+     alone: a lift to clear the listing page's "Book a viewing" bar was measured
+     and dropped, because that bar is never pinned to the bottom of the viewport
+     (motion.css:18 animates its .property-discover-page ancestor, which makes
+     that ancestor the containing block for its fixed descendants) and because
+     the lift changed the sweep by 41/47 to 41/49, which is nothing. The bottom
+     offset is restated unchanged, because deleting it would hand the property
+     to the earlier max-width:600px rule above and silently move the button 3px.
+     */
   .back-to-top {
-    right: 72px;
+    right: 16px;
     bottom: max(19px, env(safe-area-inset-bottom));
   }
   .owner-ratings {
@@ -5473,4 +5490,53 @@ html {
   display: flex;
   align-items: center;
   gap: 18px;
+}
+
+/* RN-OVERLAP: the withdrawal panel's six statements, countable on a phone.
+
+   Measured at c8ffd15, 375px: the six span 1092px, 1.34 viewports, as 43 line
+   boxes of 16px/24px text. 43 line boxes do not fit 812px at any spacing a
+   person can read, so the panel is made countable rather than short. The disc
+   marker's 22px of indent goes back into the measure (265px to 287px), which
+   sheds two line boxes; a hanging numeral in the panel's own gutter says which
+   of six each block is, so the sentence above the list can be checked at any
+   scroll position; and a hairline under each block makes six paragraphs read as
+   six things. Not one word is added, removed or changed: the numerals are
+   generated content with empty alternative text, so the accessibility tree is
+   byte-for-byte what it was. */
+section[aria-labelledby="withdraw-title"] ul {
+  counter-reset: withdraw-fact;
+  list-style: none;
+  padding-left: 0;
+  margin: 2px 0 0;
+}
+section[aria-labelledby="withdraw-title"] ul > li {
+  counter-increment: withdraw-fact;
+  position: relative;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+section[aria-labelledby="withdraw-title"] ul > li::before {
+  content: counter(withdraw-fact) "/6" / "";
+  position: absolute;
+  left: -21px;
+  top: 8px;
+  width: 17px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+/* RN-OVERLAP: say that a disabled field's value is longer than its box.
+   Measured on /profile at 375px: clientWidth 285, scrollWidth 330, so 45px of
+   the address is painted nowhere and the field stops mid-word, with no sign
+   that it stops early. Any address wider than about 285px does the same. The
+   accessibility tree carries the whole value either way (read off the tree, not
+   assumed), so nothing here is a fix for a screen reader and nothing here
+   changes one. It is the sighted reader who is shown a string that looks
+   finished and is not. */
+.form-stack input:disabled {
+  text-overflow: ellipsis;
 }
