@@ -96,20 +96,25 @@ export function ThreadPage() {
   return (
     <div className="page">
       <DashboardNav />
-      <div className="narrow left">
-        <p className="eyebrow">ABOUT ONE VIEWING</p>
-        <h1>Messages</h1>
-        <p className="subtitle">
-          {viewing
-            ? `${viewing.title}, ${dateTime(viewing.start_time, zone)}.`
-            : "A conversation between the two people this viewing is between."}
-        </p>
-        <Link className="text-link" to="/bookings">
-          Back to your appointments <ArrowRight size={15} />
-        </Link>
+      <div className="narrow left desk-split">
+        <div className="desk-split-head">
+          <p className="eyebrow">ABOUT ONE VIEWING</p>
+          <h1>Messages</h1>
+          <p className="subtitle">
+            {viewing
+              ? `${viewing.title}, ${dateTime(viewing.start_time, zone)}.`
+              : "A conversation between the two people this viewing is between."}
+          </p>
+          <Link className="text-link" to="/bookings">
+            Back to your appointments <ArrowRight size={15} />
+          </Link>
+        </div>
         {/* THE HONEST BLOCK, before the box and not after it. Nothing here is
             hedged and nothing here is a promise. */}
-        <section className="panel" aria-labelledby="thread-truth">
+        <section
+          className="panel desk-split-aside"
+          aria-labelledby="thread-truth"
+        >
           <h2 id="thread-truth">What this is, and what it is not</h2>
           <ul>
             <li>
@@ -192,77 +197,83 @@ export function ThreadPage() {
             </Link>
           </p>
         </section>
-        {failed && <Notice error>{failed}</Notice>}
-        {loading && !data ? (
-          <Loading />
-        ) : error ? (
-          <Notice error>{error}</Notice>
-        ) : !thread?.open ? (
-          /* The gate, said as the reason it is shut rather than as an empty
+        <div className="desk-split-main">
+          {failed && <Notice error>{failed}</Notice>}
+          {loading && !data ? (
+            <Loading />
+          ) : error ? (
+            <Notice error>{error}</Notice>
+          ) : !thread?.open ? (
+            /* The gate, said as the reason it is shut rather than as an empty
              list. A cancelled viewing and one whose 30 days have run out are
              both closed, and the page does not guess which: booking_thread()
              answers one boolean and the appointment card beside it already
              says what happened to the viewing. */
-          <section className="panel">
-            <h2>This conversation is closed</h2>
-            <p>
-              RabbitNest keeps a viewing&rsquo;s messages while it stands and
-              for 30 days after it ends, and removes them when it is cancelled.
-              There is nothing here to read and nothing more can be written.
-            </p>
-            <p className="muted">
-              The viewing itself, and your record of it, are untouched.{" "}
-              <Link to="/record">Your record</Link>
-            </p>
-          </section>
-        ) : (
-          <>
-            <h2>
-              {thread.messages.length
-                ? `${thread.messages.length} message${thread.messages.length === 1 ? "" : "s"}`
-                : "Nothing yet"}
-            </h2>
-            {thread.messages.length ? (
-              <ul className="notice-list">
-                {thread.messages.map((m) => (
-                  <li className="notice-item" key={m.id}>
-                    <div>
-                      <h2>
-                        {m.mine ? "You" : m.sender_name}{" "}
-                        {m.mine || <span className="tag">them</span>}
-                      </h2>
-                      <p>{m.body}</p>
-                      <p className="muted">{dateTime(m.created_at, zone)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">
-                Neither of you has written anything about this viewing.
+            <section className="panel">
+              <h2>This conversation is closed</h2>
+              <p>
+                RabbitNest keeps a viewing&rsquo;s messages while it stands and
+                for 30 days after it ends, and removes them when it is
+                cancelled. There is nothing here to read and nothing more can be
+                written.
               </p>
-            )}
-            <form className="form-stack panel" onSubmit={submit}>
-              {/* RN-OFFSCREEN, the same hole as /report and the same close.
+              <p className="muted">
+                The viewing itself, and your record of it, are untouched.{" "}
+                <Link to="/record">Your record</Link>
+              </p>
+            </section>
+          ) : (
+            <>
+              <h2>
+                {thread.messages.length
+                  ? `${thread.messages.length} message${thread.messages.length === 1 ? "" : "s"}`
+                  : "Nothing yet"}
+              </h2>
+              {thread.messages.length ? (
+                <ul className="notice-list">
+                  {thread.messages.map((m) => (
+                    <li
+                      className="notice-item"
+                      data-mine={m.mine ? "true" : "false"}
+                      key={m.id}
+                    >
+                      <div>
+                        <h2>
+                          {m.mine ? "You" : m.sender_name}{" "}
+                          {m.mine || <span className="tag">them</span>}
+                        </h2>
+                        <p>{m.body}</p>
+                        <p className="muted">{dateTime(m.created_at, zone)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">
+                  Neither of you has written anything about this viewing.
+                </p>
+              )}
+              <form className="form-stack panel" onSubmit={submit}>
+                {/* RN-OFFSCREEN, the same hole as /report and the same close.
                   This box is the only control in this form, so a reader
                   jumping by form control lands here having heard none of the
                   block above it. The description points at the bullet's own
                   bold sentence, the one RN-WEIGHT made the single voice for
                   this guarantee, so the three verbs here are that sentence and
                   not a fourth copy of it. No new words on this page. */}
-              <label>
-                Write to the other person
-                <textarea
-                  name="body"
-                  rows={4}
-                  required
-                  maxLength={1000}
-                  aria-describedby="thread-no-filter"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Running ten minutes late, sorry."
-                />
-                {/* ROUND RN-WEIGHT. This said "Nothing here is translated,
+                <label>
+                  Write to the other person
+                  <textarea
+                    name="body"
+                    rows={4}
+                    required
+                    maxLength={1000}
+                    aria-describedby="thread-no-filter"
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    placeholder="Running ten minutes late, sorry."
+                  />
+                  {/* ROUND RN-WEIGHT. This said "Nothing here is translated,
                     checked or read by anything", which is the fact the bullet
                     above states in bold and at length, before the box, where
                     the product promised to state it: "RabbitNest does not read,
@@ -285,14 +296,15 @@ export function ThreadPage() {
                     the box and in bold. If the owner wants the reminder back at
                     the point of typing it costs 18px and must use the bullet's
                     own three verbs, not a fourth. */}
-                <small>Up to 1000 characters. Any language.</small>
-              </label>
-              <button className="button" disabled={busy || !draft.trim()}>
-                {busy ? "Sending…" : "Send"}
-              </button>
-            </form>
-          </>
-        )}
+                  <small>Up to 1000 characters. Any language.</small>
+                </label>
+                <button className="button" disabled={busy || !draft.trim()}>
+                  {busy ? "Sending…" : "Send"}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

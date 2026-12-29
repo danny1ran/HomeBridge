@@ -107,16 +107,21 @@ export function ReportPage() {
   return (
     <div className="page">
       <DashboardNav />
-      <div className="narrow left">
-        <p className="eyebrow">WRITE IT DOWN</p>
-        <h1>Something went wrong at a viewing.</h1>
-        <p className="subtitle">
-          Write down what happened while you remember it. RabbitNest keeps your
-          note with the time you wrote it, and only you can read it.
-        </p>
+      <div className="narrow left desk-split">
+        <div className="desk-split-head">
+          <p className="eyebrow">WRITE IT DOWN</p>
+          <h1>Something went wrong at a viewing.</h1>
+          <p className="subtitle">
+            Write down what happened while you remember it. RabbitNest keeps
+            your note with the time you wrote it, and only you can read it.
+          </p>
+        </div>
         {/* THE HONEST BLOCK, before the box and not after it. Nothing here is
             hedged and nothing here is a promise. */}
-        <section className="panel" aria-labelledby="report-truth">
+        <section
+          className="panel desk-split-aside"
+          aria-labelledby="report-truth"
+        >
           <h2 id="report-truth">What happens to this, and what does not</h2>
           <ul>
             <li>
@@ -177,8 +182,9 @@ export function ReportPage() {
             <Link to="/privacy">What RabbitNest shows about you</Link>
           </p>
         </section>
-        <form className="form-stack panel" onSubmit={submit}>
-          {/* RN-OFFSCREEN. RN-VOICEOVER proved linear reading hears the
+        <div className="desk-split-main">
+          <form className="form-stack panel" onSubmit={submit}>
+            {/* RN-OFFSCREEN. RN-VOICEOVER proved linear reading hears the
               honest block first, and the two pinned-order tests still pass,
               but a reader jumping by form control skips every word of it: the
               first control in this form is this one, and measured in Chrome
@@ -188,78 +194,79 @@ export function ReportPage() {
               it points at the two settled sentences THEMSELVES rather than
               restating them, so there is not a second copy of "Nobody reads
               it" anywhere to drift from the first. No new words on this page. */}
-          <label>
-            What happened
-            <select
-              name="kind"
-              defaultValue="frightened_or_pressured"
-              aria-describedby="report-nobody-reads report-no-reply"
-            >
-              {kinds.map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
+            <label>
+              What happened
+              <select
+                name="kind"
+                defaultValue="frightened_or_pressured"
+                aria-describedby="report-nobody-reads report-no-reply"
+              >
+                {kinds.map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              In your own words
+              <textarea
+                name="body"
+                rows={8}
+                required
+                maxLength={4000}
+                placeholder="What happened, where, and when. Write the name and address if you want to keep them."
+              />
+              <small>
+                Up to 4000 characters. Any language. Nothing here is translated
+                or read by anything.
+              </small>
+            </label>
+            {failed && <Notice error>{failed}</Notice>}
+            {saved && (
+              <Notice>
+                Your note is saved, with the time you wrote it. It is below. It
+                has not been sent anywhere and nobody has been told.
+              </Notice>
+            )}
+            <button className="button" disabled={busy}>
+              {busy ? "Saving…" : "Save this note"}
+            </button>
+            {booking && (
+              <p className="muted">
+                This note will be kept beside the viewing you came here from.{" "}
+                <Link to="/bookings">
+                  Your appointments <ArrowRight size={15} />
+                </Link>
+              </p>
+            )}
+          </form>
+          <h2>Your notes</h2>
+          {loading && !data ? (
+            <Loading />
+          ) : error ? (
+            <Notice error>{error}</Notice>
+          ) : reports.length ? (
+            <ul className="notice-list">
+              {reports.map((r) => (
+                <li className="notice-item" key={r.id}>
+                  <div>
+                    <h2>{label(r.kind)}</h2>
+                    <p>{r.body}</p>
+                    <p className="muted">
+                      Written {dateTime(r.created_at, zone)}. Read by nobody.
+                    </p>
+                  </div>
+                </li>
               ))}
-            </select>
-          </label>
-          <label>
-            In your own words
-            <textarea
-              name="body"
-              rows={8}
-              required
-              maxLength={4000}
-              placeholder="What happened, where, and when. Write the name and address if you want to keep them."
-            />
-            <small>
-              Up to 4000 characters. Any language. Nothing here is translated or
-              read by anything.
-            </small>
-          </label>
-          {failed && <Notice error>{failed}</Notice>}
-          {saved && (
-            <Notice>
-              Your note is saved, with the time you wrote it. It is below. It
-              has not been sent anywhere and nobody has been told.
-            </Notice>
-          )}
-          <button className="button" disabled={busy}>
-            {busy ? "Saving…" : "Save this note"}
-          </button>
-          {booking && (
+            </ul>
+          ) : (
             <p className="muted">
-              This note will be kept beside the viewing you came here from.{" "}
-              <Link to="/bookings">
-                Your appointments <ArrowRight size={15} />
-              </Link>
+              You have not written anything here. Nothing is stored about you on
+              this page until you do.
             </p>
           )}
-        </form>
-        <h2>Your notes</h2>
-        {loading && !data ? (
-          <Loading />
-        ) : error ? (
-          <Notice error>{error}</Notice>
-        ) : reports.length ? (
-          <ul className="notice-list">
-            {reports.map((r) => (
-              <li className="notice-item" key={r.id}>
-                <div>
-                  <h2>{label(r.kind)}</h2>
-                  <p>{r.body}</p>
-                  <p className="muted">
-                    Written {dateTime(r.created_at, zone)}. Read by nobody.
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            You have not written anything here. Nothing is stored about you on
-            this page until you do.
-          </p>
-        )}
+        </div>
       </div>
     </div>
   );

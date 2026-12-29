@@ -39,7 +39,7 @@ export function NoticesPage() {
   return (
     <div className="page">
       <DashboardNav />
-      <div className="section-heading">
+      <div className="section-heading notice-feed-heading">
         <div>
           <p className="eyebrow">WHAT CHANGED</p>
           <h1>Notifications.</h1>
@@ -82,7 +82,7 @@ export function NoticesPage() {
       ) : error ? (
         <Notice error>{error}</Notice>
       ) : notices.items.length ? (
-        <ul className="notice-list">
+        <ul className="notice-list notice-feed">
           {notices.items.map((n: NoticeRow) => {
             const Icon = icons[n.kind] || Bell;
             return (
