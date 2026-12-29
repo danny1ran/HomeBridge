@@ -26,6 +26,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 
@@ -575,20 +576,44 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
   );
 
   await t.test("and 001 to 017 are untouched", async () => {
-    // Read from git rather than asserted about, so that a file edited in place
-    // cannot pass by having its assertion edited with it.
-    const { execFile } = await import("node:child_process");
-    const { promisify } = await import("node:util");
-    const run = promisify(execFile);
-    const { stdout } = await run(
-      "git",
-      ["status", "--porcelain", "--", "supabase/migrations"],
-      { cwd: new URL("..", import.meta.url).pathname },
+    // Checked against digests recorded beside this file rather than against
+    // assertions in it, so that a file edited in place cannot pass by having
+    // its assertion edited with it. This used to shell out to
+    // `git status --porcelain`, which was wrong twice: it needed the source to
+    // be a git working tree, so the suite could not run on an exported copy
+    // (a tarball, a container build, anything Vercel unpacks), and it only
+    // reported UNCOMMITTED edits, so once an edit to 001 was committed the
+    // check passed having measured nothing.
+    const digests = JSON.parse(
+      await readFile(
+        new URL("./migration-digests.json", import.meta.url),
+        "utf8",
+      ),
+    ) as Record<string, string>;
+    assert.deepEqual(
+      Object.keys(digests).sort(),
+      THROUGH_017.slice().sort(),
+      "the manifest and the list this file applies must name the same files",
     );
-    const dirty = stdout
-      .split("\n")
-      .filter(Boolean)
-      .filter((l) => !/018_withdrawn_public\.sql$/.test(l));
-    assert.deepEqual(dirty, [], `migrations changed: ${dirty.join(", ")}`);
+    const changed: string[] = [];
+    for (const file of THROUGH_017) {
+      const actual = createHash("sha256")
+        .update(await read(file))
+        .digest("hex");
+      if (actual !== digests[file]) changed.push(`${file} (${actual})`);
+    }
+    assert.deepEqual(changed, [], `migrations changed: ${changed.join(", ")}`);
+  });
+
+  await t.test("the digest manifest is the whole of 001 to 017", async () => {
+    // A file added to supabase/migrations below 018 would otherwise be
+    // invisible to the check above, which only walks the list.
+    const { readdir } = await import("node:fs/promises");
+    const present = (
+      await readdir(new URL("../supabase/migrations", import.meta.url))
+    )
+      .filter((f) => f.endsWith(".sql") && !f.startsWith("018"))
+      .sort();
+    assert.deepEqual(present, THROUGH_017.slice().sort());
   });
 });
