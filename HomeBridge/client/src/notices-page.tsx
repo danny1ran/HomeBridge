@@ -46,7 +46,7 @@ export function NoticesPage() {
           {/* This said "When a viewing is booked, cancelled,
               completed [...] it is recorded here" and the database is built
               never to record any of those for the person who did them:
-              005_notifications.sql's add_notice() returns before the insert
+              006_notifications.sql's add_notice() returns before the insert
               when the recipient is the actor, which is deliberate and good and
               is staying. Measured rather than inferred: a probe had a student
               book a viewing and counted the rows afterwards. Notices addressed

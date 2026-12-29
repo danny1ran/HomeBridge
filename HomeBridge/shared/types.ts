@@ -155,7 +155,7 @@ export interface AccountEvent {
     // The account's name and email were overwritten with placeholders, by the
     // person themselves. The only event here that is not about a booking, and
     // the only act in this product that genuinely overwrites anything: see
-    // 012_pseudonymise.sql. Absent on a server that has not run 012.
+    // 013_pseudonymise.sql. Absent on a server that has not run 012.
     | "account_pseudonymised";
   // Only a withdrawal has a reason, and only these two exist. Same precedence
   // as 008 and 009: 'cancelled' wins when both hold.
@@ -175,7 +175,7 @@ export interface AccountEvent {
 }
 // One note its author wrote about what happened at a viewing, kept for her and
 // read by nobody. The product has no operator, so nothing is sent anywhere and
-// nothing is reviewed: see 011_safety_reports.sql and client/src/report-page.tsx,
+// nothing is reviewed: see 012_safety_reports.sql and client/src/report-page.tsx,
 // which says so on the page before the box. The row does not name the person
 // it is about, not even by id. If the author wants the name kept she writes it
 // in the body herself, which the page tells her, with the reason. Absent on a
@@ -213,7 +213,7 @@ export interface Withdrawal {
 // One line of one conversation about one viewing. The sender's name is
 // resolved when the thread is read and never stored, which is why a person who
 // pseudonymises their account reads as "Withdrawn account" here from the
-// instant they do it: see 013_booking_messages.sql part F. Absent on a server
+// instant they do it: see 014_booking_messages.sql part F. Absent on a server
 // that has not run 013.
 export interface BookingMessage {
   id: string;

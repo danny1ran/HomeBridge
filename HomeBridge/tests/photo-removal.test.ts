@@ -2,7 +2,7 @@
 //
 // The brief for this round says photo deletion has never worked. It does work,
 // and the round that found it broken also fixed it, in the same round, in
-// 008_contact_window.sql: storage.objects had no select policy, the Storage
+// 009_contact_window.sql: storage.objects had no select policy, the Storage
 // API reads an object's row before deleting it, so every remove() deleted
 // nothing. make-it-work/ROUND-DEBT.md carries the transcript of removing a
 // photo through the product's own route against a real Supabase, row and file
@@ -25,7 +25,7 @@
 // product that could remove that file, and the bucket's URLs do not expire. A
 // broken image on a listing is recoverable by pressing Remove again. That is
 // not. So the file goes first, nothing moves if the bucket refuses, and
-// 017_photograph_before_row.sql makes the order a rule of the database so the
+// 018_photograph_before_row.sql makes the order a rule of the database so the
 // ON DELETE CASCADE from properties cannot outrun it.
 //
 // The stand-in is the one tests/image-boundary.test.ts uses, including the
@@ -194,7 +194,7 @@ test("a photo the bucket KEPT is no longer reported as removed", async () => {
   assert.notEqual(out.status, 204);
   assert.equal(out.status, 502);
   assert.match(out.error ?? "", /could not be removed from storage/);
-  assert.match(out.error ?? "", /008_contact_window\.sql/);
+  assert.match(out.error ?? "", /009_contact_window\.sql/);
 });
 
 test("a photo the bucket KEPT keeps its row, so Remove can be pressed again", async () => {

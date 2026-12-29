@@ -1,4 +1,4 @@
-// 017_photograph_before_row.sql: a photograph's file goes before its row.
+// 018_photograph_before_row.sql: a photograph's file goes before its row.
 //
 // WHAT THESE TESTS ARE AND ARE NOT. They cannot fetch an object, and the thing
 // that makes this defect matter is that the object answers 200 to a request
@@ -19,20 +19,20 @@ const MIGRATIONS = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
-  "014_one_rule_one_place.sql",
-  "015_bucket_ceilings.sql",
-  "016_image_ceiling_atomic.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
+  "015_one_rule_one_place.sql",
+  "016_bucket_ceilings.sql",
+  "017_image_ceiling_atomic.sql",
 ];
-const WITH_017 = [...MIGRATIONS, "017_photograph_before_row.sql"];
+const WITH_017 = [...MIGRATIONS, "018_photograph_before_row.sql"];
 
 const read = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -221,7 +221,7 @@ test("the trigger is on property_images, enabled, and fires before delete", asyn
 });
 
 test("017 re-applies without complaint", async () => {
-  const db = await build([...WITH_017, "017_photograph_before_row.sql"]);
+  const db = await build([...WITH_017, "018_photograph_before_row.sql"]);
   const { rows } = await db.query<{ n: number }>(
     `select count(*)::int as n from pg_trigger
       where tgrelid='public.property_images'::regclass and not tgisinternal
@@ -238,7 +238,7 @@ test("017 re-applies without complaint", async () => {
 test("017 changes nothing in 014, 015 or 016", async () => {
   // The ceiling, the bucket limits and 016's trigger are load-bearing and this
   // file is not allowed to drift them.
-  const sql = await read("017_photograph_before_row.sql");
+  const sql = await read("018_photograph_before_row.sql");
   for (const forbidden of [
     "listing_image_writable",
     "rabbitnest_image_ceiling",

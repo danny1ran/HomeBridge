@@ -172,7 +172,7 @@ test("the refusal says the file is still there when it is still there", async ()
   });
   assert.equal(out.status, 400);
   assert.match(out.body.error ?? "", /could not be removed from storage/);
-  assert.match(out.body.error ?? "", /008_contact_window\.sql/);
+  assert.match(out.body.error ?? "", /009_contact_window\.sql/);
   assert.deepEqual(out.inserted, []);
 });
 

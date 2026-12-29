@@ -3,7 +3,7 @@
 // to keep them honest is to count the files.
 //
 // This is the root cause and not a symptom. README.md listed seven migration
-// files and stopped at 007_contact_retention.sql; START-HERE.md said "001
+// files and stopped at 008_contact_retention.sql; START-HERE.md said "001
 // through 007". There are nineteen files. So a person installing this product
 // by following its own instructions built a database missing twelve of them,
 // including 005_owner_ads.sql, and then could not publish a listing at all,
@@ -106,26 +106,11 @@ test("both documents tell the reader to apply every file, not a list of them", a
   }
 });
 
-test("both documents account for the two migrations numbered 005", async () => {
+test("each migration has a unique sequential version", async () => {
   const files = await migrations();
-  const numbers = files.map((f) => f.slice(0, 3));
-  const duplicated = [
-    ...new Set(numbers.filter((n, i) => numbers.indexOf(n) !== i)),
-  ];
-  // The number is the owner's and is not renumbered here. What the documents
-  // owe the reader is that it exists, since a migration tool keyed on the
-  // number alone records one of the pair and skips the other.
-  assert.deepEqual(duplicated, ["005"]);
-  for (const name of DOCS) {
-    const text = await doc(name);
-    assert.match(
-      text,
-      /numbered 005|two that are numbered/i,
-      `${name} does not warn that two migrations share the number 005`,
-    );
-    for (const file of files.filter((f) => f.startsWith("005")))
-      assert.ok(text.includes(file), `${name} never names ${file}`);
-  }
+  assert.deepEqual(files.map(f => f.split("_")[0]), files.map((_,i) => String(i+1).padStart(3,"0")));
+  assert.equal(files[4], "005_owner_ads.sql");
+  assert.equal(files[5], "006_notifications.sql");
 });
 
 test("no document names a migration that does not exist", async () => {

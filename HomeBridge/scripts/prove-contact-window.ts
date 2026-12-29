@@ -8,7 +8,7 @@
 // itself: a confirmed booking whose slot ended months ago still handed them
 // over, because nothing obliges a landlord to press Complete, and a completed
 // viewing kept them with no end date. This plays both out against the real
-// migration files, before and after 008_contact_window.sql, so the hole can be
+// migration files, before and after 009_contact_window.sql, so the hole can be
 // seen open and then seen closed.
 //
 // It builds a throwaway PostgreSQL in memory, gives it the default privileges a
@@ -57,9 +57,9 @@ for (const file of [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
 ])
   await migrate(file);
 
@@ -202,9 +202,9 @@ say(
 );
 
 await db.exec(`reset role;`);
-await migrate("008_contact_window.sql");
+await migrate("009_contact_window.sql");
 say();
-const after = await table("=== After 008_contact_window.sql ===");
+const after = await table("=== After 009_contact_window.sql ===");
 
 // Does the landlord have any other route to the same two facts? Three checked,
 // not assumed: the profiles table directly, the notices in his inbox, and

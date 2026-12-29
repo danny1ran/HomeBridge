@@ -1,4 +1,4 @@
--- Run once, after 013_booking_messages.sql, in the Supabase SQL editor.
+-- Run once, after 014_booking_messages.sql, in the Supabase SQL editor.
 --
 -- PAY DOWN THE THREE DEFECTS ELEVEN ROUNDS OF BUILDING LEFT BEHIND.
 --

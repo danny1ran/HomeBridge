@@ -1,4 +1,4 @@
-// 011_safety_reports.sql and 012_pseudonymise.sql: the two things the policy
+// 012_safety_reports.sql and 013_pseudonymise.sql: the two things the policy
 // round published a price for and nobody had built.
 //
 // Both halves are asserted against a running database shaped like a Supabase
@@ -33,14 +33,14 @@ const THROUGH_012 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
 ];
 
 const migration = (file: string) =>
@@ -200,7 +200,7 @@ test("011: a report holds its author, a kind, words and a clock", async (t) => {
   await t.test(
     "the row does not name the person it is about, not even by id",
     async () => {
-      const source = uncommented(await migration("011_safety_reports.sql"));
+      const source = uncommented(await migration("012_safety_reports.sql"));
       for (const column of [
         "subject_id",
         "reported_id",
@@ -227,7 +227,7 @@ test("011: a report holds its author, a kind, words and a clock", async (t) => {
   );
 
   await t.test("the five kinds are the five the page offers", async () => {
-    const check = (await migration("011_safety_reports.sql")).match(
+    const check = (await migration("012_safety_reports.sql")).match(
       /kind text not null check \(kind in\s*\n?\s*\(([^)]*)\)\)/,
     )!;
     const kinds = check[1].split(",").map((s) => s.trim().replace(/'/g, ""));
@@ -384,7 +384,7 @@ test("011: a report reaches its author and nobody else", async (t) => {
     // new table a direct grant to anon and a revoke from PUBLIC misses it. The
     // harness above installs those default privileges for exactly this.
     assert.match(
-      await migration("011_safety_reports.sql"),
+      await migration("012_safety_reports.sql"),
       /revoke all on public\.safety_reports from anon, authenticated;/,
     );
   });
@@ -392,7 +392,7 @@ test("011: a report reaches its author and nobody else", async (t) => {
   await t.test(
     "writing one tells nobody, and does not touch the account log",
     async () => {
-      const source = uncommented(await migration("011_safety_reports.sql"));
+      const source = uncommented(await migration("012_safety_reports.sql"));
       assert.equal(source.includes("add_notice"), false);
       assert.equal(source.includes("log_account_event"), false);
       await asOwner(db);
@@ -635,7 +635,7 @@ test("012: the procedure runs, and shows the row before and after", async (t) =>
         ]),
         "student@example.invalid",
       );
-      const source = await migration("012_pseudonymise.sql");
+      const source = await migration("013_pseudonymise.sql");
       assert.match(source, /auth\.audit_log_entries/);
       assert.match(source, /update auth\.users/);
       // It is in a comment, which is the point: the file hands over the SQL and
@@ -735,7 +735,7 @@ test("012: only the person themselves, and only their own two columns", async (t
           "subject_id",
         ],
       );
-      const reason = (await migration("010_account_log.sql")).match(
+      const reason = (await migration("011_account_log.sql")).match(
         /reason text check \(reason in \(([^)]*)\)\)/,
       )!;
       assert.deepEqual(
@@ -743,7 +743,7 @@ test("012: only the person themselves, and only their own two columns", async (t
         ["cancelled", "retention_elapsed"],
       );
       assert.equal(
-        (await migration("012_pseudonymise.sql")).includes("reason in ("),
+        (await migration("013_pseudonymise.sql")).includes("reason in ("),
         false,
         "012 adds no third withdrawal reason",
       );
@@ -829,11 +829,11 @@ test("the page says what happens to a report, before the box", async (t) => {
     assert.equal((await src("report-page.tsx")).includes("\u2014"), false);
     assert.equal((await src("privacy-page.tsx")).includes("\u2014"), false);
     assert.equal(
-      (await migration("011_safety_reports.sql")).includes("\u2014"),
+      (await migration("012_safety_reports.sql")).includes("\u2014"),
       false,
     );
     assert.equal(
-      (await migration("012_pseudonymise.sql")).includes("\u2014"),
+      (await migration("013_pseudonymise.sql")).includes("\u2014"),
       false,
     );
   });

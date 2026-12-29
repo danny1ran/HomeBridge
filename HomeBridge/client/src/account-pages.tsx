@@ -862,7 +862,7 @@ export function Bookings() {
                           stack, both parties wrote one message each (two rows,
                           two senders), the STUDENT cancelled, and the thread
                           was zero rows afterwards, his message with hers.
-                          013_booking_messages.sql:347 is the delete, inside
+                          014_booking_messages.sql:347 is the delete, inside
                           cancel_booking() itself.
 
                           "removes" rather than "deletes" because that is
@@ -1004,7 +1004,7 @@ export function Saved() {
 }
 /* THE PROCEDURE, ON THE SCREEN. Five rounds designed pseudonymisation and
    none of them made it runnable, so /privacy said "it is not built yet" to
-   everyone who read it. 012_pseudonymise.sql builds it and this is where a
+   everyone who read it. 013_pseudonymise.sql builds it and this is where a
    person runs it, with their own token, through the ordinary anon key: there
    is no operator in this product to run it for them.
 

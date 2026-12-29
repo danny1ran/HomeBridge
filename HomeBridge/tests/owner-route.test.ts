@@ -1,5 +1,5 @@
 // GET /api/properties/:id/owner, the route that carries the public tier of
-// 009_landlord_identity.sql to a reader who has not signed in.
+// 010_landlord_identity.sql to a reader who has not signed in.
 //
 // The database side is proven against a real PostgreSQL in
 // tests/landlord-identity.test.ts. This file is about the three things only

@@ -110,7 +110,7 @@ export const profileSchema = z.object({
   preferred_timezone: timezone,
 });
 // A note somebody wrote about what happened at a viewing. The kinds are
-// 011_safety_reports.sql's CHECK constraint, copied here so a bad value is
+// 012_safety_reports.sql's CHECK constraint, copied here so a bad value is
 // refused before it reaches the database rather than coming back as a
 // constraint name nobody can read. The body is bounded to the same 4000 the
 // constraint allows; the database still checks both, because this schema runs
@@ -131,7 +131,7 @@ export const reportSchema = z.object({
   property_id: uuid.nullish(),
 });
 // One message about one viewing. Bounded to the same 1000 characters as
-// 013_booking_messages.sql's CHECK constraint and its own guard, because this
+// 014_booking_messages.sql's CHECK constraint and its own guard, because this
 // schema runs in a server a request can be made without. Nothing here inspects
 // what the text says: the product does not filter message bodies, by decision,
 // and the page says so above the box.

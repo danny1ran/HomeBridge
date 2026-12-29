@@ -1,4 +1,4 @@
--- Run once, after 009_landlord_identity.sql, in the Supabase SQL editor.
+-- Run once, after 010_landlord_identity.sql, in the Supabase SQL editor.
 -- Re-runnable: every object below is created with CREATE OR REPLACE, or guarded
 -- by an IF NOT EXISTS, for the reason 009 learned the hard way. The only person
 -- who can apply this to the real project has never replied and may paste it

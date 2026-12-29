@@ -51,8 +51,8 @@ const BEFORE = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
 ];
 for (const file of BEFORE) await migrate(file);
 
@@ -130,10 +130,10 @@ say("=== On 001 to 006, as the owner merged them ===");
 }
 
 await db.exec(`reset role;`);
-await migrate("007_contact_retention.sql");
+await migrate("008_contact_retention.sql");
 
 say();
-say("=== After 007_contact_retention.sql ===");
+say("=== After 008_contact_retention.sql ===");
 const [after] = await appointments(landlord);
 say(
   `  the landlord reads student_name  = ${JSON.stringify(after.student_name)}`,

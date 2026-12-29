@@ -1,5 +1,5 @@
 // =============================================================================
-// Round 018_withdrawn_public.sql, both parts, against the
+// Round 019_withdrawn_public.sql, both parts, against the
 // running schema rather than against its own comments.
 //
 // TWO DEFECTS, both of them downstream readers of the three columns 012 writes.
@@ -37,27 +37,27 @@ const ids = {
 };
 const LANDLORD_NAME = "Fictional Owner Tran";
 const STUDENT_NAME = "Mai Fictional Nguyen";
-const THROUGH_017 = [
+const THROUGH_018 = [
   "001_homebridge.sql",
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
   "005_owner_ads.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
-  "014_one_rule_one_place.sql",
-  "015_bucket_ceilings.sql",
-  "016_image_ceiling_atomic.sql",
-  "017_photograph_before_row.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
+  "015_one_rule_one_place.sql",
+  "016_bucket_ceilings.sql",
+  "017_image_ceiling_atomic.sql",
+  "018_photograph_before_row.sql",
 ];
-const WITH_018 = [...THROUGH_017, "018_withdrawn_public.sql"];
+const WITH_018 = [...THROUGH_018, "019_withdrawn_public.sql"];
 
 const read = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -177,7 +177,7 @@ test("A. a stranger is not introduced to an owner called Withdrawn", async (t) =
   await t.test(
     "through 017, with no token at all, she reads the placeholder's first word",
     async () => {
-      const db = await freshDatabase(THROUGH_017);
+      const db = await freshDatabase(THROUGH_018);
       const property = await seedProperty(db);
       await withdraw(db, ids.landlord);
       await asAnon(db);
@@ -304,7 +304,7 @@ test("B. the card is handed the fact and not a fingerprint of it", async (t) => 
   await t.test(
     "through 017 there is no such field, on either side",
     async () => {
-      const db = await freshDatabase(THROUGH_017);
+      const db = await freshDatabase(THROUGH_018);
       const property = await seedProperty(db);
       const id = await booking(db, property);
       const hers = await seen(db, ids.student, id);
@@ -556,7 +556,7 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
   await t.test(
     "018 adds no table, column, policy, grant or trigger",
     async () => {
-      const m = await read("018_withdrawn_public.sql");
+      const m = await read("019_withdrawn_public.sql");
       const body = m
         .split("\n")
         .filter((l) => !/^\s*--/.test(l))
@@ -593,11 +593,11 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
     ) as Record<string, string>;
     assert.deepEqual(
       Object.keys(digests).sort(),
-      THROUGH_017.slice().sort(),
+      THROUGH_018.slice().sort(),
       "the manifest and the list this file applies must name the same files",
     );
     const changed: string[] = [];
-    for (const file of THROUGH_017) {
+    for (const file of THROUGH_018) {
       const actual = createHash("sha256")
         .update(await read(file))
         .digest("hex");
@@ -613,8 +613,8 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
     const present = (
       await readdir(new URL("../supabase/migrations", import.meta.url))
     )
-      .filter((f) => f.endsWith(".sql") && !f.startsWith("018"))
+      .filter((f) => f.endsWith(".sql") && !f.startsWith("019"))
       .sort();
-    assert.deepEqual(present, THROUGH_017.slice().sort());
+    assert.deepEqual(present, THROUGH_018.slice().sort());
   });
 });

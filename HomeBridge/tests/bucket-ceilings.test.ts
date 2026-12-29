@@ -1,4 +1,4 @@
-// 015_bucket_ceilings.sql: the property-images bucket carries a per-object size
+// 016_bucket_ceilings.sql: the property-images bucket carries a per-object size
 // limit and a mime allow-list whether or not the bucket existed before 001 ran.
 //
 // WHAT THIS FILE IS DEFENDING, said plainly, because the round that wrote it
@@ -25,18 +25,18 @@ const MIGRATIONS = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
-  "014_one_rule_one_place.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
+  "015_one_rule_one_place.sql",
 ];
-const WITH_015 = [...MIGRATIONS, "015_bucket_ceilings.sql"];
+const WITH_015 = [...MIGRATIONS, "016_bucket_ceilings.sql"];
 
 const read = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -104,14 +104,14 @@ test("a bucket 001 created itself already has both, and 015 leaves it alone", as
 });
 
 test("015 is safe to run twice", async () => {
-  const twice = await build([...WITH_015, "015_bucket_ceilings.sql"], true);
+  const twice = await build([...WITH_015, "016_bucket_ceilings.sql"], true);
   assert.equal(twice.file_size_limit, LIMIT);
   assert.deepEqual(twice.allowed_mime_types, MIMES);
 });
 
 test("015 asserts the numbers 001 chose and invents neither", async () => {
   const one = await read("001_homebridge.sql");
-  const fifteen = await read("015_bucket_ceilings.sql");
+  const fifteen = await read("016_bucket_ceilings.sql");
   const insert = one.match(
     /insert into storage\.buckets\([^)]*\) values\('property-images'[^;]*;/,
   );

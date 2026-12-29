@@ -1,4 +1,4 @@
--- Run once, after 010_account_log.sql, in the Supabase SQL editor.
+-- Run once, after 011_account_log.sql, in the Supabase SQL editor.
 --
 -- A PLACE TO WRITE DOWN WHAT HAPPENED, AND NOTHING MORE THAN THAT.
 --

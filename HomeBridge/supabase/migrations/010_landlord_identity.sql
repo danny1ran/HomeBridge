@@ -1,4 +1,4 @@
--- Run once, after 008_contact_window.sql, in the Supabase SQL editor.
+-- Run once, after 009_contact_window.sql, in the Supabase SQL editor.
 --
 -- THE ASYMMETRY AT THE CENTRE OF THIS PRODUCT.
 --

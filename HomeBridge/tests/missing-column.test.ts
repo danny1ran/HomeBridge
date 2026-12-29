@@ -103,7 +103,7 @@ test("a missing column is 503 and our fault, whichever column it is", () => {
 test("the map pin keeps the better sentence, which names its own migration", () => {
   // The coordinates arm existed first and is more useful than the general one,
   // because for this pair the exact file can be named. Generalising the code
-  // must not cost that. 006_pin_required.sql makes the pin mandatory, so a
+  // must not cost that. 007_pin_required.sql makes the pin mandatory, so a
   // database missing 003 cannot save any listing at all.
   for (const column of ["latitude", "longitude"]) {
     const out = saidFor(pgrst204(notInCache(column)));

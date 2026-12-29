@@ -1,4 +1,4 @@
-// 008_contact_window.sql: the landlord reads the student's name and email while
+// 009_contact_window.sql: the landlord reads the student's name and email while
 // the viewing is coming up and for 30 days after its slot ended, and never
 // after, whether or not he ever pressed Complete.
 //
@@ -26,11 +26,11 @@ const THROUGH_007 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
 ];
-const THROUGH_008 = [...THROUGH_007, "008_contact_window.sql"];
+const THROUGH_008 = [...THROUGH_007, "009_contact_window.sql"];
 
 const apply = async (db: PGlite, file: string) =>
   db.exec(
@@ -372,7 +372,7 @@ test("008 is what closes it: on 001 to 007 both holes are open", async (t) => {
       STUDENT_NAME,
     );
     await asOwner(db);
-    await apply(db, "008_contact_window.sql");
+    await apply(db, "009_contact_window.sql");
     assert.equal((await seen(db, ids.landlord, stale.id)).student_name, null);
   });
 

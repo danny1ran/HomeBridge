@@ -113,7 +113,7 @@ test("the database refuses to publish a listing with no pin", async (t) => {
     "002_integrity.sql",
     "003_coordinates.sql",
     "004_booking_snapshot.sql",
-    "005_notifications.sql",
+    "006_notifications.sql",
   ])
     await migrate(file);
   const landlord = "10000000-0000-4000-8000-000000000001";
@@ -143,7 +143,7 @@ test("the database refuses to publish a listing with no pin", async (t) => {
 
   // The owner runs a migration, not a landlord.
   await db.exec("reset role;");
-  await migrate("006_pin_required.sql");
+  await migrate("007_pin_required.sql");
   await db.exec("set role authenticated;");
 
   await t.test("the row that was already there survives the rule", async () => {

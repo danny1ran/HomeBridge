@@ -85,7 +85,7 @@ test("the cancel step discloses what cancelling does, before it is pressed", asy
   await t.test(
     "and it matches what cancel_booking() actually does",
     async () => {
-      const m = await sql("013_booking_messages.sql");
+      const m = await sql("014_booking_messages.sql");
       const fn = m.slice(m.indexOf("function public.cancel_booking"));
       const body = fn.slice(0, fn.indexOf("$$;"));
       assert.match(
@@ -140,7 +140,7 @@ test("the thread page's two retention bullets can be read in order", async (t) =
   await t.test(
     "and the database agrees that one message cannot go",
     async () => {
-      const m = await sql("013_booking_messages.sql");
+      const m = await sql("014_booking_messages.sql");
       assert.match(
         m,
         /grant select, insert on public\.booking_messages to authenticated;/,
@@ -195,7 +195,7 @@ test("the notifications page says whose actions arrive there", async (t) => {
   });
 
   await t.test("and the rule it now describes is still the rule", async () => {
-    const m = await sql("005_notifications.sql");
+    const m = await sql("006_notifications.sql");
     assert.match(
       m,
       /if p_recipient is null or p_recipient = p_actor then return; end if;/,

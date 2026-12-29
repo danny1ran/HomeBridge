@@ -6,7 +6,7 @@
 //
 // It builds a throwaway PostgreSQL in memory, gives it the default privileges
 // a real Supabase project sets on the public schema, runs 001 to 008, shows
-// the asymmetry four rounds left open, applies 009_landlord_identity.sql and
+// the asymmetry four rounds left open, applies 010_landlord_identity.sql and
 // shows it closed. Every read goes through the product's own functions, as the
 // product's own roles, under row-level security, with no privileged key
 // anywhere. Nothing is mocked and no network is touched. Fictional people,
@@ -51,10 +51,10 @@ for (const file of [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
 ])
   await apply(file);
 
@@ -155,10 +155,10 @@ for (const [label, id] of made) {
 // Back to the owning role: the reads above left the session as one of the two
 // people, and a migration run as `authenticated` is denied the schema.
 await asOwner();
-await apply("009_landlord_identity.sql");
-console.log("\n009_landlord_identity.sql applied");
+await apply("010_landlord_identity.sql");
+console.log("\n010_landlord_identity.sql applied");
 
-console.log("\n=== After 009_landlord_identity.sql ===");
+console.log("\n=== After 010_landlord_identity.sql ===");
 for (const [label, id] of made) {
   const his = await row(landlord, id);
   const hers = await row(student, id);

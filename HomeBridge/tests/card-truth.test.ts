@@ -124,7 +124,7 @@ test("the pill reports the state of the world, not a column", async (t) => {
   await t.test(
     "and that sentence is true of 010: only the owner can close one",
     async () => {
-      const m010 = await sql("010_account_log.sql");
+      const m010 = await sql("011_account_log.sql");
       const fn = m010.slice(
         m010.indexOf("create or replace function public.complete_booking"),
       );
@@ -205,7 +205,7 @@ test("each side is told what the other can see, when it becomes true", async (t)
     // book_viewing() addresses booking_confirmed to the property's landlord.
     // If that ever changes, this sentence would start being shown to the
     // wrong reader, so the fact is asserted rather than assumed.
-    const m005 = await sql("005_notifications.sql");
+    const m005 = await sql("006_notifications.sql");
     assert.match(
       m005,
       /add_notice\(p\.landlord_id,auth\.uid\(\),result,p\.id,'booking_confirmed'/,
@@ -213,7 +213,7 @@ test("each side is told what the other can see, when it becomes true", async (t)
   });
 
   await t.test("both sentences are true of 009, which decides it", async () => {
-    const m009 = await sql("009_landlord_identity.sql");
+    const m009 = await sql("010_landlord_identity.sql");
     // Mutual, on one clause each, with the same window and the same two
     // conditions: not cancelled, and within 30 days of the slot's end.
     assert.match(
@@ -249,10 +249,10 @@ test("each side is told what the other can see, when it becomes true", async (t)
     // This round is a projection and two sentences. If it had changed who may
     // read what, it would have had to change one of these files.
     const names = [
-      "007_contact_retention.sql",
-      "008_contact_window.sql",
-      "009_landlord_identity.sql",
-      "010_account_log.sql",
+      "008_contact_retention.sql",
+      "009_contact_window.sql",
+      "010_landlord_identity.sql",
+      "011_account_log.sql",
     ];
     for (const n of names) {
       const text = await sql(n);

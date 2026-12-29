@@ -1,4 +1,4 @@
-// 010_account_log.sql: the withdrawals five migrations built become provable,
+// 011_account_log.sql: the withdrawals five migrations built become provable,
 // and the product finally states its rules in words a reader can check.
 //
 // Two halves, matching the two halves of the round.
@@ -30,13 +30,13 @@ const THROUGH_009 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
 ];
-const THROUGH_010 = [...THROUGH_009, "010_account_log.sql"];
+const THROUGH_010 = [...THROUGH_009, "011_account_log.sql"];
 
 const migration = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -251,7 +251,7 @@ test("010: the log cannot hold what was withdrawn", async (t) => {
   await t.test(
     "and it never names the other person, not even by id",
     async () => {
-      const source = (await migration("010_account_log.sql"))
+      const source = (await migration("011_account_log.sql"))
         .split("\n")
         .filter((l) => !/^\s*--/.test(l))
         .join("\n");
@@ -673,7 +673,7 @@ test("010: the clock's withdrawal is derived, and says so", async (t) => {
 test("010 can be applied twice, because the one person who can apply it has never replied", async () => {
   const db = await freshDatabase(THROUGH_010);
   await asOwner(db);
-  await apply(db, "010_account_log.sql");
+  await apply(db, "011_account_log.sql");
   const property = await seedProperty(db);
   const { id } = await booking(db, property, { at: -3 });
   assert.equal(
@@ -708,9 +708,9 @@ test("the privacy page says what the database does", async (t) => {
     assert.notEqual(stated.length, 0, "the page must state the window");
     assert.deepEqual([...new Set(stated)], ["30"]);
     for (const file of [
-      "008_contact_window.sql",
-      "009_landlord_identity.sql",
-      "010_account_log.sql",
+      "009_contact_window.sql",
+      "010_landlord_identity.sql",
+      "011_account_log.sql",
     ])
       assert.match(await migration(file), /interval '30 days'/);
   });
@@ -718,7 +718,7 @@ test("the privacy page says what the database does", async (t) => {
   await t.test(
     "it names both reasons a withdrawal happens, and no third one",
     async () => {
-      const check = (await migration("010_account_log.sql")).match(
+      const check = (await migration("011_account_log.sql")).match(
         /reason text check \(reason in \(([^)]*)\)\)/,
       )!;
       assert.deepEqual(
@@ -756,7 +756,7 @@ test("the privacy page says what the database does", async (t) => {
   await t.test("it does not cite the Act, deliberately", async () => {
     assert.equal(/PIPEDA|Personal Information Protection/i.test(page), false);
     // And the migrations still do, where the argument belongs.
-    assert.match(await migration("010_account_log.sql"), /PIPEDA/);
+    assert.match(await migration("011_account_log.sql"), /PIPEDA/);
   });
 
   await t.test(
@@ -765,7 +765,7 @@ test("the privacy page says what the database does", async (t) => {
       assert.equal(/mailto:/.test(page), false);
       // CHANGED BY ROUND an earlier change, and named here rather than quietly
       // edited. The policy round asserted the page says "no way to report",
-      // which was true when it wrote it and is now false: 011_safety_reports.sql
+      // which was true when it wrote it and is now false: 012_safety_reports.sql
       // built the one thing a product with no operator can honestly offer, and
       // a page still saying there is no way to report would be as wrong as a
       // page promising a response. What the assertion protects is the thing
@@ -797,7 +797,7 @@ test("the privacy page says what the database does", async (t) => {
       //
       // 013 added by round an earlier change, which gave the page a section it did not
       // have and corrected a bullet that had become false. The page said
-      // "There is no messaging inside RabbitNest"; 013_booking_messages.sql
+      // "There is no messaging inside RabbitNest"; 014_booking_messages.sql
       // made that untrue in the same way 011 made "there is no way to report a
       // person" untrue, and the correction is the same shape: the section says,
       // before it says anything reassuring, that the product does not read,
@@ -807,7 +807,7 @@ test("the privacy page says what the database does", async (t) => {
       // an earlier change assertions.
       assert.deepEqual(
         [...new Set(cited)].sort(),
-        ["001", "005", "007", "008", "009", "010", "011", "012", "013"],
+        ["001", "006", "008", "009", "010", "011", "012", "013", "014"],
         "a claim with no migration behind it is a promise the code does not keep",
       );
     },

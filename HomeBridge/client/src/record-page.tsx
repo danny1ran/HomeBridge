@@ -75,7 +75,7 @@ function line(event: AccountEvent) {
     // something that was genuinely overwritten rather than stopped being
     // shown. Said in that word, because the rest of this page is careful to
     // say the opposite about contact details and the difference is the whole
-    // point: see 012_pseudonymise.sql.
+    // point: see 013_pseudonymise.sql.
     case "account_pseudonymised":
       return "Your name and email address were replaced with placeholders.";
     case "contact_withdrawn":

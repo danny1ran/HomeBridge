@@ -216,7 +216,7 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
     // old check against 012's placeholder. Both keys, because the card's two
     // sides are a mirror and a missing half would silently disclose nothing on
     // one of them.
-    const m = await sql("018_withdrawn_public.sql");
+    const m = await sql("019_withdrawn_public.sql");
     assert.match(m, /'student_withdrawn_at',case when b\.student_id=auth\.uid/);
     assert.match(
       m,
@@ -231,7 +231,7 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
     // The check would be dead code against a database that built the
     // placeholder some other way, and nothing in the client can see the
     // function that writes it.
-    const m = await sql("012_pseudonymise.sql");
+    const m = await sql("013_pseudonymise.sql");
     // The first "update public.profiles" in 012 is inside a -- comment forty
     // lines ABOVE the assignment, so slicing between the two gave the empty
     // string and the match failed on a correct migration. Measured, not

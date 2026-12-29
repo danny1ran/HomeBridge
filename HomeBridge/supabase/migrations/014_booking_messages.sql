@@ -1,4 +1,4 @@
--- Run once, after 012_pseudonymise.sql, in the Supabase SQL editor.
+-- Run once, after 013_pseudonymise.sql, in the Supabase SQL editor.
 --
 -- LET THE TWO PEOPLE SAY SOMETHING, INSIDE A BOOKING THAT STANDS.
 --
@@ -210,7 +210,7 @@ create or replace function public.booking_contact_open(p_booking uuid) returns b
   join public.viewing_slots s on s.id=b.slot_id
   where b.id=p_booking
    and b.status<>'cancelled' and s.end_time+interval '30 days'>now()); $$;
-revoke execute on function public.booking_contact_open(uuid) from public;
+revoke execute on function public.booking_contact_open(uuid) from public, anon;
 grant execute on function public.booking_contact_open(uuid) to authenticated;
 
 -- Are you one of the two? Asked separately from the gate because they are two
@@ -223,7 +223,7 @@ create or replace function public.booking_party(p_booking uuid) returns boolean
   where b.id=p_booking
    and auth.uid() is not null
    and (b.student_id=auth.uid() or p.landlord_id=auth.uid())); $$;
-revoke execute on function public.booking_party(uuid) from public;
+revoke execute on function public.booking_party(uuid) from public, anon;
 grant execute on function public.booking_party(uuid) to authenticated;
 
 -- How many this caller has already put in this thread. SECURITY DEFINER so the
@@ -233,7 +233,7 @@ create or replace function public.thread_sent_count(p_booking uuid) returns inte
  language sql stable security definer set search_path = '' as $$
  select count(*)::integer from public.booking_messages
   where booking_id=p_booking and sender_id=auth.uid(); $$;
-revoke execute on function public.thread_sent_count(uuid) from public;
+revoke execute on function public.thread_sent_count(uuid) from public, anon;
 grant execute on function public.thread_sent_count(uuid) to authenticated;
 
 
@@ -305,7 +305,7 @@ begin
  select count(*)::integer into removed from gone;
  return removed;
 end; $$;
-revoke execute on function public.sweep_my_closed_threads() from public;
+revoke execute on function public.sweep_my_closed_threads() from public, anon;
 grant execute on function public.sweep_my_closed_threads() to authenticated;
 
 
@@ -402,7 +402,7 @@ begin
  -- of this file.
  return jsonb_build_object('id', new_id, 'sent', true);
 end; $$;
-revoke execute on function public.send_booking_message(uuid,text) from public;
+revoke execute on function public.send_booking_message(uuid,text) from public, anon;
 grant execute on function public.send_booking_message(uuid,text) to authenticated;
 
 -- The thread, with each sender's name resolved AT READ TIME and never stored.
@@ -441,7 +441,7 @@ begin
   where m.booking_id=p_booking;
  return jsonb_build_object('open', true, 'messages', body, 'swept', swept);
 end; $$;
-revoke execute on function public.booking_thread(uuid) from public;
+revoke execute on function public.booking_thread(uuid) from public, anon;
 grant execute on function public.booking_thread(uuid) to authenticated;
 
 

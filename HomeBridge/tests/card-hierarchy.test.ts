@@ -87,7 +87,7 @@ test("the card says what happened first, and says it only when it is true", asyn
 
 test("every sentence about the details is true of 008, 009 and 010", async (t) => {
   const page = uncommented(await src("account-pages.tsx"));
-  const m009 = await sql("009_landlord_identity.sql");
+  const m009 = await sql("010_landlord_identity.sql");
 
   await t.test("the window is 30 days, as the function writes it", () => {
     assert.ok(m009.includes("interval '30 days'"));
@@ -167,7 +167,7 @@ test("the sentence that says nobody is verified is carried, not softened", async
     "/privacy's claim under 009 is the one these two keep",
     async () => {
       const privacy = await src("privacy-page.tsx");
-      assert.match(privacy, /Kept file="009_landlord_identity\.sql"/);
+      assert.match(privacy, /Kept file="010_landlord_identity\.sql"/);
       assert.ok(
         privacy.includes(
           "The listing page and the appointments page say the same thing",
