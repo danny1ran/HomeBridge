@@ -414,6 +414,12 @@ export function PropertyForm() {
             </label>
           </div>
           <fieldset className="form-fieldset">
+            <legend>Same listing on other sites</legend>
+            <p>Optional. Only link your own ads for this exact home. These links will be public. Automatic prices require a connected feed.</p>
+            <label>Kijiji ad URL<input type="url" name="kijiji_url" maxLength={1500} defaultValue={data?.kijiji_url || ""} placeholder="https://www.kijiji.ca/v-…" /></label>
+            <label>Facebook Marketplace ad URL<input type="url" name="marketplace_url" maxLength={1500} defaultValue={data?.marketplace_url || ""} placeholder="https://www.facebook.com/marketplace/item/…" /></label>
+          </fieldset>
+          <fieldset className="form-fieldset">
             <legend>Map pin</legend>
             <PinPicker
               city={city || data?.city || "North York"}

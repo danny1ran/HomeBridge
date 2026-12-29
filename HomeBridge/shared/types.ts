@@ -4,6 +4,9 @@ export interface Property {
   title: string;
   description: string;
   city: string;
+  kijiji_url?: string | null;
+  marketplace_url?: string | null;
+  ad_prices?: {url:string;rent:number;observed_at:string}[];
   latitude?: number | null;
   longitude?: number | null;
   province: string;

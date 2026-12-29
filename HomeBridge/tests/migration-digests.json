@@ -4,6 +4,7 @@
   "003_coordinates.sql": "5a066d5b0a2f8c73e3a6a67d9770f1149d3fcc7244f5a90971a98fa0d8faa4d1",
   "004_booking_snapshot.sql": "c06097807e1ff61b35c2e0ca01b739d237ea6343f11f4982c2d7d348a08efb56",
   "005_notifications.sql": "ab6b9293dd06d788bbbdf15f9d3e6192d44997f49bbf3f11fed1080155e813e9",
+  "005_owner_ads.sql": "66f2410d36e51d18ed131d70eec11a4e13cc00fed04e3bdfb4268b7fc0191580",
   "006_pin_required.sql": "0d20829eb65466ca09ed3165d63dbee9d6fec88ad2ea90fe1955aed0fefbadd8",
   "007_contact_retention.sql": "ce15aa0323141001f929e70ef9a65d3c5d9a36fcd4b2994a6133ef3f34001640",
   "008_contact_window.sql": "ddda262f3e13a8803af7b68a8f48b43b1f62db6e391fc499a76951c12dc4a328",

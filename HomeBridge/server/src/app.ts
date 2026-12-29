@@ -291,7 +291,9 @@ export function createApp(config: {
     const p = result(
       await client(token)
         .from("properties")
-        .select("*,property_images(*)")
+        .select("*,property_images(*),ad_prices(url,rent,observed_at)")
+        .order("observed_at",{referencedTable:"ad_prices",ascending:false})
+        .limit(100,{referencedTable:"ad_prices"})
         .eq("id", uuid.parse(req.params.id))
         .maybeSingle(),
     );

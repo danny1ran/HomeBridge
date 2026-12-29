@@ -1,3 +1,4 @@
+import {adLink} from "./ad-links.js";
 import { z } from "zod";
 export const uuid = z.string().uuid();
 export const timezone = z.string().refine((v) => {
@@ -24,6 +25,14 @@ const coordinate = (limit: number, axis: string) => {
       .max(limit),
   );
 };
+const externalAd = (site: string) => z.string().trim().max(1500).nullish().transform((raw,ctx)=>{
+ if(raw===undefined)return undefined;
+ if(!raw)return null;
+ const ad=adLink(raw);
+ if(ad?.site===site)return ad.url;
+ ctx.addIssue({code:"custom",message:"Use a direct "+site+" listing URL."});
+ return z.NEVER;
+});
 const propertyFields = z.object({
   title: z.string().trim().min(5).max(120),
   description: z.string().trim().min(20).max(5000),
@@ -43,6 +52,8 @@ const propertyFields = z.object({
   amenities: z.array(z.string().trim().min(1).max(60)).max(30),
   available_from: z.string().date(),
   status: z.enum(["active", "unavailable", "archived"]).default("active"),
+  kijiji_url: externalAd("Kijiji"),
+  marketplace_url: externalAd("Facebook Marketplace"),
   latitude: coordinate(90, "latitude"),
   longitude: coordinate(180, "longitude"),
 });

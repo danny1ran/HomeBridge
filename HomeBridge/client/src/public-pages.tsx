@@ -1,3 +1,5 @@
+import {OwnerAds} from "./owner-ads";
+import { CompareAds } from "./compare-ads";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Link,
@@ -566,6 +568,7 @@ function PropertyDetailPage({
               </span>
             </div>
             <p className="description">{p.description}</p>
+            <OwnerAds home={p} />
             <h3>What this home offers</h3>
             <div className="amenities">
               {p.amenities.map((a) => (
@@ -580,6 +583,12 @@ function PropertyDetailPage({
               Available from {p.available_from} · Near{" "}
               {p.university || "local campuses"}
             </p>
+
+            <CompareAds
+              key={p.id + (profile?.id ?? "guest")}
+              storageKey={`rabbitnest:ads:${profile?.id ?? "guest"}:${p.id}`}
+              home={p}
+            />
 
             <section
               className="owner-ratings"

@@ -43,6 +43,7 @@ const THROUGH_017 = [
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
   "005_notifications.sql",
+  "005_owner_ads.sql",
   "006_pin_required.sql",
   "007_contact_retention.sql",
   "008_contact_window.sql",
