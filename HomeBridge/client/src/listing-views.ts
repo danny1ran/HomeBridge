@@ -66,3 +66,41 @@ export function hasMapPin(home: {
     Math.abs(home.longitude!) <= 180
   );
 }
+
+/**
+ * A point on the map, and every home pinned at exactly that point.
+ *
+ * RN-DESIGN2. Fifty of the fifty-four pinned Hamilton listings carry the same
+ * coordinate pair, so the map drew one dot where the data holds fifty homes and
+ * a click opened one of them with nothing saying the other forty-nine were
+ * underneath. They cannot separate at any zoom, because the coordinates are
+ * equal. Grouping is on the coordinates AS GIVEN, to six decimal places, which
+ * is about 11cm: two homes are merged only when the owners placed the pin at
+ * the same place, never because they are near each other. Nothing is moved,
+ * nothing is invented, and a home pinned on its own is a group of one and draws
+ * exactly the pin it drew before.
+ */
+export type PinGroup<T> = {
+  /** The coordinate pair, as text, which is what the homes share. */
+  key: string;
+  latitude: number;
+  longitude: number;
+  /** Every home at this point, in the order the caller gave them. */
+  homes: T[];
+};
+
+export function groupByPin<
+  T extends { latitude?: number | null; longitude?: number | null },
+>(homes: T[]): PinGroup<T>[] {
+  const groups = new Map<string, PinGroup<T>>();
+  for (const home of homes) {
+    if (!hasMapPin(home)) continue;
+    const latitude = home.latitude!;
+    const longitude = home.longitude!;
+    const key = `${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+    const found = groups.get(key);
+    if (found) found.homes.push(home);
+    else groups.set(key, { key, latitude, longitude, homes: [home] });
+  }
+  return [...groups.values()];
+}

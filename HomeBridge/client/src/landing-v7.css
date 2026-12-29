@@ -522,6 +522,17 @@ footer.v7-footer {
 .v7-clear-filters { color: var(--muted); font-size: .8rem; text-decoration: underline; cursor: pointer; margin-top: 8px; min-height: 25px; }
 .v7-map-list { min-height: 0; flex: 1; overflow: auto; padding: 0 12px 12px; }
 .v7-map-count { color: var(--muted); font-size: .82rem; margin: 8px 6px; }
+/* RN-DESIGN2. The sentence that reconciles the count with the map. It is the
+   count's own colour and family one step down in size, hung under it with the
+   count's own left margin, so it reads as part of the count and not as a new
+   tier. It appears only when the two numbers differ. */
+.v7-map-pin-note {
+  margin: -2px 6px 8px;
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+}
 .v7-map-list-item { border-bottom: 1px solid var(--line); }
 .v7-map-list-item[data-selected="true"] { background: var(--soft); }
 .v7-map-list .property-card {
@@ -564,6 +575,23 @@ footer.v7-footer {
 .v7-map-cities button { white-space: nowrap; min-height: 36px; color: var(--text); padding: 5px 11px; cursor: pointer; font-size: .8rem; }
 .v7-map-cities button + button { border-inline-start: 1px solid var(--line); }
 .v7-map-cities button[aria-pressed="true"] { color: var(--button-text); background: var(--button); }
+/* RN-DESIGN2. A city with no pinned home leads to an empty map, and the chip
+   says so before it is pressed. The chip keeps its colour, because muting a
+   control would put a contrast question where there was none; and the cue is a
+   dotted underline rather than a leading dot, because a dot was tried first and
+   measured: it widened each flagged chip by 12px, 36px across the three, which
+   took the row from fitting inside its 473px at 1024 with a filter on to
+   overflowing it by 20px and clipping "Waterloo". The underline costs no width
+   at all, is a cue beyond colour, and is the one decoration that already means
+   "there is more to this on hover", which is exactly where the sentence is. */
+.v7-map-cities button[data-unpinned] {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 4px;
+}
+.v7-map-cities button[data-unpinned][aria-pressed="true"] {
+  text-decoration-color: currentColor;
+}
 .v7-map-city-badge { display: inline-flex; align-items: stretch; min-height: 40px; overflow: hidden; border-radius: 5px; box-shadow: 0 2px 10px #10203055; white-space: nowrap; background: var(--surface); color: var(--text); }
 .v7-map-city-badge b { display: grid; place-items: center; padding: 0 12px; color: white; background: #18304b; }
 .v7-map-city-badge > span { padding: 5px 7px; display: grid; line-height: 1.15; }

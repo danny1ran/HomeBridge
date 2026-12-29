@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Property } from "../../shared/types";
 import { money } from "./lib";
-import { hasMapPin } from "./listing-views";
+import { groupByPin, hasMapPin } from "./listing-views";
 
 type CityExplorer = {
   areas: { city: string; point: L.LatLngTuple }[];
@@ -122,34 +122,98 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       });
       cityMarkers.current.set(area.city, marker);
     }
-    for (const home of mapped) {
+    /* RN-DESIGN2. One marker per coordinate pair, not one per listing. Fifty
+       Hamilton listings carried the same pin, so the map drew one dot for
+       fifty homes and opening it showed one of them with no sign of the other
+       forty-nine. Grouping is on the owners' own coordinates and moves
+       nothing: a home pinned on its own is a group of one and renders exactly
+       what it rendered before. A group of more says how many it holds, on the
+       pin and in the popup, and the popup lists every one of them. */
+    for (const group of groupByPin(mapped)) {
+      const homes = group.homes;
+      const home = homes[0];
+      const stacked = homes.length > 1;
+      const cheapest = Math.min(...homes.map(each => each.monthly_rent));
+      const label = document.createElement("span");
+      label.className = "home-map-pin-label";
       const price = document.createElement("span");
-      price.textContent = money(home.monthly_rent);
-      const marker = L.marker([home.latitude!, home.longitude!], {
+      price.textContent = money(cheapest);
+      label.append(price);
+      if (stacked) {
+        const count = document.createElement("b");
+        count.textContent = String(homes.length);
+        label.append(count);
+      }
+      const width = stacked ? (listingPage ? 86 : 104) : listingPage ? 62 : 78;
+      const height = listingPage ? 30 : 36;
+      const stackName = `${homes.length} homes at one map pin, from ${money(cheapest)} per month`;
+      const marker = L.marker([group.latitude, group.longitude], {
         icon: L.divIcon({
-          className: "home-map-pin",
-          html: price,
-          iconSize: listingPage ? [62, 30] : [78, 36],
-          iconAnchor: listingPage ? [31, 15] : [39, 36],
+          className: stacked ? "home-map-pin is-stacked" : "home-map-pin",
+          html: label,
+          iconSize: [width, height],
+          iconAnchor: listingPage ? [width / 2, 15] : [width / 2, 36],
           popupAnchor: listingPage ? [0, -20] : [0, -48],
         }),
-        title: `${home.title} — ${home.city}${home.is_demo ? " (sample location)" : ""}`,
+        title: stacked
+          ? stackName
+          : `${home.title} — ${home.city}${home.is_demo ? " (sample location)" : ""}`,
         keyboard: true,
       });
       // DOM textContent avoids interpreting listing content as HTML.
       const content = document.createElement("div");
-      content.className = "home-map-popup";
-      const title = document.createElement("strong"); title.textContent = home.title;
-      const description = document.createElement("p"); description.textContent = `${home.city} · ${money(home.monthly_rent)} CAD / month`;
-      const note = document.createElement("small"); note.textContent = home.is_demo ? "Approximate sample pin, not a real rental address." : "Listing location supplied by the owner.";
-      const button = document.createElement("button"); button.type = "button"; button.textContent = "Show home details";
-      button.addEventListener("click", () => callbacks.current.onDetails(home.id));
-      content.append(title, description, note, button);
-      marker.bindPopup(content, { maxWidth: 230, minWidth: 160, autoPanPadding: [20, 35] });
+      content.className = stacked ? "home-map-popup is-stacked" : "home-map-popup";
+      if (stacked) {
+        const title = document.createElement("strong");
+        title.textContent = `${homes.length} homes at this pin`;
+        const description = document.createElement("p");
+        description.textContent = `${homes.length} owners placed their pin at the same point, so one dot covers all of them. Every one is listed here.`;
+        const list = document.createElement("ul");
+        list.className = "home-map-stack-list";
+        for (const each of homes) {
+          const item = document.createElement("li");
+          const open = document.createElement("button");
+          open.type = "button";
+          const name = document.createElement("span");
+          name.textContent = each.title;
+          const rent = document.createElement("small");
+          rent.textContent = `${each.city} · ${money(each.monthly_rent)} CAD / month`;
+          open.append(name, rent);
+          open.addEventListener("click", () => {
+            callbacks.current.onSelect(each.id);
+            callbacks.current.onDetails(each.id);
+          });
+          item.append(open);
+          list.append(item);
+        }
+        const note = document.createElement("small");
+        note.className = "home-map-popup-note";
+        note.textContent = homes.some(each => each.is_demo)
+          ? "Approximate sample pins, not real rental addresses."
+          : "Listing locations supplied by the owners.";
+        content.append(title, description, list, note);
+      } else {
+        const title = document.createElement("strong"); title.textContent = home.title;
+        const description = document.createElement("p"); description.textContent = `${home.city} · ${money(home.monthly_rent)} CAD / month`;
+        const note = document.createElement("small"); note.textContent = home.is_demo ? "Approximate sample pin, not a real rental address." : "Listing location supplied by the owner.";
+        const button = document.createElement("button"); button.type = "button"; button.textContent = "Show home details";
+        button.addEventListener("click", () => callbacks.current.onDetails(home.id));
+        content.append(title, description, note, button);
+      }
+      /* The city chips are drawn over the top of the map canvas, and Leaflet's
+         auto-pan does not know they are there: measured at 1280, a stacked
+         popup panned to a top edge of y=165 with the chip row occupying
+         y=120..163. 60px of top padding keeps the popup's own heading clear of
+         it. A single-home popup is short enough that it never reached. */
+      marker.bindPopup(content, stacked
+        ? { maxWidth: 230, minWidth: 160, autoPanPaddingTopLeft: L.point(20, 60), autoPanPaddingBottomRight: L.point(20, 35) }
+        : { maxWidth: 230, minWidth: 160, autoPanPadding: [20, 35] });
       marker.on("click", () => callbacks.current.onSelect(home.id));
       if (areas || listingPage) {
         marker.on("add", () => {
-          marker.getElement()?.setAttribute("aria-label", `${home.title}, ${money(home.monthly_rent)} per month`);
+          marker.getElement()?.setAttribute("aria-label", stacked
+            ? stackName
+            : `${home.title}, ${money(home.monthly_rent)} per month`);
           bindMarkerKeys(marker, () => {
             callbacks.current.onSelect(home.id);
             marker.openPopup();
@@ -157,7 +221,9 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
         });
       }
       if (!areas) marker.addTo(instance);
-      markers.current.set(home.id, marker);
+      // Every home at this point answers to the one marker that covers it, so
+      // selecting, centring and filtering keep working per listing.
+      for (const each of homes) markers.current.set(each.id, marker);
     }
     const observer = new ResizeObserver(() => instance.invalidateSize({ pan: false }));
     observer.observe(container.current);
@@ -185,9 +251,15 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
         marker.setZIndexOffset(city === selectedCity ? 1000 : 0);
       }
     }
-    const visibleIds = new Set(cityHomes.map(home => home.id));
-    for (const [id, marker] of markers.current) {
-      if (visibleIds.has(id)) marker.addTo(instance);
+    // One marker can cover several homes, so visibility is decided per marker.
+    // Looping by id would add and then remove the same shared marker.
+    const visibleMarkers = new Set<L.Marker>();
+    for (const home of cityHomes) {
+      const marker = markers.current.get(home.id);
+      if (marker) visibleMarkers.add(marker);
+    }
+    for (const marker of new Set(markers.current.values())) {
+      if (visibleMarkers.has(marker)) marker.addTo(instance);
       else marker.remove();
     }
 
@@ -202,7 +274,10 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     const rentalPoints = cityHomes.map(home => L.latLng(home.latitude!, home.longitude!));
     const bounds = L.latLngBounds(rentalPoints.length ? rentalPoints : areaPoints);
     const options = {
-      padding: L.point(activeCity ? 45 : 55, 55),
+      /* RN-DESIGN2: 55, not 45, now that a stacked pin is 104px wide. Half of
+         it is 52, and 45 of padding clipped the pin at the edge of the fitted
+         bounds by 7px, measured at 375px on Hamilton. */
+      padding: L.point(55, 55),
       maxZoom: activeCity ? 13 : 10,
     };
     if (animated && animate()) {
@@ -220,11 +295,15 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     marker.openPopup();
   }
   useEffect(() => {
-    for (const [id, marker] of markers.current) {
-      marker.getElement()?.classList.toggle("is-selected", id === highlightedId);
-      marker.getElement()?.setAttribute("aria-pressed", String(id === highlightedId));
-      marker.setZIndexOffset(id === highlightedId ? 1000 : 100);
-      if (areas && id !== highlightedId && marker.isPopupOpen()) marker.closePopup();
+    // Per marker, not per id: a stacked pin answers to several ids and a loop
+    // over ids would switch its highlight on and straight back off again.
+    const highlighted = highlightedId ? markers.current.get(highlightedId) : undefined;
+    for (const marker of new Set(markers.current.values())) {
+      const on = Boolean(highlighted) && marker === highlighted;
+      marker.getElement()?.classList.toggle("is-selected", on);
+      marker.getElement()?.setAttribute("aria-pressed", String(on));
+      marker.setZIndexOffset(on ? 1000 : 100);
+      if (areas && !on && marker.isPopupOpen()) marker.closePopup();
     }
     if (areas) return;
     if (needsInitialView.current && (initialCity || listingPage)) {
@@ -242,7 +321,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     map.current.closePopup();
     const bounds = L.latLngBounds(homes.map(home => L.latLng(home.latitude!, home.longitude!)));
     if (listingPage) {
-      const options = { padding: L.point(36, 30), maxZoom: 15 };
+      const options = { padding: L.point(45, 30), maxZoom: 15 }; // 45: half of the 86px stacked pin, plus 2.
       if (animated) {
         map.current.flyToBounds(bounds, { ...options, duration: 0.649 });
       } else {
@@ -251,7 +330,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       return;
     }
     map.current.stop();
-    map.current.fitBounds(bounds, { padding: [45, 55], maxZoom: 13, animate: animated, duration: 0.354 });
+    map.current.fitBounds(bounds, { padding: [55, 55], maxZoom: 13, animate: animated, duration: 0.354 });
   }
 
   function changeMapArea(city: string) {

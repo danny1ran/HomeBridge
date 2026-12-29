@@ -1568,6 +1568,21 @@ footer {
 .appointment-info {
   flex: 1;
 }
+/* RN-DESIGN2. .text-link is inline-flex, and JSX puts no whitespace between
+   two sibling expressions, so the card's two links were painted touching:
+   measured in RN-RENDER, the first ending at x=307 and the second beginning at
+   x=307, both margins 0, reading as "Messages about this viewingWrite down
+   what happened at this viewing". The accessibility tree always had them as
+   two named links, which is why only looking could find it. One action per
+   row, which is what they are, and 8px between them, the gap this card already
+   uses in .appointment-actions. Neither link's words change. */
+.appointment-info > .text-link {
+  display: flex;
+  width: fit-content;
+}
+.appointment-info > .text-link + .text-link {
+  margin-top: 8px;
+}
 .appointment-icon {
   color: var(--teal);
   padding: 15px;
@@ -4963,6 +4978,58 @@ html {
 .home-map-popup p { margin: 8px 0; font-size: 11px; }
 .home-map-popup small { display: block; font-size: 10px; }
 .home-map-popup button { display: block; margin-top: 10px; background: #1252ae; color: white; border: 0; border-radius: 7px; padding: 10px; cursor: pointer; width: 100%; }
+
+/* RN-DESIGN2. A dot that covers more than one home says how many, and its
+   popup reaches every one of them. Measured before this existed: fifty
+   Hamilton listings shared one coordinate pair, the map drew one $900 pill,
+   and clicking it opened one listing with nothing naming the other
+   forty-nine. No new colour and no new family here: the count chip is the
+   pin's own ink and surface swapped over, and the rows are the popup's
+   existing type at the sizes it already uses. */
+.home-map-pin-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+}
+.home-map-pin.is-stacked b {
+  padding: 0 6px;
+  border-radius: 9px;
+  background: #fff;
+  color: #14213d;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.geographic-map .home-map-pin.is-stacked b { background: var(--text); color: var(--surface); }
+.geographic-map .home-map-pin.is-stacked.is-selected b { background: #fff; color: #1252ae; }
+.home-map-popup.is-stacked p { margin: 6px 0 8px; }
+.home-map-stack-list {
+  max-height: 132px;
+  overflow-y: auto;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.home-map-stack-list li { margin: 0; }
+.home-map-stack-list li + li { border-top: 1px solid var(--line); }
+.home-map-popup .home-map-stack-list button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 2px;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.home-map-popup .home-map-stack-list button:hover,
+.home-map-popup .home-map-stack-list button:focus-visible { background: var(--soft); }
+.home-map-stack-list button > span { display: block; font-size: 12px; font-weight: 600; }
+.home-map-stack-list button > small { display: block; margin-top: 2px; font-size: 10px; }
 .geographic-map .leaflet-control-attribution { font-size: 10px; color: #14213d; background: #fffffff2; }
 @media(max-width: 600px) { .geographic-map { border-left: 0; border-top: 1px solid var(--line); } .geographic-map-canvas { height: 400px; min-height: 400px; } }
 
@@ -5059,7 +5126,8 @@ html {
   height: 18px !important;
   margin: -9px 0 0 -9px !important;
 }
-.rental-location-section .map-overview .home-map-pin:not(.is-selected) span { visibility: hidden; }
+.rental-location-section .map-overview .home-map-pin:not(.is-selected) span,
+.rental-location-section .map-overview .home-map-pin:not(.is-selected) b { visibility: hidden; }
 .listing-map-note { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; }
 .listing-map-key { display: inline-flex; align-items: center; gap: 6px; }
 .listing-map-key::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1252ae; outline: 1px solid #80b4ff; }
@@ -5507,7 +5575,14 @@ html {
 section[aria-labelledby="withdraw-title"] ul {
   counter-reset: withdraw-fact;
   list-style: none;
-  padding-left: 0;
+  /* RN-DESIGN2: 4px, not 0. The numeral hangs 25px to the left of the text
+     rather than 21px, so that it stops touching the first word, and at 375px
+     .panel's padding is only 21px: at padding-left 0 the numeral started 3px
+     OUTSIDE the panel's own left border, measured on the real stylesheet.
+     4px of list padding puts it 1px inside instead. The cost is 4px of
+     measure, 288px to 284px, which is exactly one line box across the six
+     statements, 41 to 42, also measured. */
+  padding-left: 4px;
   margin: 2px 0 0;
 }
 section[aria-labelledby="withdraw-title"] ul > li {
@@ -5520,7 +5595,12 @@ section[aria-labelledby="withdraw-title"] ul > li {
 section[aria-labelledby="withdraw-title"] ul > li::before {
   content: counter(withdraw-fact) "/6" / "";
   position: absolute;
-  left: -21px;
+  /* RN-DESIGN2: -21px against a 17px box left 4px between the numeral and the
+     first word, so "2/6You" and "4/6The" read as one word at 12px. -25px makes
+     that 8px, which is the gap this file already uses between a label and its
+     text. The numeral keeps its width and the measure is untouched: only the
+     hang gets 4px deeper into the panel's own gutter. */
+  left: -25px;
   top: 8px;
   width: 17px;
   font-size: 12px;
@@ -5539,4 +5619,38 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
    finished and is not. */
 .form-stack input:disabled {
   text-overflow: ellipsis;
+}
+
+/* RN-DESIGN2. Two things about the same 38px circle, both measured at 375px in
+   RN-RENDER.
+
+   One. On a listing page the circle landed wholly inside "Book a viewing":
+   the bar is fixed at left:16 right:16 bottom:14 and 48px tall, x 16..359 y
+   750..798; the button was at right:16 bottom:19, x 321..359 y 755..793, so
+   1444px of overlap, 100% of the button and 9% of the bar, and elementFromPoint
+   at (340,774) returned the button. The right 38px of the booking control sent
+   a student to the top of the page. RN-OVERLAP took the old 72px offset away
+   for a stated and measured reason, that the offset was global and the bar is
+   on one page, so the offset is made conditional instead of restored: on the
+   pages that actually carry the bar, and only there, the button sits one bar
+   height plus 8px above the floor. Everywhere else 16px stands, and the sweep
+   RN-OVERLAP measured is untouched. The breakpoint is the bar's own 767px, not
+   600px, because the bar is fixed from 767px down and the two met there too.
+
+   Two. 38x38 is under the 44x44 touch minimum at every width. The circle is
+   left at 38px and the target is grown underneath it: a 3px inset pseudo-
+   element makes the hit area 44x44 without painting a single extra pixel over
+   the reading column, which is what the 38px size was bought with. */
+@media (max-width: 767px) {
+  body:has(.rental-book-mobile) .back-to-top {
+    bottom: calc(14px + 48px + 8px + env(safe-area-inset-bottom));
+  }
+  .back-to-top::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 44px;
+    height: 44px;
+  }
 }
