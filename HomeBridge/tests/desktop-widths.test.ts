@@ -76,28 +76,63 @@ async function blockAt(query: string) {
 const deskBlock = () => blockAt("1100px");
 const capBlock = () => blockAt("901px");
 
-test("every rule these two rounds added is behind a desktop media query", async () => {
+/**
+ * RN-TABLET REWRITES THIS TEST RATHER THAN DELETING IT, because the claim it
+ * used to make is no longer the claim worth holding, and the reason is
+ * measured.
+ *
+ * It used to say that every rule these rounds added sits inside a desktop
+ * media query, "so it reaches a phone" being the failure it guarded. Opened at
+ * real tablet viewports, that guard was protecting a phone from a rule that
+ * cannot touch it. The three text caps are `max-width: 580px`, and a 580px cap
+ * is self-limiting: on any viewport where the element is already narrower than
+ * 580px it does nothing at all. Measured on the running stack, those elements
+ * are 255 to 496px wide at 375 to 540, and characters per line AND document
+ * height are identical at 375, 390, 430, 540 and 600 before and after the
+ * caps lost their query. What the query was actually doing was leaving the
+ * band from 601 to 900 uncapped, where the same four elements ran to 97, 103,
+ * 119, 125, 127 and 133 characters.
+ *
+ * So the division this test now holds is the one that survived measurement:
+ * LAYOUT rules need room and stay behind a query; TEXT CAPS need none and must
+ * not be behind one, because a query on a self-limiting cap can only ever
+ * exclude widths that needed it. A later round that tidies the caps back into
+ * the 901px block would silently restore 119 characters at 900px, so the
+ * second half of this test fails if they go back.
+ */
+test("layout rules stay behind a query and text caps stay out of one", async () => {
   const split = await deskBlock();
   const caps = await capBlock();
   const css = (await src("styles.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-  const where: [string, string][] = [
-    // Layout, and it needs the room. Still at 1100px.
-    [".desk-split", split],
-    [".desk-split-head", split],
-    [".desk-split-aside", split],
-    [".desk-split-main", split],
-    // Text caps, and they need none. Moved to 901px by RN-DESK2.
-    [".notice-feed ", caps],
-    [".notice-feed-heading", caps],
-    [".record-heading", caps],
-    [".narrow.left.wide .notice", caps],
-  ];
-  for (const [selector, block] of where) {
-    assert.ok(block.includes(selector), `${selector} is in neither block`);
-    const outside = css.split(split).join("").split(caps).join("");
+  // Layout, and it needs the room. Still at 1100px.
+  for (const selector of [
+    ".desk-split",
+    ".desk-split-head",
+    ".desk-split-aside",
+    ".desk-split-main",
+  ]) {
+    assert.ok(split.includes(selector), `${selector} left the 1100px block`);
     assert.ok(
-      !outside.includes(selector),
-      `${selector} also appears outside both blocks, so it reaches a phone`,
+      !css.split(split).join("").includes(selector),
+      `${selector} also appears outside the block, so it reaches a phone`,
+    );
+  }
+  // The notice row's grid is layout too, and it is what still needs 901px.
+  assert.ok(
+    caps.includes(".notice-feed .notice-item > div"),
+    "the notice row's grid left the 901px block",
+  );
+  // The text caps, which must NOT be inside either block.
+  for (const selector of [
+    ".notice-feed-heading .subtitle",
+    ".notice-feed .notice-item > div > p:not(.eyebrow)",
+    ".record-heading .subtitle",
+    ".narrow.left.wide .notice",
+  ]) {
+    assert.ok(css.includes(selector), `${selector} is gone from the file`);
+    assert.ok(
+      !split.includes(selector) && !caps.includes(selector),
+      `${selector} went back inside a media query, which leaves 601 to 900 uncapped`,
     );
   }
 });
@@ -122,21 +157,35 @@ test("the sentence under a heading is capped even where the heading is not", asy
   // column of the notice row, whose body measures 89. Measured per element
   // after the change, because borrowing a neighbour's figure is how the 720
   // arrived here: the feed's subtitle 118 -> 92, /record's intro 197 -> 98.
-  const caps = await capBlock();
+  //
+  // RN-TABLET: these three are still 580px and still measured per element.
+  // They are no longer looked for inside the 901px block, because they are no
+  // longer inside it - see the test above for why, and ROUND-TABLET.md for the
+  // figures. The values and the per-element reasoning are unchanged.
+  const css = await src("styles.css");
   assert.match(
-    caps,
+    css,
     /\.notice-feed-heading \.subtitle\s*\{\s*max-width:\s*580px/,
     "the notification feed's subtitle is back to a 12px line over 100 characters",
   );
   assert.match(
-    caps,
+    css,
     /\.record-heading \.subtitle\s*\{\s*max-width:\s*580px/,
     "/record's intro is uncapped again, which is a 197 character line at 1440",
   );
   assert.match(
-    caps,
+    css,
     /\.narrow\.left\.wide \.notice\s*\{\s*max-width:\s*580px/,
     "the listing form's notice is uncapped again, which is 134 characters at 900px",
+  );
+  // RN-TABLET adds the fourth. Until this round the notice BODY had no cap at
+  // all below 901px: the grid caps the column, not the paragraph, so at 820px
+  // the body read 103 characters and at 900px 119. Measured after: 89 at
+  // every width from 601 up, and unchanged at 375, 390, 430, 540 and 600.
+  assert.match(
+    css,
+    /\.notice-feed \.notice-item > div > p:not\(\.eyebrow\)\s*\{\s*max-width:\s*580px/,
+    "the notice body lost its own cap, which is 119 characters at 900px again",
   );
 });
 
@@ -188,7 +237,12 @@ test("both sides of a thread are told apart by more than a word", async () => {
 });
 
 test("no colour, font or dependency arrived with the layout", async () => {
-  const block = (await deskBlock()) + (await capBlock());
+  // RN-TABLET extends this to the text caps now that they sit outside both
+  // media blocks: the rules moved, so the guard has to move with them or it
+  // stops covering the thing it was written to cover.
+  const css = await src("styles.css");
+  const tail = css.slice(css.lastIndexOf(".notice-feed-heading .subtitle"));
+  const block = (await deskBlock()) + (await capBlock()) + tail;
   for (const forbidden of [
     "#",
     "rgb",
