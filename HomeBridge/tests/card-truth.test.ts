@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-TRUTH. What the card says about itself, and what each side is told
+// Round What the card says about itself, and what each side is told
 // about the other.
 //
 // Two defects, both measured in a browser at 375px against a real local
@@ -256,7 +256,7 @@ test("each side is told what the other can see, when it becomes true", async (t)
     ];
     for (const n of names) {
       const text = await sql(n);
-      assert.ok(!text.includes("RN-TRUTH"), n);
+      assert.ok(!text.includes("an earlier change"), n);
     }
   });
 });

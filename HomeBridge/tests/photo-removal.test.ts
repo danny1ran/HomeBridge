@@ -15,7 +15,7 @@
 // afterwards, it answers 204 to a landlord whose photo is still in a public
 // bucket. What changes is that a file the bucket kept is now said out loud.
 //
-// RN-ORPHANS, 28 December 2026: THE ORDER IS NOW THE OTHER WAY ROUND, and this
+// an earlier change, 28 December 2026: THE ORDER IS NOW THE OTHER WAY ROUND, and this
 // file said "the row goes first on purpose and that stays". It no longer does,
 // and what changed its mind is a measurement rather than a second opinion.
 // Against the running stack, with the row deleted and the file kept, the
@@ -188,7 +188,7 @@ test("a photo the bucket really gives up is removed and said to be", async () =>
 });
 
 test("a photo the bucket KEPT is no longer reported as removed", async () => {
-  // This is the defect RN-DEBT found. Before that round the answer was 204 and
+  // This is the defect an earlier change found. Before that round the answer was 204 and
   // the file was still readable by anyone holding its address.
   const out = await remove({ canRemove: false });
   assert.notEqual(out.status, 204);
@@ -198,7 +198,7 @@ test("a photo the bucket KEPT is no longer reported as removed", async () => {
 });
 
 test("a photo the bucket KEPT keeps its row, so Remove can be pressed again", async () => {
-  // The correction RN-ORPHANS measured. Deleting the row here is what put a
+  // The correction an earlier change measured. Deleting the row here is what put a
   // public photograph beyond every control the product has, and the message's
   // first sentence now says the true thing rather than the comfortable one.
   const out = await remove({ canRemove: false });
@@ -253,7 +253,7 @@ test("somebody else's photo is refused before anything is deleted", async () => 
   assert.deepEqual(out.removed, []);
 });
 
-// RN-CORE, 29 December 2026. The file store refusing outright, which is not
+// The file store refusing outright, which is not
 // the same failure as the file store reporting success for nothing done, and
 // which until this round was answered by a sentence about the landlord's own
 // typing. Both error shapes are driven through the real @supabase/storage-js

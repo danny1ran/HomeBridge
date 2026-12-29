@@ -1,6 +1,6 @@
 // =============================================================================
-// Round RN-DESIGN2. What a map pin stands for, what the count beside it counts,
-// and the three measured layout defects RN-RENDER photographed.
+// Round What a map pin stands for, what the count beside it counts,
+// and the three measured layout defects an earlier change photographed.
 //
 // What was measured in a real browser before any of this was written, at
 // 2317555, against the local Supabase:
@@ -61,7 +61,7 @@ test("homes pinned at the same point become one group, in order", () => {
 
 test("near is not the same as at: nothing is merged by proximity", () => {
   // 43.2609 and 43.26 are about 100m apart. They were two separate dots on the
-  // screen RN-RENDER photographed and they stay two.
+  // screen an earlier change photographed and they stay two.
   assert.equal(
     groupByPin([at("a", 43.2609, -79.9192), at("b", 43.26, -79.92)]).length,
     2,
@@ -102,7 +102,7 @@ test("a pin that covers more than one home says how many, and reaches them", asy
   assert.match(map, /const stacked = homes\.length > 1;/);
   // The count is painted on the pin.
   assert.match(map, /count\.textContent = String\(homes\.length\);/);
-  // And spoken, not only painted: RN-RENDER found a counter that was painted
+  // And spoken, not only painted: an earlier change found a counter that was painted
   // and never spoken, so this one carries its own accessible name.
   assert.match(map, /\$\{homes\.length\} homes at one map pin/);
   // The popup names the number and lists every home under the dot.
@@ -183,7 +183,7 @@ test("the back-to-top button clears the booking bar and meets 44x44", async () =
     new URL("../client/src/styles.css", import.meta.url),
     "utf8",
   );
-  // Conditional on the bar being on the page, which keeps RN-OVERLAP's reason
+  // Conditional on the bar being on the page, which keeps an earlier change reason
   // for taking the global 72px away intact.
   assert.match(
     css,
@@ -197,7 +197,7 @@ test("the back-to-top button clears the booking bar and meets 44x44", async () =
     "the rule sits inside the bar's breakpoint",
   );
   // 44x44 of target under a 38px circle, so no extra pixel is painted over the
-  // reading column RN-OVERLAP measured.
+  // reading column an earlier change measured.
   /* Explicit width and height, not `inset: -3px`. Measured in Chrome on the
      real button: as an absolutely positioned child of a `display: grid`
      element, the inset shorthand extended the hit area at the top and left and

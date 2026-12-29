@@ -6,7 +6,7 @@
 // turned the twenty-fifth upload into a 500 that read as a crash, and it puts
 // the sentence that helps into DETAIL instead.
 //
-// RN-MESSAGE measured what reaches the browser from that, driven through the
+// an earlier change measured what reaches the browser from that, driven through the
 // real form against the real stack:
 //
 //   POST /storage/v1/object/property-images/<folder>/<uuid>.png

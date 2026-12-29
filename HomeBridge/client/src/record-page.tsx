@@ -21,7 +21,7 @@
 //
 // No new CSS: this uses the notice list's own classes, which already exist.
 //
-// ROUND RN-WEIGHT, 28 December 2026. FOURTEEN LINKS TO ONE PLACE. Measured at
+// ROUND FOURTEEN LINKS TO ONE PLACE. Measured at
 // 375px against the real local stack, on a record of thirteen rows: every row
 // carrying a booking rendered its own "Open appointments" link, thirteen of
 // them, every one with the identical href="/bookings" and the identical

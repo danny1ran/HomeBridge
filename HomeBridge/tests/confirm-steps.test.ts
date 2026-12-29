@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-DESIGN. Two confirm-in-place steps, measured in a real browser at a
+// Round Two confirm-in-place steps, measured in a real browser at a
 // 375px viewport against a real local Supabase, and the two faults they shared.
 //
 //  1. Pressing Enter on "Cancel viewing" unmounted the button that had focus.
@@ -45,7 +45,7 @@ test("the cancellation step is operable without a mouse", async (t) => {
 
   await t.test("a cancellation that works says so out loud", () => {
     assert.match(page, /\[actionDone, setActionDone\] = useState\(""\)/);
-    // RN-OFFSCREEN changed this one line and nothing else about it: the
+    // an earlier change changed this one line and nothing else about it: the
     // notice is the same <Notice>, in the same place, with the same role, and
     // it now carries the ref it is focused by. The assertion is widened to
     // exactly that and no wider, so it still fails if the notice moves, loses

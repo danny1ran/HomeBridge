@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-COPY. The appointment card's hierarchy, and the sentences in it.
+// Round The appointment card's hierarchy, and the sentences in it.
 //
 // What was measured in a real browser at 375px, signed in as a fictional
 // student and a fictional owner against a local Supabase with 008, 009 and 010
@@ -51,7 +51,7 @@ const NOT_CHECKED =
 test("the card says what happened first, and says it only when it is true", async (t) => {
   const page = uncommented(await src("account-pages.tsx"));
 
-  /* CHANGED BY ROUND RN-TRUTH, deliberately and not by accident. This
+  /* CHANGED BY ROUND an earlier change, deliberately and not by accident. This
      assertion used to pin `tag ${a.status}` and `{a.status}`, which is the
      exact defect that round was sent to fix: the pill printed the column. The
      shape being asserted is unchanged, that the sentence sits beside the pill
@@ -66,7 +66,7 @@ test("the card says what happened first, and says it only when it is true", asyn
   });
 
   await t.test("nothing is invented for a booking nobody cancelled", () => {
-    // RN-TRUTH added one state above this guard, an ended-and-unrecorded
+    // an earlier change added one state above this guard, an ended-and-unrecorded
     // viewing, and the guard itself is untouched: a standing booking still
     // gets no sentence.
     assert.match(

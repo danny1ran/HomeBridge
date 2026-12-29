@@ -134,7 +134,7 @@ export function ThreadPage() {
               saying a message exists.{" "}
               <strong>The notice does not contain the message.</strong>
             </li>
-            {/* RN-DISCLOSE: three words, "on its own". This bullet said
+            {/* an earlier change: three words, "on its own". This bullet said
                 "Nobody can, including RabbitNest" and the bullet eleven lines
                 below says cancelling removes every message, and both cannot be
                 read in order without one of them being wrong. Which is wrong
@@ -179,11 +179,11 @@ export function ThreadPage() {
               above. Measured at 375px against the real local stack: the link
               computed rgb(82,93,115) 16px weight 400 text-decoration none, and
               so did the paragraph around it, to the character. They were
-              invisible as links, which is exactly the defect RN-WITHDRAW
+              invisible as links, which is exactly the defect an earlier change
               measured on /privacy and /safety and reported rather than fixed,
               because that is the owner's chrome. This page is not the owner's
               chrome, it is mine, so it is fixed here rather than reported.
-              text-link is the owner's own class, measured by RN-WITHDRAW at
+              text-link is the owner's own class, measured by an earlier change at
               rgb(24,48,75) on rgb(255,250,242), 12.93:1. No stylesheet rule is
               added. */}
           <p>
@@ -254,11 +254,11 @@ export function ThreadPage() {
                 </p>
               )}
               <form className="form-stack panel" onSubmit={submit}>
-                {/* RN-OFFSCREEN, the same hole as /report and the same close.
+                {/* an earlier change, the same hole as /report and the same close.
                   This box is the only control in this form, so a reader
                   jumping by form control lands here having heard none of the
                   block above it. The description points at the bullet's own
-                  bold sentence, the one RN-WEIGHT made the single voice for
+                  bold sentence, the one an earlier change made the single voice for
                   this guarantee, so the three verbs here are that sentence and
                   not a fourth copy of it. No new words on this page. */}
                 <label>
@@ -273,7 +273,7 @@ export function ThreadPage() {
                     onChange={(e) => setDraft(e.target.value)}
                     placeholder="Running ten minutes late, sorry."
                   />
-                  {/* ROUND RN-WEIGHT. This said "Nothing here is translated,
+                  {/* ROUND This said "Nothing here is translated,
                     checked or read by anything", which is the fact the bullet
                     above states in bold and at length, before the box, where
                     the product promised to state it: "RabbitNest does not read,

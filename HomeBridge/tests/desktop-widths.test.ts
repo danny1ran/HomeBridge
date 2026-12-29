@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-DESK. The three dashboard surfaces nobody had ever opened wider
+// Round The three dashboard surfaces nobody had ever opened wider
 // than a phone, and the one rule that decides whether they stay opened.
 //
 // MEASURED IN A REAL BROWSER before any of this was written, signed in as a
@@ -44,14 +44,14 @@ const src = (f: string) =>
   readFile(new URL(`../client/src/${f}`, import.meta.url), "utf8");
 
 /**
- * RN-DESK2. There are now TWO desktop blocks, not one, and this helper takes
+ * There are now TWO desktop blocks, not one, and this helper takes
  * the query as an argument instead of hard-coding 1100.
  *
- * RN-DESK wrote one block at min-width: 1100px and recorded, as a fault
+ * an earlier change wrote one block at min-width: 1100px and recorded, as a fault
  * against itself, that 1100 was a chosen number and that nothing between 820
  * and 1100 had been looked at. Measured at 1099px, one pixel under it, the
  * landlord's notification list still wrapped a notice body at 151 characters
- * and its own subtitle at 154 - the subtitle WORSE than the 138 that RN-DESK
+ * and its own subtitle at 154 - the subtitle WORSE than the 138 that an earlier change
  * reported at 1280 as the defect. A text cap needs no room, so it has no
  * business waiting for 1100px; `.desk-split` needs room, because at 901px its
  * main column would be about 377px wide. One query was carrying two rules with
@@ -77,7 +77,7 @@ const deskBlock = () => blockAt("1100px");
 const capBlock = () => blockAt("901px");
 
 /**
- * RN-TABLET REWRITES THIS TEST RATHER THAN DELETING IT, because the claim it
+ * an earlier change REWRITES THIS TEST RATHER THAN DELETING IT, because the claim it
  * used to make is no longer the claim worth holding, and the reason is
  * measured.
  *
@@ -148,7 +148,7 @@ test("the sentence under a heading is capped even where the heading is not", asy
     /\.desk-split-head \.subtitle\s*\{\s*max-width:\s*720px/,
     "the head's subtitle is no longer capped, so it runs the full shell",
   );
-  // RN-DESK2 CORRECTS RN-DESK'S CAP, NOT ITS IDEA, AND THIS TEST IS WHERE
+  // an earlier change CORRECTS an earlier change'S CAP, NOT ITS IDEA, AND THIS TEST IS WHERE
   // THAT IS RECORDED. 720px is right for the line above, which really is 14px
   // and really does land at 103 characters. The two below compute to 12px,
   // because `.section-heading p:not(.eyebrow)` sets that, and at 720px they
@@ -158,7 +158,7 @@ test("the sentence under a heading is capped even where the heading is not", asy
   // after the change, because borrowing a neighbour's figure is how the 720
   // arrived here: the feed's subtitle 118 -> 92, /record's intro 197 -> 98.
   //
-  // RN-TABLET: these three are still 580px and still measured per element.
+  // an earlier change: these three are still 580px and still measured per element.
   // They are no longer looked for inside the 901px block, because they are no
   // longer inside it - see the test above for why, and ROUND-TABLET.md for the
   // figures. The values and the per-element reasoning are unchanged.
@@ -178,7 +178,7 @@ test("the sentence under a heading is capped even where the heading is not", asy
     /\.narrow\.left\.wide \.notice\s*\{\s*max-width:\s*580px/,
     "the listing form's notice is uncapped again, which is 134 characters at 900px",
   );
-  // RN-TABLET adds the fourth. Until this round the notice BODY had no cap at
+  // an earlier change adds the fourth. Until this round the notice BODY had no cap at
   // all below 901px: the grid caps the column, not the paragraph, so at 820px
   // the body read 103 characters and at 900px 119. Measured after: 89 at
   // every width from 601 up, and unchanged at 375, 390, 430, 540 and 600.
@@ -237,7 +237,7 @@ test("both sides of a thread are told apart by more than a word", async () => {
 });
 
 test("no colour, font or dependency arrived with the layout", async () => {
-  // RN-TABLET extends this to the text caps now that they sit outside both
+  // an earlier change extends this to the text caps now that they sit outside both
   // media blocks: the rules moved, so the guard has to move with them or it
   // stops covering the thing it was written to cover.
   const css = await src("styles.css");
@@ -258,7 +258,7 @@ test("no colour, font or dependency arrived with the layout", async () => {
 });
 
 // =============================================================================
-// RN-DESK2. The owner's own reading cap on the appointments page, which had
+// The owner's own reading cap on the appointments page, which had
 // never once taken effect.
 //
 // MEASURED on the real local stack at 1440x900, signed in through the

@@ -201,7 +201,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <h3>Explore</h3>
             <Link to="/map">Explore rentals</Link>
             <Link to="/browse">All homes as a list</Link>
-            {/* RN-STRUCTURE. "Saved homes" was one label on two routes: this
+            {/* "Saved homes" was one label on two routes: this
                 one, and /saved in DashboardNav and in the dashboard stat. A
                 signed-in student saw both words on one screen, pointing at two
                 pages drawing the same set (v7-pages.tsx reads savedIds, the
@@ -462,7 +462,7 @@ export function DashboardNav() {
       <NavLink end to="/dashboard">
         Overview
       </NavLink>
-      {/* RN-COHERENCE. This nav carried the route's two names four lines
+      {/* This nav carried the route's two names four lines
           apart: the landlord branch said "Appointments" and the student
           branch "My Appointment", for one route, one page and one component.
           card-weight.test.ts already asserted /Appointments/ here and passed

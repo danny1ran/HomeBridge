@@ -244,7 +244,7 @@ export function PropertyForm() {
       setFormError(message(e));
     } finally {
       // Reloaded either way, and this comment described the opposite order
-      // until RN-CORE. The route asks the bucket FIRST and changes nothing
+      // until The route asks the bucket FIRST and changes nothing
       // until the file is given up, so on a failure the photograph is still on
       // the listing and the reload is what redraws it there. The notice above
       // says the same thing in words; a gallery that quietly dropped the photo

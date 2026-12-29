@@ -1,4 +1,4 @@
-// RN-MESSAGE. The sentence a landlord reads when a listing is full.
+// The sentence a landlord reads when a listing is full.
 //
 // WHAT THESE TESTS DEFEND. 016 raises 'new row violates row-level security
 // policy' on purpose and puts the helpful sentence in DETAIL. Measured through

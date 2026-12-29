@@ -1,4 +1,4 @@
-// RN-CORE, 29 December 2026. The four sentences the API says in place of a
+// The four sentences the API says in place of a
 // check constraint, bound to the constraints they are about.
 //
 // server/src/app.ts answers SQLSTATE 23514 by reading the constraint's NAME

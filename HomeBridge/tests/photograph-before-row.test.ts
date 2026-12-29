@@ -144,7 +144,7 @@ test("a row with no storage_path is a row and nothing else", async () => {
 test("the cascade from properties is refused too, which is the whole reason this is a trigger", async () => {
   // 014 part D: "An object whose listing is deleted is not removed with it.
   // properties has ON DELETE CASCADE to property_images and nothing cascades
-  // into storage." RN-ORPHANS reproduced that end to end: the row went with the
+  // into storage." an earlier change reproduced that end to end: the row went with the
   // listing, the object stayed, and it still answered 200 image/png to a request
   // with no credentials. A check inside one API route could not have stopped it.
   const db = await build(WITH_017);

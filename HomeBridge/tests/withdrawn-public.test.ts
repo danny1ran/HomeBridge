@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-WITHDRAWN-PUBLIC. 018_withdrawn_public.sql, both parts, against the
+// Round 018_withdrawn_public.sql, both parts, against the
 // running schema rather than against its own comments.
 //
 // TWO DEFECTS, both of them downstream readers of the three columns 012 writes.
@@ -13,7 +13,7 @@
 //
 //   B. The appointment card recognised a withdrawn account by the FINGERPRINT
 //      of 012's values, the email against "@withdrawn.invalid" and the name
-//      against "Withdrawn account", and RN-LEAVING shipped that knowing it was
+//      against "Withdrawn account", and an earlier change shipped that knowing it was
 //      unsound. Both directions of the unsoundness are measured here against
 //      the grants rather than argued: a person may type a new name afterwards
 //      and keep an undeliverable address, and a person may type that exact
@@ -496,7 +496,7 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
     await db.close();
   });
 
-  await t.test("the two card rows read what RN-LEAVING shipped", async () => {
+  await t.test("the two card rows read what an earlier change shipped", async () => {
     // A change of evidence, not of words. Both sentences, byte for byte, and
     // the count, so neither side can be edited alone.
     const page = await src("account-pages.tsx");

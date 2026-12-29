@@ -272,7 +272,7 @@ export const monthOnly = (v: string) =>
    person has to be taken, not merely somewhere text appeared: it gets
    tabIndex -1 so focus can be moved to it, which scrolls it into view for a
    sighted reader and puts a screen reader on it. Measured, not reasoned:
-   RN-OFFSCREEN found the cancellation notice rendering at top -281 in an 812px
+   an earlier change found the cancellation notice rendering at top -281 in an 812px
    viewport with focus on <body>, so the one sentence confirming the most
    consequential action in the product was off the top of the screen and
    nothing scrolled to it. */

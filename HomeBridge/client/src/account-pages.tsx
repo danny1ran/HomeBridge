@@ -577,7 +577,7 @@ export function Bookings() {
   useEffect(() => {
     if (pending) confirmPrompt.current?.focus();
   }, [pending]);
-  /* RN-OFFSCREEN, and measured the same way the prompt above was. Eight rounds
+  /* an earlier change, and measured the same way the prompt above was. Eight rounds
      argued about whether the sentence below is ANNOUNCED and none checked
      whether it was ON SCREEN. It was not: at 375x812, cancelling the second of
      two upcoming viewings left the notice at getBoundingClientRect().top =
@@ -588,7 +588,7 @@ export function Bookings() {
      into view, and focus is the reliable channel for the spoken half where a
      live region inserted with its text already inside it is not. Same path
      serves the owner's "Mark completed". The ring this would draw is handled
-     by the one stylesheet rule RN-DESIGN disclosed, now extended to cover
+     by the one stylesheet rule an earlier change disclosed, now extended to cover
      .notice as well; see styles.css. */
   const doneNotice = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -632,7 +632,7 @@ export function Bookings() {
       <div className="page v7-bookings-content">
       {configured && <DashboardNav />}
       <p className="v7-label">Your viewing schedule</p>
-      {/* RN-COHERENCE. This branched on role: "Your appointments." for a
+      {/* This branched on role: "Your appointments." for a
           landlord and "My Appointment" for a student, one page, one heading
           slot, two names. The landlord's wording is the one kept, because the
           settled identity sentence calls this "your appointments page". */}
@@ -644,7 +644,7 @@ export function Bookings() {
       </p>
       {configured && params.has("booked") && (
         <Notice>
-          {/* RN-COHERENCE. This said "The landlord" ninety-two lines above a
+          {/* This said "The landlord" ninety-two lines above a
               card that labels the same person "Owner:". Across the four files
               a student reads, this file, public-pages, thread-page and
               notices-page, the word is "owner" twenty-six times and
@@ -680,7 +680,7 @@ export function Bookings() {
         <Notice error>{error}</Notice>
       ) : filtered?.length ? (
         <div className="appointment-list">
-          {/* RN-OFFSCREEN. RN-WEIGHT recorded that this <article> had no
+          {/* an earlier change recorded that this <article> had no
               accessible name, so a reader jumping by element heard a run of
               text and nothing saying which viewing it was: role article,
               aria-label null. It is named now by pointing at the two things
@@ -827,7 +827,7 @@ export function Bookings() {
                     is zero pixels, which is what the round before this one
                     spent itself buying back. An
                     aria-label would also cost zero pixels, and it was rejected
-                    for the reason RN-OFFSCREEN rejected it on the card itself:
+                    for the reason an earlier change rejected it on the card itself:
                     it would hand-type a second copy of the home's title that can
                     drift from the first and has to be translated separately.
                     aria-labelledby copies nothing and follows the title when
@@ -854,7 +854,7 @@ export function Bookings() {
                       <p ref={confirmPrompt} tabIndex={-1}>
                         Cancel this viewing?
                       </p>
-                      {/* RN-DISCLOSE. The booking step discloses its own
+                      {/* The booking step discloses its own
                           consequence in full before the button, at
                           public-pages.tsx's `.confirmation`, and this step
                           disclosed nothing at all. Measured, not read off a
@@ -879,7 +879,7 @@ export function Bookings() {
                           visual: inside .appointment-actions this paragraph
                           computes rgb(208,216,230) 12px weight 400 and so does
                           the "Cancel this viewing?" question above it, to the
-                          character. It is another of the no-ops RN-DESIGN
+                          character. It is another of the no-ops an earlier change
                           found in .appointment-card, and the class is kept
                           only so the two disclosures stay the same kind of
                           thing in the source. Contrast against the card's
@@ -942,7 +942,7 @@ export function Bookings() {
             profile?.role === "landlord" ? "Manage listings" : "Explore rentals"
           }
         >
-          {/* RN-COHERENCE. The link and the label above are branched on role
+          {/* The link and the label above are branched on role
               and this sentence was not, so an empty appointments page told a
               landlord to "Choose a rental and book a viewing", which
               book_viewing() in 005 refuses him outright: "Student account
@@ -1093,7 +1093,7 @@ export function ProfileSettings() {
                 this codebase and three tests pin its absence, no mailer of any
                 kind is installed, and the only email address that ever leaves
                 the database for another person's screen is the pair of fields
-                in my_appointments(), which is the card RN-LEAVING disclosed.
+                in my_appointments(), which is the card an earlier change disclosed.
                 Every notification body carries a name and a POINTER, "their
                 name and email are on your appointments page", never an
                 address.

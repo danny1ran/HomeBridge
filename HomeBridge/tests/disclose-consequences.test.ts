@@ -1,11 +1,11 @@
 // =============================================================================
-// Round RN-DISCLOSE. Three places where the product stated something that was
+// Round Three places where the product stated something that was
 // not true, established against the SQL and against a probe that booked,
 // wrote, cancelled and counted on the real local stack, and then fixed.
 //
 // These assertions read the source, as confirm-steps.test.ts and
 // booking-messages.test.ts do, because this repository has no DOM harness.
-// What they pin is not the presence of a string: RN-COHERENCE shipped a
+// What they pin is not the presence of a string: an earlier change shipped a
 // heading with the quotation marks painted on screen past an assertion that
 // only asked whether a substring was there. Where a fact is about ORDER (the
 // person reads before acting) or about ABSENCE (no removal word is used of
@@ -188,7 +188,7 @@ test("the notifications page says whose actions arrive there", async (t) => {
         `the subtitle dropped: ${bare}`,
       );
     }
-    // The defect RN-COHERENCE logged as 3.2(f): four events in one sentence
+    // The defect an earlier change logged as 3.2(f): four events in one sentence
     // and three in the other, forty pixels apart.
     assert.match(empty, /comes off the\s*\n?\s*site/);
     assert.match(empty, /the other person books, cancels or\s*\n?\s*completes/);
@@ -204,7 +204,7 @@ test("the notifications page says whose actions arrive there", async (t) => {
   });
 });
 
-test("RN-DISCLOSE altered nothing that was settled", async (t) => {
+test("an earlier change altered nothing that was settled", async (t) => {
   const identity =
     "RabbitNest has not checked that this is who they say they are";
 

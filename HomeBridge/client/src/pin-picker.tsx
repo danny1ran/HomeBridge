@@ -111,9 +111,9 @@ export function PinPicker({
   return (
     <div className="pin-picker">
       <p className="pin-picker-help" id="pin-picker-help">
-        {/* RN-DISCLOSE. This said "Students see the pin, not an exact street
+        {/* This said "Students see the pin, not an exact street
             number", about forty pixels from the Address field whose own hint
-            says "Shown publicly in your listing." RN-COHERENCE logged the pair
+            says "Shown publicly in your listing." an earlier change logged the pair
             as 3.1(l) and said report, do not patch, because it had not
             established which half was true. It is established now, by a fetch
             and not by reading code: GET /api/properties returns `address` in

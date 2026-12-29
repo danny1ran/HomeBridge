@@ -4,7 +4,7 @@
 --
 -- 014 part D records one sentence: "An object whose listing is deleted is not
 -- removed with it. properties has ON DELETE CASCADE to property_images and
--- nothing cascades into storage." Round RN-ORPHANS measured what that sentence
+-- nothing cascades into storage." Round an earlier change measured what that sentence
 -- means for the person in the photographs, end to end, on a local stack with
 -- fictional data, and the measurement is why this file is shaped the way it is.
 --
@@ -56,11 +56,11 @@
 -- WHAT THIS CLOSES, AND WHAT IT PLAINLY DOES NOT.
 --   CLOSES: the one state a landlord can reach today in which a photograph is
 --   off his listing, still public, and beyond every control the product has.
---   Round RN-DEBT made that state loud (502 instead of 204); this file makes it
+--   Round an earlier change made that state loud (502 instead of 204); this file makes it
 --   not happen. It also makes a cascade from properties refuse rather than
 --   orphan, which is the brief's second option arriving as a consequence of the
 --   first rather than as a second mechanism.
---   DOES NOT: reclaim one byte that is already orphaned. RN-BYTES's three
+--   DOES NOT: reclaim one byte that is already orphaned. an earlier change three
 --   refusals stand and were re-measured this round, unchanged:
 --     delete from storage.objects ...
 --       -> ERROR: Direct deletion from storage tables is not allowed.

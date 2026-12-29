@@ -99,7 +99,7 @@ grant execute on function public.listing_owner(uuid) to anon,authenticated;
 -- =============================================================================
 -- B. The appointment card learns the fact instead of guessing at it.
 -- =============================================================================
--- RN-LEAVING added a row to both parties' appointment cards saying that the
+-- an earlier change added a row to both parties' appointment cards saying that the
 -- other person's address is a placeholder and nothing sent to it can arrive.
 -- That row is correct and its wording is settled. What it was keyed on was
 -- not: the client recognised a withdrawn account by comparing the email to
@@ -168,7 +168,7 @@ commit;
 --   owner. GET /api/properties still filters on status='active' alone.
 -- * It does not change one word of copy. No sentence is added, removed or
 --   reworded on any surface by this file, and the appointment card's two
---   placeholder rows read byte for byte what RN-LEAVING shipped.
+--   placeholder rows read byte for byte what an earlier change shipped.
 -- * It does not call withdrawal deletion, and it does not make withdrawal
 --   reach anything 012 left alone: auth.users.email is still the real address,
 --   the person can still sign in with it, and this file reads neither.

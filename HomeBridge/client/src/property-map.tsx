@@ -122,7 +122,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       });
       cityMarkers.current.set(area.city, marker);
     }
-    /* RN-DESIGN2. One marker per coordinate pair, not one per listing. Fifty
+    /* One marker per coordinate pair, not one per listing. Fifty
        Hamilton listings carried the same pin, so the map drew one dot for
        fifty homes and opening it showed one of them with no sign of the other
        forty-nine. Grouping is on the owners' own coordinates and moves
@@ -274,7 +274,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     const rentalPoints = cityHomes.map(home => L.latLng(home.latitude!, home.longitude!));
     const bounds = L.latLngBounds(rentalPoints.length ? rentalPoints : areaPoints);
     const options = {
-      /* RN-DESIGN2: 55, not 45, now that a stacked pin is 104px wide. Half of
+      /* an earlier change: 55, not 45, now that a stacked pin is 104px wide. Half of
          it is 52, and 45 of padding clipped the pin at the edge of the fitted
          bounds by 7px, measured at 375px on Hamilton. */
       padding: L.point(55, 55),

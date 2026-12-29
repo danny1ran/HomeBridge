@@ -492,7 +492,7 @@ export function createApp(config: {
     // recover from.
     //
     // The old order's own comment said a file left behind "costs some storage
-    // and nothing else". Round RN-ORPHANS measured what it actually costs. The
+    // and nothing else". Round an earlier change measured what it actually costs. The
     // bucket is public and its URLs do not expire, so the file stays readable
     // by anyone holding the link; and with the row already deleted, this route
     // answers 400, because the select above finds nothing. Measured against the

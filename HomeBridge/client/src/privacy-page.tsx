@@ -294,7 +294,7 @@ export function Privacy() {
               </Kept>
             </div>
           </li>
-          {/* Added by round RN-SPEAK, and placed here rather than higher up on
+          {/* Added by round an earlier change, and placed here rather than higher up on
               purpose: the three sections above say what RabbitNest shows about
               each of you, and this one says what the two of you can show each
               other, which is a different and much less controlled thing. It is
@@ -357,7 +357,7 @@ export function Privacy() {
                   RabbitNest never asks your age and cannot tell how old anyone
                   is.
                 </li>
-                {/* Corrected by round RN-SPEAK. This bullet said "There is no
+                {/* Corrected by round This bullet said "There is no
                     messaging inside RabbitNest", which stopped being true the
                     moment 013_booking_messages.sql existed, exactly as "there
                     is no way to report a person" stopped being true when 011

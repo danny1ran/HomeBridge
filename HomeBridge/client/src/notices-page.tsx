@@ -43,7 +43,7 @@ export function NoticesPage() {
         <div>
           <p className="eyebrow">WHAT CHANGED</p>
           <h1>Notifications.</h1>
-          {/* RN-DISCLOSE. This said "When a viewing is booked, cancelled,
+          {/* This said "When a viewing is booked, cancelled,
               completed [...] it is recorded here" and the database is built
               never to record any of those for the person who did them:
               005_notifications.sql's add_notice() returns before the insert

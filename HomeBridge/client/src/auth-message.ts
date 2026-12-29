@@ -4,7 +4,7 @@
 // Both pages did `if (error) throw error` on a Supabase auth call and then
 // `message(e)`, which is `e instanceof Error ? e.message : "Something went
 // wrong."`. So the sign-in service's own strings were printed at a person, in
-// a pink box, unchanged. RN-FIRSTMINUTE drove every failure the three forms
+// a pink box, unchanged. an earlier change drove every failure the three forms
 // can produce against the real local stack and recorded each one:
 //
 //   POST /auth/v1/signup                  422 weak_password

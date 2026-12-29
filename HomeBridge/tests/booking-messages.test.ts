@@ -1163,7 +1163,7 @@ test("013: the page says what the product does not do, above the box", async (t)
       // ROUND-SPEAK.md section 5 reports that I walked into it anyway.
       const report = uncommented(whole);
       assert.match(report, /This is not a message to anybody/);
-      // Everything RN-WITHDRAW pinned about that page still holds.
+      // Everything an earlier change pinned about that page still holds.
       assert.ok(report.indexOf("Nobody reads it") < report.indexOf("<form"));
       assert.equal(/mailto:/i.test(report), false);
     },
@@ -1219,7 +1219,7 @@ test("013: the page says what the product does not do, above the box", async (t)
     assert.equal(
       /bookings\/[^"']*\/messages/.test(nav.slice(0, 3000)),
       false,
-      "the strip already overflows 331px at 375px with seven; measured by RN-COPY and not re-measured here",
+      "the strip already overflows 331px at 375px with seven; measured by an earlier change and not re-measured here",
     );
   });
 });

@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-LEAVING. What withdrawal actually does, field by field, against what
+// Round What withdrawal actually does, field by field, against what
 // the product says it does, measured on the running local stack with one
 // fictional owner and one fictional student, and then the two places where the
 // words were missing rather than wrong.
@@ -13,7 +13,7 @@
 // never be delivered to is the other person's contact, "Shown here until" a
 // date.
 //
-// EDITED ONCE SINCE, by RN-WITHDRAWN-PUBLIC, and the count is now eighteen.
+// EDITED ONCE SINCE, by an earlier change, and the count is now eighteen.
 // "both of 012's two values are required, not either" was replaced by "the
 // condition is the fact, not the fingerprint of it" and one block was added
 // beside it. The reason is written out above that block. No other assertion of
@@ -39,7 +39,7 @@
 //   * "the client's placeholder agrees with 012's" passed, because it reads
 //     only the migration, which this round did not touch. It is here so that
 //     the client's check cannot quietly become dead code.
-//     RN-WITHDRAWN-PUBLIC: that second sentence is now out of date and is left
+//     an earlier change: that second sentence is now out of date and is left
 //     standing rather than quietly corrected, because the stale claim is the
 //     record of why the block is here. The client no longer checks 012's
 //     placeholder at all; it reads withdrawn_at, which 018 returns. These
@@ -89,7 +89,7 @@ test("the page where a person decides says what withdrawal keeps", async (t) => 
     };
     const list = panel.slice(panel.indexOf("<ul>"), panel.indexOf("</ul>"));
     const items = (list.match(/<li>/g) || []).length;
-    // RN-COHERENCE's lesson, applied: the number a person reads is a claim
+    // an earlier change lesson, applied: the number a person reads is a claim
     // about the list under it, so it is checked against the list and not
     // against a remembered value.
     assert.equal(
@@ -176,11 +176,11 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
     assert.ok(!cond.includes("Date.now"), "the helper is reading the clock");
   });
 
-  // REWRITTEN BY RN-WITHDRAWN-PUBLIC, and it is the only assertion of this
+  // REWRITTEN BY an earlier change, and it is the only assertion of this
   // file's seventeen that was edited. What stood here asserted that the
   // condition required BOTH of 012's values rather than either: it matched
   // /@withdrawn\.invalid/ and /"Withdrawn account"/ against the helper and
-  // refused a `||`. RN-LEAVING wrote it knowing the conjunction was only the
+  // refused a `||`. an earlier change wrote it knowing the conjunction was only the
   // least bad fingerprint available, said so in the test's own comment, and
   // proposed the fact instead. 018 exposes withdrawn_at through
   // my_appointments(), the helper now reads it, and the two string literals
@@ -188,7 +188,7 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
   // assertion could not pass and could not be made to pass without putting the
   // smell back. It is replaced by the claim it was standing in for rather than
   // deleted, and the row's wording, which is what the other sixteen pin, is
-  // byte for byte what RN-LEAVING shipped.
+  // byte for byte what an earlier change shipped.
   await t.test("the condition is the fact, not the fingerprint of it", () => {
     const cond = page.slice(
       page.indexOf("const placeholderContact"),

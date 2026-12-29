@@ -46,8 +46,8 @@ export function MessagesPage() {
 
   return <div className="page workspace-page rabbit-messages">
     <div className="messages-heading">
-      {/* RN-STRUCTURE. This heading and thread-page.tsx's both read
-          "Messages", for two different pages. RN-SPEAK named that collision
+      {/* This heading and thread-page.tsx's both read
+          "Messages", for two different pages. an earlier change named that collision
           "the single clearest reason the coherence row does not move" and
           corrected this page's banner and its meta description without
           touching its name. The name moved here and not on the real thread
@@ -85,7 +85,7 @@ export function MessagesPage() {
           <div><h2 id="conversation-heading" ref={heading} tabIndex={-1}>{contact.name}</h2><p>{contact.role}</p></div>
           <span className="tag">Demo · scripted replies</span>
         </header>
-        {/* Corrected by round RN-SPEAK. The banner here announced messaging as
+        {/* Corrected by round The banner here announced messaging as
             something still to come, which became false the moment
             013_booking_messages.sql existed, and a product that announces a
             feature it already has is the same defect as one that denies it:

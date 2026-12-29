@@ -522,7 +522,7 @@ footer.v7-footer {
 .v7-clear-filters { color: var(--muted); font-size: .8rem; text-decoration: underline; cursor: pointer; margin-top: 8px; min-height: 25px; }
 .v7-map-list { min-height: 0; flex: 1; overflow: auto; padding: 0 12px 12px; }
 .v7-map-count { color: var(--muted); font-size: .82rem; margin: 8px 6px; }
-/* RN-DESIGN2. The sentence that reconciles the count with the map. It is the
+/* The sentence that reconciles the count with the map. It is the
    count's own colour and family one step down in size, hung under it with the
    count's own left margin, so it reads as part of the count and not as a new
    tier. It appears only when the two numbers differ. */
@@ -575,7 +575,7 @@ footer.v7-footer {
 .v7-map-cities button { white-space: nowrap; min-height: 36px; color: var(--text); padding: 5px 11px; cursor: pointer; font-size: .8rem; }
 .v7-map-cities button + button { border-inline-start: 1px solid var(--line); }
 .v7-map-cities button[aria-pressed="true"] { color: var(--button-text); background: var(--button); }
-/* RN-DESIGN2. A city with no pinned home leads to an empty map, and the chip
+/* A city with no pinned home leads to an empty map, and the chip
    says so before it is pressed. The chip keeps its colour, because muting a
    control would put a contrast question where there was none; and the cue is a
    dotted underline rather than a leading dot, because a dot was tried first and
@@ -774,7 +774,7 @@ footer.v7-footer {
 .v7-auth .auth-form-wrap { padding: clamp(24px, 4vw, 48px); }
 .v7-auth .auth-form-wrap h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
 .v7-auth :is(input, select) { min-width: 0; width: 100%; }
-/* RN-DESK2, 29 December 2026. The selector, and only the selector. Measured
+/* The selector, and only the selector. Measured
    on the real local stack at 1440x900: getComputedStyle on this element
    answered max-width 1280px, not 1044px, while every other rule in this block
    applied (the label painted rgb(174,53,45), the h1 resolved to 57.6px). Both

@@ -1582,7 +1582,7 @@ footer {
 .prose li {
   margin: 12px 0;
 }
-/* ROUND RN-WITHDRAW, disclosed rather than slipped in: one rule, two
+/* ROUND an earlier change, disclosed rather than slipped in: one rule, two
    selectors, three declarations, and no new colour, variable, font or literal.
    The global reset sets `ul { list-style: none; padding: 0 }`, so a list inside
    a .panel renders as one run of prose with no markers and no spacing:
@@ -1774,9 +1774,9 @@ footer {
 .appointment-info {
   flex: 1;
 }
-/* RN-DESIGN2. .text-link is inline-flex, and JSX puts no whitespace between
+/* .text-link is inline-flex, and JSX puts no whitespace between
    two sibling expressions, so the card's two links were painted touching:
-   measured in RN-RENDER, the first ending at x=307 and the second beginning at
+   measured in an earlier change, the first ending at x=307 and the second beginning at
    x=307, both margins 0, reading as "Messages about this viewingWrite down
    what happened at this viewing". The accessibility tree always had them as
    two named links, which is why only looking could find it. One action per
@@ -2765,7 +2765,7 @@ select option {
 #main:focus {
   outline: none;
 }
-/* RN-DESIGN, and the only rule this round adds. The two confirm-in-place
+/* an earlier change, and the only rule this round adds. The two confirm-in-place
    steps, cancelling a viewing and booking one, now move focus to their own
    question, because measured in Chrome at 375px the button that had focus was
    unmounted and document.activeElement fell to <body>. Those questions are
@@ -2774,7 +2774,7 @@ select option {
    product. They take the same treatment #main already has one rule above. The
    3px #36b3a1 ring on the buttons themselves is untouched, and nothing here
    introduces a colour, a variable or a font. */
-/* RN-OFFSCREEN adds the third selector and no new rule. The same treatment,
+/* an earlier change adds the third selector and no new rule. The same treatment,
    because it is the same pattern: the cancellation and completion notice is
    now focused when the action finishes, so a student is scrolled to the one
    sentence that tells her a viewing at a stranger's address is called off,
@@ -4826,7 +4826,7 @@ html {
   font-size: 11px;
 }
 @media (max-width: 600px) {
-  /* RN-OVERLAP. The 72px offset dodged .chat-widget, which chat-assistant.tsx
+  /* The 72px offset dodged .chat-widget, which chat-assistant.tsx
      draws and nothing imports, so at 375px it put an opaque 38px control at
      [265, 755, 303, 793], inside the body text column, which runs x 66..331.
      Swept /profile every 20px of scroll: the button had text under it at 85 of
@@ -5577,7 +5577,7 @@ html {
   width: 100%;
 }
 
-/* RN-DESIGN2. A dot that covers more than one home says how many, and its
+/* A dot that covers more than one home says how many, and its
    popup reaches every one of them. Measured before this existed: fifty
    Hamilton listings shared one coordinate pair, the map drew one $900 pill,
    and clicking it opened one listing with nothing naming the other
@@ -6908,7 +6908,7 @@ html {
   gap: 18px;
 }
 
-/* RN-OVERLAP: the withdrawal panel's six statements, countable on a phone.
+/* an earlier change: the withdrawal panel's six statements, countable on a phone.
 
    Measured at c8ffd15, 375px: the six span 1092px, 1.34 viewports, as 43 line
    boxes of 16px/24px text. 43 line boxes do not fit 812px at any spacing a
@@ -6923,7 +6923,7 @@ html {
 section[aria-labelledby="withdraw-title"] ul {
   counter-reset: withdraw-fact;
   list-style: none;
-  /* RN-DESIGN2: 4px, not 0. The numeral hangs 25px to the left of the text
+  /* an earlier change: 4px, not 0. The numeral hangs 25px to the left of the text
      rather than 21px, so that it stops touching the first word, and at 375px
      .panel's padding is only 21px: at padding-left 0 the numeral started 3px
      OUTSIDE the panel's own left border, measured on the real stylesheet.
@@ -6943,7 +6943,7 @@ section[aria-labelledby="withdraw-title"] ul > li {
 section[aria-labelledby="withdraw-title"] ul > li::before {
   content: counter(withdraw-fact) "/6" / "";
   position: absolute;
-  /* RN-DESIGN2: -21px against a 17px box left 4px between the numeral and the
+  /* an earlier change: -21px against a 17px box left 4px between the numeral and the
      first word, so "2/6You" and "4/6The" read as one word at 12px. -25px makes
      that 8px, which is the gap this file already uses between a label and its
      text. The numeral keeps its width and the measure is untouched: only the
@@ -6957,7 +6957,7 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   color: var(--muted);
 }
 
-/* RN-OVERLAP: say that a disabled field's value is longer than its box.
+/* an earlier change: say that a disabled field's value is longer than its box.
    Measured on /profile at 375px: clientWidth 285, scrollWidth 330, so 45px of
    the address is painted nowhere and the field stops mid-word, with no sign
    that it stops early. Any address wider than about 285px does the same. The
@@ -6969,20 +6969,18 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   text-overflow: ellipsis;
 }
 
-/* RN-DESIGN2. Two things about the same 38px circle, both measured at 375px in
-   RN-RENDER.
-
+/* Two things about the same 38px circle, both measured at 375px in
    One. On a listing page the circle landed wholly inside "Book a viewing":
    the bar is fixed at left:16 right:16 bottom:14 and 48px tall, x 16..359 y
    750..798; the button was at right:16 bottom:19, x 321..359 y 755..793, so
    1444px of overlap, 100% of the button and 9% of the bar, and elementFromPoint
    at (340,774) returned the button. The right 38px of the booking control sent
-   a student to the top of the page. RN-OVERLAP took the old 72px offset away
+   a student to the top of the page. an earlier change took the old 72px offset away
    for a stated and measured reason, that the offset was global and the bar is
    on one page, so the offset is made conditional instead of restored: on the
    pages that actually carry the bar, and only there, the button sits one bar
    height plus 8px above the floor. Everywhere else 16px stands, and the sweep
-   RN-OVERLAP measured is untouched. The breakpoint is the bar's own 767px, not
+   an earlier change measured is untouched. The breakpoint is the bar's own 767px, not
    600px, because the bar is fixed from 767px down and the two met there too.
 
    Two. 38x38 is under the 44x44 touch minimum at every width. The circle is
@@ -7003,7 +7001,7 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   }
 }
 
-/* RN-DESK, 29 December 2026. The three dashboard surfaces nobody had ever
+/* The three dashboard surfaces nobody had ever
    opened wider than a phone, and what the rendered geometry said about them.
 
    MEASURED AT 76a829e, Chromium, the real local stack, viewport 1440x900,
@@ -7036,13 +7034,13 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
    above this comment. Below 1100px not one of these rules applies, so the
    phone and the tablet render exactly as they did at 76a829e.
 
-   RN-DESK2, 29 December 2026: that last sentence described this block when it
+   an earlier change, 29 December 2026: that last sentence described this block when it
    held nine rules. It now holds five. The notification feed's four rules moved
-   to the `min-width: 901px` block below, on measurements RN-DESK did not have,
+   to the `min-width: 901px` block below, on measurements an earlier change did not have,
    and they do apply between 901 and 1100. The phone and the tablet are still
    untouched: nothing in either block applies below 901px.
 
-   RN-TABLET, 29 December 2026: still true of THIS block, which is the layout
+   an earlier change, 29 December 2026: still true of THIS block, which is the layout
    one and still starts at 1100. It is no longer true of the file: the text
    caps are unconditional now and do reach a tablet, measured to be a no-op on
    a phone. The last block in this file carries the figures.
@@ -7091,21 +7089,21 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   }
 }
 
-/* RN-DESK2, 29 December 2026. THE BAND RN-DESK NEVER PHOTOGRAPHED, AND WHAT
+/* THE BAND an earlier change NEVER PHOTOGRAPHED, AND WHAT
    MOVED BECAUSE OF IT.
 
-   RN-DESK wrote down that 1100px was a chosen number and that nothing between
+   an earlier change wrote down that 1100px was a chosen number and that nothing between
    820 and 1100 had been looked at. It was the wrong number for three of its
    own rules. Measured on the real local stack, characters counted by walking a
    Range and grouping by line-box top:
 
      the landlord's notification list, a notice body, longest line
        768 -> 92    820 -> 103   900 -> 119   1000 -> 133
-       1043 -> 143  1099 -> 151  1100 -> 89 (RN-DESK's rules begin)
+       1043 -> 143  1099 -> 151  1100 -> 89 (an earlier change rules begin)
      the same page's subtitle
        820 -> 106   900 -> 118   1000 -> 138  1099 -> 154   1100 -> 118
 
-   So at 1099px, one pixel under RN-DESK's breakpoint, the subtitle ran to 154
+   So at 1099px, one pixel under an earlier change breakpoint, the subtitle ran to 154
    characters: WORSE than the 138 it reported at 1280 and reported as the
    defect. The cliff was in the wrong place.
 
@@ -7117,10 +7115,10 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
    same column would be about 377px, which is not a layout. One media query was
    carrying two rules with two different natural widths.
 
-   WHAT WAS STILL OVER THE BAND WHEN RN-DESK2 WROTE THIS, AND IS NOT ANY MORE.
-   RN-DESK2 recorded here that at 820px the notice body read 103 characters and
+   WHAT WAS STILL OVER THE BAND WHEN an earlier change WROTE THIS, AND IS NOT ANY MORE.
+   an earlier change recorded here that at 820px the notice body read 103 characters and
    at 900px 119, over the 45 to 90 band, and left it rather than make a tablet
-   decision nobody had photographed. RN-TABLET photographed it and moved the
+   decision nobody had photographed. an earlier change photographed it and moved the
    three text caps out of this block; the block at the end of this file holds
    them and the measurements. What stayed here is the grid, which is layout and
    needs room. 103 and 119 are now 89.
@@ -7131,12 +7129,12 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
 @media (min-width: 901px) {
   /* The notice keeps the card's full width and spends it on putting the two
      controls at the end of the row they act on, rather than on a 163
-     character line. This is the LAYOUT half of what RN-DESK2 put here, and it
+     character line. This is the LAYOUT half of what an earlier change put here, and it
      is the half that needs room, so it stays at 901px. The three text caps
      that used to sit beside it have moved out of this block entirely; the
      block below this one says why, and the reason is measured.
 
-     RN-DESK2 CORRECTS THE CAP, NOT THE IDEA. RN-DESK set the text caps to
+     an earlier change CORRECTS THE CAP, NOT THE IDEA. an earlier change set the text caps to
      720px and wrote beside them that "at 14px it lands the line at 90
      characters or fewer". Measured: those elements compute to 12px, not 14px,
      because `.section-heading p:not(.eyebrow)` sets it, and at 720px their
@@ -7162,10 +7160,10 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
   }
 }
 
-/* RN-TABLET, 29 December 2026. THE TEXT CAPS LOSE THEIR MEDIA QUERY, BECAUSE
+/* THE TEXT CAPS LOSE THEIR MEDIA QUERY, BECAUSE
    MEASURING A TABLET SHOWED THEY NEVER NEEDED ONE.
 
-   RN-DESK2 put these three caps behind `min-width: 901px`, the owner's own
+   an earlier change put these three caps behind `min-width: 901px`, the owner's own
    desktop floor, and recorded against itself that it was leaving the band
    below it broken: "at 820px the notice body reads 103 characters and at
    900px 119, both over the band. Capping below the owner's desktop floor is a

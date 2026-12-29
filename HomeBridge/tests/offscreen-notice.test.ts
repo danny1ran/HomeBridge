@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-OFFSCREEN. The defect eight rounds walked past.
+// Round The defect eight rounds walked past.
 //
 // Measured in Chrome at 375x812 against a real local Supabase, with a real
 // booking, before anything was changed:
@@ -84,7 +84,7 @@ test("the result of cancelling or completing is taken to the person", async (t) 
       );
       const head = rule.slice(0, rule.indexOf("}") + 1);
       // Measured: confirming by KEYBOARD made the notice match :focus-visible
-      // and Chrome painted outline-style "auto", rgb(238,238,238). RN-DESIGN's
+      // and Chrome painted outline-style "auto", rgb(238,238,238). an earlier change
       // two existing selectors do not match a .notice, so this is one more
       // selector on the same rule and not a new rule.
       assert.match(head, /\.notice\[tabindex="-1"\]:focus/);
@@ -98,7 +98,7 @@ test("the result of cancelling or completing is taken to the person", async (t) 
 });
 
 test("a reader jumping by control is not carried past the warnings", async (t) => {
-  // RN-VOICEOVER proved linear reading hears both warnings first, and the
+  // an earlier change proved linear reading hears both warnings first, and the
   // tests pinning that order pass. They passed while this hole was open, which
   // is worth saying out loud: pinned DOM order says nothing about where a
   // rotor jump lands. Measured in Chrome: on /report the first form control is
@@ -153,7 +153,7 @@ test("a reader jumping by control is not carried past the warnings", async (t) =
 
 test("an appointment card says which viewing it is", async () => {
   const page = uncommented(await src("account-pages.tsx"));
-  // RN-WEIGHT: role article, aria-label null, so a rotor held a run of text
+  // an earlier change: role article, aria-label null, so a rotor held a run of text
   // and no card. Named from the two things already on it, by reference, so no
   // word is duplicated and the name follows the card when the card changes.
   assert.match(

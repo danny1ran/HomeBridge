@@ -88,7 +88,7 @@ function ScrollReset() {
       "/dashboard": "Your dashboard",
       "/bookings": "Appointments",
       "/saved": "Saved homes",
-      // RN-STRUCTURE. The tab said "Messages" over the demo and "Messages
+      // The tab said "Messages" over the demo and "Messages
       // about a viewing" over the real thread below. The demo's own heading,
       // its tag and its description all now agree it is a demo.
       "/messages": "Messages demo",
@@ -108,7 +108,7 @@ function ScrollReset() {
           ? "Viewing availability"
           : /^\/u\/[a-z]+$/.test(pathname)
             ? "Your plan"
-          // RN-STRUCTURE. Three real pages fell past every branch here and
+          // Three real pages fell past every branch here and
           // out of the bottom as "Page not found": /u/:uni/housing,
           // /u/:uni/scam-check and /scam-check. The browser tab corrected
           // itself when the lazy chunk landed and each page set its own
@@ -140,7 +140,7 @@ function ScrollReset() {
       "/bookings": "Manage upcoming and past property viewings with RabbitNest, with appointment times in your preferred time zone.",
       "/login": "Sign in to RabbitNest to manage saved student rentals and property viewings.",
       "/register": "Create your RabbitNest account to compare student rentals and plan property viewings in Canada.",
-      // Corrected by round RN-SPEAK: messaging is no longer something to find
+      // Corrected by round an earlier change: messaging is no longer something to find
       // out about later. The two people a booking is between can write to each
       // other on that booking, in client/src/thread-page.tsx. This route is a
       // demo with scripted replies and its own banner now says where the real

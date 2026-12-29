@@ -3,13 +3,13 @@
 -- MAKE 014'S 24-OBJECT CEILING HOLD UNDER CONCURRENCY.
 --
 -- 014 part C caps a listing's image folder at 24 objects with a count inside
--- the property_image_upload policy's WITH CHECK. Round RN-BYTES measured that
+-- the property_image_upload policy's WITH CHECK. Round an earlier change measured that
 -- cap and found it exact when uploads arrive one at a time and advisory when
 -- they arrive at once: at 96 concurrent uploads into a folder already holding
 -- 23 it measured 31 and 38 objects, and this round measured 26, 30, 34, 37 and
 -- 29 in five more runs. The rule says fewer than 24.
 --
--- RN-BYTES tried the obvious repair, a per-folder pg_advisory_xact_lock taken
+-- an earlier change tried the obvious repair, a per-folder pg_advisory_xact_lock taken
 -- before the count with the function made volatile, and reported honestly that
 -- it did not hold: 28, 28 and 24. It could not say why. This file says why,
 -- and the reason is not the one three briefs have guessed.
@@ -32,7 +32,7 @@
 --   * the check and the insert are in DIFFERENT transactions;
 --   * an advisory transaction lock taken in the check is released when the
 --     check's transaction rolls back, before the real insert happens, which is
---     exactly why RN-BYTES's lock did not hold;
+--     exactly why an earlier change lock did not hold;
 --   * a counter column incremented in the check is rolled back with it;
 --   * a slot reserved against a unique constraint in the check is rolled back
 --     with it.
@@ -53,7 +53,7 @@
 --
 -- So a volatile PL/pgSQL function that takes the lock in its own statement
 -- does see committed state. The snapshot is a real trap and it is what broke
--- RN-BYTES's single-statement attempt, but it is not the reason the ceiling
+-- an earlier change single-statement attempt, but it is not the reason the ceiling
 -- leaks. That version of the function was built and measured anyway: 24, 27,
 -- 25, 29 and 28 at 96 concurrent. Still breached, because the check still
 -- never runs in the transaction that writes the row.
@@ -61,7 +61,7 @@
 -- WHERE THE CONTROL HAS TO LIVE, AND WHY IT CAN. A BEFORE INSERT trigger on
 -- storage.objects fires inside whatever transaction inserts the row, including
 -- the owner's, and is not skipped by row-level security being inapplicable.
--- RN-BYTES concluded that storage.objects cannot be touched from SQL here,
+-- an earlier change concluded that storage.objects cannot be touched from SQL here,
 -- from three refusals, and those three refusals are real. CREATE TRIGGER is
 -- not one of them: ALTER TABLE ... DISABLE TRIGGER and SET ROLE need ownership,
 -- but CREATE TRIGGER needs only the TRIGGER privilege, and the migration role
@@ -157,7 +157,7 @@ begin
 end; $fn$;
 -- The function lives in public and not in storage, because the migration role
 -- is refused CREATE on the storage schema: "permission denied for schema
--- storage", measured, which is a fourth refusal to add to RN-BYTES's three.
+-- storage", measured, which is a fourth refusal to add to an earlier change three.
 -- The trigger is still on storage.objects; only the function it calls is
 -- somewhere this role may write.
 --
@@ -194,10 +194,10 @@ commit;
 -- WHAT THIS FILE DOES NOT CLOSE.
 -- =============================================================================
 -- * There is still no ceiling per ACCOUNT. 014 part D filed it as item 5 and
---   RN-BYTES put a number on it, 41 listings from one account, each with its
+--   an earlier change put a number on it, 41 listings from one account, each with its
 --   own 24. The number is the owner's to pick and it is not picked here.
 -- * Objects orphaned by a deleted listing are still not removed, and still
---   cannot be removed from SQL by the migration role: RN-BYTES's three
+--   cannot be removed from SQL by the migration role: an earlier change three
 --   refusals stand, and nothing here sweeps anything. This file bounds what
 --   can arrive; it reclaims nothing that already has.
 -- * Nothing here reads the BYTES of an upload, unchanged since 014.

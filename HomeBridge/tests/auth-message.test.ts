@@ -1,4 +1,4 @@
-// RN-FIRSTMINUTE. The sentences a person reads in the first minute.
+// The sentences a person reads in the first minute.
 //
 // WHAT THESE TESTS DEFEND. Every failure driven against the real local stack
 // is replayed here with the exact code, status and string that stack returned,

@@ -70,7 +70,7 @@ export function hasMapPin(home: {
 /**
  * A point on the map, and every home pinned at exactly that point.
  *
- * RN-DESIGN2. Fifty of the fifty-four pinned Hamilton listings carry the same
+ * Fifty of the fifty-four pinned Hamilton listings carry the same
  * coordinate pair, so the map drew one dot where the data holds fifty homes and
  * a click opened one of them with nothing saying the other forty-nine were
  * underneath. They cannot separate at any zoom, because the coordinates are

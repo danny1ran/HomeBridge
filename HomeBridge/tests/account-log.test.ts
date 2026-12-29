@@ -763,7 +763,7 @@ test("the privacy page says what the database does", async (t) => {
     "it promises no contact address, because there is none",
     async () => {
       assert.equal(/mailto:/.test(page), false);
-      // CHANGED BY ROUND RN-WITHDRAW, and named here rather than quietly
+      // CHANGED BY ROUND an earlier change, and named here rather than quietly
       // edited. The policy round asserted the page says "no way to report",
       // which was true when it wrote it and is now false: 011_safety_reports.sql
       // built the one thing a product with no operator can honestly offer, and
@@ -791,11 +791,11 @@ test("the privacy page says what the database does", async (t) => {
       const cited = [...page.matchAll(/(\d\d\d)_[a-z_]+\.sql/g)].map(
         (m) => m[1],
       );
-      // 011 and 012 added by round RN-WITHDRAW: the two sections this round
+      // 011 and 012 added by round an earlier change: the two sections this round
       // rewrote are the report channel and the pseudonymisation procedure, and
       // each now cites the file that keeps it.
       //
-      // 013 added by round RN-SPEAK, which gave the page a section it did not
+      // 013 added by round an earlier change, which gave the page a section it did not
       // have and corrected a bullet that had become false. The page said
       // "There is no messaging inside RabbitNest"; 013_booking_messages.sql
       // made that untrue in the same way 011 made "there is no way to report a
@@ -803,8 +803,8 @@ test("the privacy page says what the database does", async (t) => {
       // before it says anything reassuring, that the product does not read,
       // check or filter what either party writes. The assertion is widened
       // rather than relaxed, and the widening is named here with its reason,
-      // which is the standard RN-WITHDRAW set when it had to change one of
-      // RN-POLICY's assertions.
+      // which is the standard an earlier change set when it had to change one of
+      // an earlier change assertions.
       assert.deepEqual(
         [...new Set(cited)].sort(),
         ["001", "005", "007", "008", "009", "010", "011", "012", "013"],

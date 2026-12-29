@@ -1,5 +1,5 @@
 // =============================================================================
-// Round RN-COHERENCE. One thing, one name.
+// Round One thing, one name.
 //
 // Nineteen rounds each took a slice of this product and none of them walked it
 // end to end as one person, so nothing in the repository could see the product
@@ -196,9 +196,9 @@ test("an empty appointments page does not tell a landlord to book a viewing", as
 });
 
 // =============================================================================
-// Round RN-STRUCTURE. The structural half of the same defect.
+// Round The structural half of the same defect.
 //
-// RN-COHERENCE fixed the naming half and said so: two pages are both headed
+// an earlier change fixed the naming half and said so: two pages are both headed
 // "Messages", two are both the settings, /settings is reachable from nothing,
 // and "Saved homes" is one label on two routes. Four rounds then listed those
 // four lines without taking any of them. Walking every route in main.tsx and
@@ -209,7 +209,7 @@ test("an empty appointments page does not tell a landlord to book a viewing", as
 //   from exactly one place, the Help & privacy card ON /settings. So the demo
 //   at /messages has no reachable door at all, and "two pages both called
 //   Messages" is a collision in the product's vocabulary rather than one a
-//   reader can walk into. RN-SPEAK recorded /messages as "still reachable from
+//   reader can walk into. an earlier change recorded /messages as "still reachable from
 //   the Settings card", which is true of the card and false of the product.
 //
 //   The one of the four that a signed-in student really does see is "Saved
@@ -281,7 +281,7 @@ test("saved homes is one label on one route", async (t) => {
 });
 
 test("a real page is never titled or described as a missing one", async (t) => {
-  // RN-STRUCTURE. The browser tab was transient, because every one of these
+  // The browser tab was transient, because every one of these
   // pages sets its own title once its lazy chunk lands. The meta description
   // is not: main.tsx builds it from the same string and the only other writer
   // in client/src covers /properties/:id, so three real pages shipped "Page

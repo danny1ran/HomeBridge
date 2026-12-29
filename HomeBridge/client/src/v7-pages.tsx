@@ -63,7 +63,7 @@ export function RentalsMap() {
         || a.monthly_rent - b.monthly_rent;
     });
   const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
-  /* RN-DESIGN2. The list said "105 homes" beside a map drawing 54 and neither
+  /* The list said "105 homes" beside a map drawing 54 and neither
      number explained the other. 64 of the 119 active listings carry no map pin
      at all, so the surface the site leads with cannot show them. The count now
      says what it counts, and where some of the homes are missing from the map

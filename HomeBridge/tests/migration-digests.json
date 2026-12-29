@@ -15,6 +15,6 @@
   "013_booking_messages.sql": "dc8d1e0db6eeb9eaf4cf784ed6b59a1df2d7b24e1db796acf2b0ae218b3122bb",
   "014_one_rule_one_place.sql": "8c73e0d2d3b1069107ff48ad24dc09ef6ac7c27b1f0696b912d47690008b425a",
   "015_bucket_ceilings.sql": "a9e1d88a8718097cd8e0c2a87c66fc1501b03c6f046ab9a6a13e620d2db4e4ff",
-  "016_image_ceiling_atomic.sql": "6da7270c88129a7f9cf12a62ea4c8166e032ff12c1cd17df7321c54f9f007f3c",
-  "017_photograph_before_row.sql": "7c7a3298443d127e3468c52ccf792181958fab45b773a8aa105f146ec744d186"
+  "016_image_ceiling_atomic.sql": "e4f9eafb6d5e70708437bb6959ca52ed550601bb35fcab4d6b18e691c7a590b3",
+  "017_photograph_before_row.sql": "03cd44efc668c3d4954fbdd32cccc0358d8791bef668c5c7bf3d22d5efe019bf"
 }
