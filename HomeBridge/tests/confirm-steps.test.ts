@@ -75,10 +75,13 @@ test("the cancellation step is operable without a mouse", async (t) => {
 test("the booking step is operable without a mouse", async () => {
   const page = uncommented(await src("public-pages.tsx"));
   assert.match(page, /const confirmHeading = useRef<HTMLHeadingElement>/);
-  assert.match(
-    page,
-    /useEffect\(\(\) => \{\s*if \(confirm\) confirmHeading\.current\?\.focus\(\);\s*\}, \[confirm\]\)/,
-  );
+  /* The effect was pinned here whole until the reverse direction was measured
+     in a browser: dismissing the confirmation dropped focus on <body>, so the
+     same effect now restores it. Pinned as the two things it must still do,
+     rather than as one exact block, because pinning the block forbids fixing
+     the other half of the fault. */
+  assert.match(page, /if \(confirm\) confirmHeading\.current\?\.focus\(\);/);
+  assert.match(page, /\}, \[confirm\]\)/);
   assert.match(
     page,
     /<h4 ref=\{confirmHeading\} tabIndex=\{-1\}>\s*Confirm your viewing\?/,

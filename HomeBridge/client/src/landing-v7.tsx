@@ -118,7 +118,7 @@ export function LandingV7({ homes, demo, support }: {
         </button>
       </section>
 
-      <div className="v7-campus-band" aria-label="Campuses">
+      <div className="v7-campus-band" role="group" aria-label="Campuses">
         <div className="v7-campus-track">
           {[false, true].map(copy => (
             <ul key={String(copy)} aria-hidden={copy || undefined}>

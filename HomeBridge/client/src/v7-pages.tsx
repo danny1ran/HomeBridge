@@ -226,7 +226,7 @@ export function RentalsMap() {
           </div>
           {filtered && <button type="button" className="v7-clear-filters" onClick={clearFilters}>Clear filters</button>}
         </div>
-        <div className="v7-map-list" id="v7-map-list" aria-label={savedOnly ? "Saved rentals" : "Matching rentals"}>
+        <div className="v7-map-list" id="v7-map-list" role="group" aria-label={savedOnly ? "Saved rentals" : "Matching rentals"}>
           {loading ? <Loading /> : error ? <Notice error>{error}</Notice> : cityHomes.length ? (
             <>
               <p className="v7-map-count" role="status">{cityHomes.length} {configured ? "" : "sample "}{cityHomes.length === 1 ? "home" : "homes"}</p>

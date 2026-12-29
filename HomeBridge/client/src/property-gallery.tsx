@@ -12,7 +12,13 @@ export function PropertyGallery({ property }: { property: Property }) {
   const move = (direction: number) => setActive((index + direction + total) % total);
   return <section className="property-gallery" aria-label="Property photos" aria-roledescription="carousel">
     <div className="gallery-heading"><h2>Photos</h2><p>Explore the space, one photo at a time.</p></div>
-    <div className="rental-cover" tabIndex={total > 1 ? 0 : undefined}
+    {/* role="group" is the smallest change that makes the two aria-labels in
+        this file speakable. A div with no role computes as generic, and ARIA
+        prohibits a name on generic, so Chromium exposed both of these labels
+        on a generic node: the instruction telling a reader how to work the
+        photo viewer was written, shipped and never spoken. role="group" adds
+        no styling, matches no selector in the stylesheets, and moves nothing. */}
+    <div className="rental-cover" role="group" tabIndex={total > 1 ? 0 : undefined}
       aria-label="Photo viewer. Use left and right arrow keys to change photos."
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget || total < 2) return;
@@ -39,7 +45,7 @@ export function PropertyGallery({ property }: { property: Property }) {
         <span className="gallery-counter" role="status" aria-live="polite">{index + 1} / {total}</span>
       </>}
     </div>
-    {total > 1 && <div className="gallery-thumbnails" aria-label="Choose a photo">
+    {total > 1 && <div className="gallery-thumbnails" role="group" aria-label="Choose a photo">
       {images.map((photo, i) => <button type="button" key={photo.id} aria-label={`View photo ${i + 1}`} aria-pressed={i === index} onClick={() => setActive(i)}><PropertyImage src={photo.image_url} alt="" /></button>)}
     </div>}
   </section>;

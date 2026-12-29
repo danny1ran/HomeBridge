@@ -311,7 +311,7 @@ export function Browse() {
         </div></div>
         {filterError && <Notice error>{filterError}</Notice>}
         {activeFilters.length > 0 && (
-          <div className="active-filters" aria-label="Active search filters">
+          <div className="active-filters" role="group" aria-label="Active search filters">
             {activeFilters.map(([name, value]) => (
               <button
                 key={name}
@@ -424,9 +424,30 @@ function PropertyDetailPage({
      confirmation had replaced it. tabIndex -1 on the heading is not selected
      by the focus-visible rules in styles.css, so no ring is drawn and no
      stylesheet changes. */
+  /* The same fault in the other direction, measured in Chromium on the served
+     production build: pressing "Go back" unmounted the focused button and
+     document.activeElement became <body>, which puts a reader who cannot see
+     at the top of the document with 55 tab stops between them and the times
+     they were just reading. Dismissing a confirmation returns focus to the
+     control that opened it. On the failed-booking path the control is
+     disabled, because the slot is cleared, so the section itself takes focus;
+     it already carries tabIndex -1 for the "Book a viewing" anchor. Neither
+     landing point is selected by the focus-visible rules in styles.css, so no
+     ring is drawn and no stylesheet changes. */
   const confirmHeading = useRef<HTMLHeadingElement>(null);
+  const bookButton = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
   useEffect(() => {
     if (confirm) confirmHeading.current?.focus();
+    else if (wasConfirming.current) {
+      const opener = bookButton.current;
+      if (opener && !opener.disabled) opener.focus();
+      else
+        (
+          document.getElementById("viewing-times") as HTMLElement | null
+        )?.focus();
+    }
+    wasConfirming.current = confirm;
   }, [confirm]);
   const {
     data: p,
@@ -768,6 +789,7 @@ function PropertyDetailPage({
                 </div>
               ) : (
                 <button
+                  ref={bookButton}
                   className="button full"
                   disabled={
                     !configured || !selected || profile?.role === "landlord"

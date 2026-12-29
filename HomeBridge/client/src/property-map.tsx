@@ -339,7 +339,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
   }
 
   return <section className="geographic-map" aria-label="Rental locations map">
-    <div className="geographic-map-toolbar" aria-label="Map area controls">
+    <div className="geographic-map-toolbar" role="group" aria-label="Map area controls">
       {listingPage ? (
         <>
           {mappedCities.length > 1 ? (
@@ -369,7 +369,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       )}
       {!listingPage && <button type="button" onClick={() => focusHome(highlightedId)} disabled={Boolean(areas && !activeCity) || !mapped.some(home => home.id === highlightedId)}>Center selected</button>}
     </div>
-    {showMap ? <div ref={container} className="geographic-map-canvas" aria-label="Interactive map. Drag to pan, use plus and minus to zoom, or focus the map and use arrow keys." /> : <p className="geographic-map-note">No coordinates have been added for these homes yet.</p>}
+    {showMap ? <div ref={container} className="geographic-map-canvas" role="group" aria-label="Interactive map. Drag to pan, use plus and minus to zoom, or focus the map and use arrow keys." /> : <p className="geographic-map-note">No coordinates have been added for these homes yet.</p>}
     {tileError && <p className="geographic-map-note" role="status">{listingPage ? "Some map tiles could not load." : "Map tiles could not load. Check your connection; the home list below still works."}</p>}
     {listingPage ? (
       <p className="geographic-map-note listing-map-note">
@@ -379,7 +379,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     ) : (
       <p className="geographic-map-note">Drag to explore · + / − to zoom · pinch on touch screens.<br />{!mapped.length ? "No rental locations have been added yet. Owners place a pin on the map when they publish a listing." : activeCity && !cityHomes.length ? "No rental locations are available in this area yet." : mapped.some((p) => p.is_demo) ? "Demo pins show approximate areas, not real rental addresses." : "Locations are supplied by listing owners."}</p>
     )}
-    {!cityExplorer && !listingPage && <div className="map-home-picker" aria-label="Choose a mapped home">
+    {!cityExplorer && !listingPage && <div className="map-home-picker" role="group" aria-label="Choose a mapped home">
       {properties.map((home) => <button type="button" key={home.id} aria-pressed={selectedId === home.id} onClick={() => { onSelect(home.id); if (home.id === selectedId) focusHome(home.id); }}><span>{home.title}</span><small>{home.city} · {money(home.monthly_rent)}</small></button>)}
     </div>}
   </section>;
