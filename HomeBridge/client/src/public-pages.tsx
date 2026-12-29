@@ -1,3 +1,4 @@
+import { CompareAds } from "./compare-ads";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Link,
@@ -548,6 +549,12 @@ function PropertyDetailPage({
               Available from {p.available_from} · Near{" "}
               {p.university || "local campuses"}
             </p>
+
+            <CompareAds
+              key={p.id + (profile?.id ?? "guest")}
+              storageKey={`rabbitnest:ads:${profile?.id ?? "guest"}:${p.id}`}
+              home={p}
+            />
 
             <section
               className="owner-ratings"

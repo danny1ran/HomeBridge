@@ -1,0 +1,78 @@
+.compare-ads {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.compare-ads > p,
+.compare-ads small {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.compare-ads label,
+.compare-ads form {
+  display: grid;
+  gap: 7px;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.compare-ads form {
+  gap: 14px;
+}
+.compare-ads input {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+}
+.compare-ads .ad-actions,
+.compare-ads .ad-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.compare-ads .ad-row {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 0.9rem;
+}
+.compare-ads .ad-row small {
+  flex-basis: 100%;
+}
+.compare-ads a,
+.compare-ads button:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 42px;
+}
+.compare-ads > .ad-actions a {
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  background: var(--soft);
+}
+.compare-ads > .ad-actions a:hover {
+  border-color: currentColor;
+}
+.compare-ads > .button {
+  justify-self: start;
+}
+.compare-ads [role="alert"] {
+  color: var(--text);
+  font-weight: 600;
+}
