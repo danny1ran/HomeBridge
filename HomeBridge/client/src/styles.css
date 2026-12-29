@@ -7019,9 +7019,15 @@ section[aria-labelledby="withdraw-title"] ul > li::before {
                                        the width carried nothing down a page
                                        2560px tall, and the box a person writes
                                        in began 1940px from the top.
-     the report flow                   the same 424px, and the first field of
-                                       the form began 262px below the fold with
-                                       Save 642px below that.
+     the report flow                   the same 424px, and at 1440 by 900 with
+                                       the page at the top, the form's first
+                                       field began 408px BELOW the fold and its
+                                       Save button 731px below it. Both figures
+                                       are read off the viewport rectangle, not
+                                       off the document height: an earlier
+                                       draft of this comment said 262px, which
+                                       was the panel's top measured against a
+                                       fold I had got wrong by 89px.
 
    WHAT THIS DOES NOT DO. No colour, font, radius, border or shadow is added
    or changed, and no value here is new: 420px is the aside column, everything

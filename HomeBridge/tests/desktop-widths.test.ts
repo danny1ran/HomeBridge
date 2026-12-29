@@ -13,11 +13,13 @@
 //                   the reading column was 760px glued to the left of an
 //                   1184px shell, so 424px carried nothing down a page 2560px
 //                   tall, and the box a person writes in began at 1940px.
-//   /report         the same 424px, and the first field of the form began
-//                   262px below the fold with Save 642px below that.
+//   /report         the same 424px, and at 1440 by 900 with the page at the
+//                   top, the form's first field began 408px below the fold
+//                   and Save 731px below it.
 //
-// After: 88 characters, 1381px, and a form whose Save button sits at 807px
-// with the fold at 989px. The numbers and the screenshots are in
+// After: 88 characters, a box that begins at 1381px instead of 1940px, and a
+// form whose Save button ends at viewport y 879 of 900, so the whole of it is
+// above the fold. The numbers and the screenshots are in
 // make-it-work/ROUND-DESK.md.
 //
 // WHAT THESE TESTS ARE FOR. Not the pixels, which no test here can see. Two
