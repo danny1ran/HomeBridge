@@ -774,7 +774,15 @@ footer.v7-footer {
 .v7-auth .auth-form-wrap { padding: clamp(24px, 4vw, 48px); }
 .v7-auth .auth-form-wrap h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
 .v7-auth :is(input, select) { min-width: 0; width: 100%; }
-.v7-bookings-content { max-width: 1044px; min-height: 65svh; }
+/* RN-DESK2, 29 December 2026. The selector, and only the selector. Measured
+   on the real local stack at 1440x900: getComputedStyle on this element
+   answered max-width 1280px, not 1044px, while every other rule in this block
+   applied (the label painted rgb(174,53,45), the h1 resolved to 57.6px). Both
+   this selector and `.page` in styles.css are one class, so the later sheet
+   won: the appointments page has never once been 1044px wide. The value is
+   the owner's and is unchanged; it now takes effect. Reverts by deleting
+   `.page` from the selector. */
+.page.v7-bookings-content { max-width: 1044px; min-height: 65svh; }
 .v7-bookings-content .v7-label { color: var(--v7-accent-ink); }
 .v7-bookings-content h1 { font-size: clamp(2.4rem, 4vw, 4rem); margin-block: 12px; }
 .v7-bookings-content .empty { border-style: solid; padding: clamp(28px, 5vw, 54px) 22px; }
