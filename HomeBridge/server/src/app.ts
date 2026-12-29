@@ -286,7 +286,7 @@ export function createApp(config: {
   // nothing is sent.
   const mailDb =
     config.mailDb === undefined
-      ? process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? sender.name !== "off" && process.env.SUPABASE_SERVICE_ROLE_KEY
         ? (createClient(config.url, process.env.SUPABASE_SERVICE_ROLE_KEY, {
             auth: { persistSession: false, autoRefreshToken: false },
           }) as unknown as Database)
