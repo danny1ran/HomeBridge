@@ -98,3 +98,11 @@
 .owner-ads .ad-row a {
   min-height: 32px;
 }
+.owner-ads .ad-row a {
+  color: var(--discovery-blue);
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.owner-ads .ad-row a:hover { text-decoration-thickness: 2px; }

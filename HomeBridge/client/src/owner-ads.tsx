@@ -15,8 +15,8 @@ export function OwnerAds({ home }: { home: Property }) {
   const demo = sample && !links.length;
   const sources = demo
     ? [
-        { site: "Kijiji", url: "" },
-        { site: "Facebook Marketplace", url: "" },
+        { site: "Kijiji", url: "https://www.kijiji.ca/" },
+        { site: "Facebook Marketplace", url: "https://www.facebook.com/marketplace/" },
       ]
     : links;
   return (
@@ -38,7 +38,7 @@ export function OwnerAds({ home }: { home: Property }) {
       </div>
       <p>
         {demo
-          ? "Example only. This test room has no external ads. The prices below are simulated."
+          ? "Prices are simulated. This test room has no external ads, so the links open each marketplace’s homepage."
           : "The landlord supplied these links. RabbitNest has not independently verified the seller."}
       </p>
       <div className="ad-row">
@@ -56,14 +56,10 @@ export function OwnerAds({ home }: { home: Property }) {
           prior = data.find((x) => x.rent !== current?.rent);
         return (
           <div key={site} className="ad-row">
-            {url ? (
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {site}
-                <ArrowUpRight size={15} />
-              </a>
-            ) : (
-              <strong>{site}</strong>
-            )}
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {site}
+              <ArrowUpRight aria-hidden="true" size={15} />
+            </a>
             {current ? (
               <strong>{money(current.rent)} / month</strong>
             ) : (
