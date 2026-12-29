@@ -1,4 +1,4 @@
--- Run once, after 011_safety_reports.sql, in the Supabase SQL editor.
+-- Run once, after 012_safety_reports.sql, in the Supabase SQL editor.
 --
 -- THE PROCEDURE THAT FIVE ROUNDS DESIGNED AND NOBODY EVER RAN.
 --

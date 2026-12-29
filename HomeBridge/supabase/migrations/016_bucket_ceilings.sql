@@ -1,4 +1,4 @@
--- Run once, after 014_one_rule_one_place.sql, in the Supabase SQL editor.
+-- Run once, after 015_one_rule_one_place.sql, in the Supabase SQL editor.
 --
 -- MAKE THE BUCKET'S OWN CEILINGS TRUE OF THIS PROJECT, instead of true only of
 -- a project where the bucket did not exist yet.

@@ -20,8 +20,8 @@ const MIGRATIONS = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
 ];
 
 /**
@@ -166,7 +166,7 @@ test("EXECUTE on the application's functions", async (t) => {
     "007 takes it back without breaking the signed-out site",
     async () => {
       await asOwner(db);
-      await apply(db, "007_contact_retention.sql");
+      await apply(db, "008_contact_retention.sql");
       for (const signature of SIGNED_IN_ONLY) {
         assert.equal(
           await canExecute(db, "anon", signature),
@@ -256,7 +256,7 @@ test("EXECUTE on the application's functions", async (t) => {
 
 test("a cancelled viewing withdraws the student's contact details", async (t) => {
   const db = await freshDatabase();
-  await apply(db, "007_contact_retention.sql");
+  await apply(db, "008_contact_retention.sql");
   const property = await seedProperty(db);
   const slot = await seedSlot(db, property);
   await as(db, ids.student);
@@ -362,7 +362,7 @@ test("no second copy of the name in the landlord's inbox", async (t) => {
 
       // 007 rewrites the two shapes that carry it.
       await asOwner(db);
-      await apply(db, "007_contact_retention.sql");
+      await apply(db, "008_contact_retention.sql");
       for (const row of await inbox(db, ids.landlord))
         assert.ok(
           !row.body.includes(names.student),
@@ -374,7 +374,7 @@ test("no second copy of the name in the landlord's inbox", async (t) => {
 
   await t.test("new notices never carry it in the first place", async () => {
     const db = await freshDatabase();
-    await apply(db, "007_contact_retention.sql");
+    await apply(db, "008_contact_retention.sql");
     const property = await seedProperty(db);
     const slot = await seedSlot(db, property);
     await as(db, ids.student);
@@ -400,7 +400,7 @@ test("no second copy of the name in the landlord's inbox", async (t) => {
     "when the owner cancels, the student is still told who did it",
     async () => {
       const db = await freshDatabase();
-      await apply(db, "007_contact_retention.sql");
+      await apply(db, "008_contact_retention.sql");
       const property = await seedProperty(db);
       const slot = await seedSlot(db, property);
       await as(db, ids.student);

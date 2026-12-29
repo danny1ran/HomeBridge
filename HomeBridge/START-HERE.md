@@ -14,7 +14,7 @@ Open the local URL printed in the terminal. This starts the interface with ficti
 
 ## Enable accounts and bookings
 
-Follow README.md to create Supabase, run every file in supabase/migrations in order, and configure authentication redirects. Every file means all nineteen of them, from 001_homebridge.sql to 018_withdrawn_public.sql. The highest number is 018 and there are nineteen files because two of them are numbered 005: apply 005_notifications.sql and then 005_owner_ads.sql, and check that both ran, because a migration tool keyed on the number alone records one and skips the other. Stopping part way leaves a site that looks installed and then refuses ordinary work: without 003_coordinates.sql no listing can be saved, and without 005_owner_ads.sql no listing can be published. Copy .env.example to a new file named .env using VS Code, then fill in your project URL and public key.
+Follow README.md to create Supabase, run every file in supabase/migrations in order, and configure authentication redirects. Every file means all nineteen of them, from 001_homebridge.sql to 019_withdrawn_public.sql. If 005_owner_ads.sql is already installed, continue with 006_notifications.sql. Stopping part way leaves a site that looks installed and then refuses ordinary work: without 003_coordinates.sql no listing can be saved, and without 005_owner_ads.sql no listing can be published. Copy .env.example to a new file named .env using VS Code, then fill in your project URL and public key.
 
 Run `pnpm dev` to start both the frontend and backend. Never put a service-role key in a VITE_ variable.
 

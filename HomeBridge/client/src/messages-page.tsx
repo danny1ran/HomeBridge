@@ -87,7 +87,7 @@ export function MessagesPage() {
         </header>
         {/* Corrected by round The banner here announced messaging as
             something still to come, which became false the moment
-            013_booking_messages.sql existed, and a product that announces a
+            014_booking_messages.sql existed, and a product that announces a
             feature it already has is the same defect as one that denies it:
             /privacy denied having any messaging at all and was corrected in
             the same round. This page stays what it is, a

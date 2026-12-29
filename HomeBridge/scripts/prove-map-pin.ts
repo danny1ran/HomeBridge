@@ -39,7 +39,7 @@ for (const file of [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
+  "006_notifications.sql",
 ])
   await migrate(file);
 await db.query("insert into auth.users values($1,$2,$3)", [
@@ -92,9 +92,9 @@ console.log(
   `  stored with no pin; homes the map can draw: ${await onTheMap()}`,
 );
 
-console.log("\nThe owner applies 006_pin_required.sql.");
+console.log("\nThe owner applies 007_pin_required.sql.");
 await db.exec("reset role;");
-await migrate("006_pin_required.sql");
+await migrate("007_pin_required.sql");
 await asLandlord();
 console.log(
   `  the listing that was already there is still stored: ${

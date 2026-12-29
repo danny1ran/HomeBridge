@@ -1,4 +1,4 @@
--- Run once, after 005_notifications.sql, in the Supabase SQL editor.
+-- Run once, after 006_notifications.sql, in the Supabase SQL editor.
 --
 -- The map draws a listing only when it has both coordinates, so a listing that
 -- is advertised as active without a pin is invisible on the surface the site

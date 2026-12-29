@@ -36,8 +36,8 @@ const source = (path: string) =>
 
 test("the client's ceiling is the number the migrations enforce", async () => {
   const [fourteen, sixteen] = await Promise.all([
-    source("supabase/migrations/014_one_rule_one_place.sql"),
-    source("supabase/migrations/016_image_ceiling_atomic.sql"),
+    source("supabase/migrations/015_one_rule_one_place.sql"),
+    source("supabase/migrations/017_image_ceiling_atomic.sql"),
   ]);
   // 016's trigger body: `if v_count >= 24 then`.
   const enforced = sixteen.match(/v_count\s*>=\s*(\d+)/);
@@ -163,7 +163,7 @@ test("the counter counts objects, not property_images rows", async () => {
 
 test("016's trigger is left exactly as it is", async () => {
   const sixteen = await source(
-    "supabase/migrations/016_image_ceiling_atomic.sql",
+    "supabase/migrations/017_image_ceiling_atomic.sql",
   );
   assert.match(
     sixteen,

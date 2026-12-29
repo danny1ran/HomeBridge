@@ -1,4 +1,4 @@
-// 016_image_ceiling_atomic.sql: 014's 24-object ceiling, made enforceable.
+// 017_image_ceiling_atomic.sql: 014's 24-object ceiling, made enforceable.
 //
 // WHAT THESE TESTS ARE AND ARE NOT. They cannot reproduce the race: PGlite is
 // one connection and the defect needs two. The race was measured against the
@@ -26,19 +26,19 @@ const MIGRATIONS = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
-  "014_one_rule_one_place.sql",
-  "015_bucket_ceilings.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
+  "015_one_rule_one_place.sql",
+  "016_bucket_ceilings.sql",
 ];
-const WITH_016 = [...MIGRATIONS, "016_image_ceiling_atomic.sql"];
+const WITH_016 = [...MIGRATIONS, "017_image_ceiling_atomic.sql"];
 
 const read = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -143,7 +143,7 @@ test("016's trigger function is volatile, because a stable one is blind", async 
 });
 
 test("016 takes the lock in a statement of its own, before the count", async () => {
-  const sixteen = await read("016_image_ceiling_atomic.sql");
+  const sixteen = await read("017_image_ceiling_atomic.sql");
   const body = sixteen.slice(sixteen.indexOf("returns trigger"));
   const lock = body.indexOf("pg_advisory_xact_lock");
   const counted = body.indexOf("select count(*) into v_count");
@@ -180,7 +180,7 @@ test("016 ignores other buckets and anything that is not a listing image", async
 });
 
 test("016 is safe to run twice", async () => {
-  const db = await build([...WITH_016, "016_image_ceiling_atomic.sql"]);
+  const db = await build([...WITH_016, "017_image_ceiling_atomic.sql"]);
   const { rows } = await db.query<{ n: number }>(
     `select count(*)::int as n from pg_trigger
       where tgrelid='storage.objects'::regclass and not tgisinternal
@@ -191,8 +191,8 @@ test("016 is safe to run twice", async () => {
 });
 
 test("016 counts to the number 014 chose and invents none of its own", async () => {
-  const fourteen = await read("014_one_rule_one_place.sql");
-  const sixteen = await read("016_image_ceiling_atomic.sql");
+  const fourteen = await read("015_one_rule_one_place.sql");
+  const sixteen = await read("017_image_ceiling_atomic.sql");
   assert.ok(
     fourteen.includes("< 24"),
     "014 no longer caps a listing folder at 24; 016 would be enforcing a number the owner has changed",
@@ -210,7 +210,7 @@ test("016 counts to the number 014 chose and invents none of its own", async () 
 });
 
 test("016 does not rewrite 014's function or its policy", async () => {
-  const sixteen = await read("016_image_ceiling_atomic.sql");
+  const sixteen = await read("017_image_ceiling_atomic.sql");
   const statements = sixteen
     .split("\n")
     .filter((line) => !line.trimStart().startsWith("--"))

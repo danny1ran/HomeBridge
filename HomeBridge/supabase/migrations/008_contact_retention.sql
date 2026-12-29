@@ -1,4 +1,4 @@
--- Run once, after 006_pin_required.sql, in the Supabase SQL editor.
+-- Run once, after 007_pin_required.sql, in the Supabase SQL editor.
 --
 -- Two things, both about who may read a student's identity.
 --

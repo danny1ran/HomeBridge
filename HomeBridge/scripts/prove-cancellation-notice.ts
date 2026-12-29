@@ -29,7 +29,7 @@ for (const file of [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
+  "006_notifications.sql",
 ])
   await db.exec(
     await readFile(

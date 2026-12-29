@@ -1,4 +1,4 @@
-// 014_one_rule_one_place.sql: three rules that were written down twice are
+// 015_one_rule_one_place.sql: three rules that were written down twice are
 // written down once, and this file is the thing that fails if any of them goes
 // back to being written down twice.
 //
@@ -32,17 +32,17 @@ const THROUGH_013 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
 ];
-const THROUGH_014 = [...THROUGH_013, "014_one_rule_one_place.sql"];
+const THROUGH_014 = [...THROUGH_013, "015_one_rule_one_place.sql"];
 
 const migration = (file: string) =>
   readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8");
@@ -224,7 +224,7 @@ test("A. the listing visibility rule exists in one place", async (t) => {
   await t.test(
     "009's reason for the copy is quoted in 014 rather than contradicted",
     async () => {
-      const sql = await migration("014_one_rule_one_place.sql");
+      const sql = await migration("015_one_rule_one_place.sql");
       assert.match(sql, /SECURITY DEFINER/);
       assert.match(sql, /infinite recursion in a policy/);
       // And the honest answer the brief asked for, in the file, in words.
@@ -376,7 +376,7 @@ test("A. the listing visibility rule exists in one place", async (t) => {
         "both the policy and the SECURITY DEFINER function must follow the one definition",
       );
       await asOwner(db);
-      await apply(db, "014_one_rule_one_place.sql");
+      await apply(db, "015_one_rule_one_place.sql");
       await as(db, ids.bystander);
       assert.equal(
         await scalar(db, `select count(*)::int from public.listing_owner($1)`, [
@@ -439,7 +439,7 @@ test("B. the 30-day retention rule exists in one place", async (t) => {
       /p\.landlord_id=auth\.uid\(\) or public\.contact_open\(b\.status,s\.end_time\)/,
     );
     assert.equal(/contact_open\([^)]*auth\.uid/.test(def), false);
-    const sql = await migration("014_one_rule_one_place.sql");
+    const sql = await migration("015_one_rule_one_place.sql");
     assert.match(sql, /009 refuses a helper/);
   });
 
@@ -550,7 +550,7 @@ test("B. and it answers exactly what three files answered before it", async (t) 
 
   const before = await snapshot();
   await asOwner(db);
-  await apply(db, "014_one_rule_one_place.sql");
+  await apply(db, "015_one_rule_one_place.sql");
   const after = await snapshot();
 
   await t.test("every projection is identical", () => {
@@ -608,7 +608,7 @@ test("B. and it answers exactly what three files answered before it", async (t) 
         "the thread gate must follow the one definition",
       );
       await asOwner(db);
-      await apply(db, "014_one_rule_one_place.sql");
+      await apply(db, "015_one_rule_one_place.sql");
       await as(db, ids.landlord);
       assert.equal(
         await scalar(db, `select public.booking_contact_open($1)`, [
@@ -750,7 +750,7 @@ test("C. the bucket takes an object only under a listing you own", async (t) => 
   await t.test(
     "the file says what it did NOT close, including the design that would",
     async () => {
-      const sql = await migration("014_one_rule_one_place.sql");
+      const sql = await migration("015_one_rule_one_place.sql");
       assert.match(sql, /It does not shut it/);
       assert.match(sql, /CANNOT: require that the object be attached/);
       assert.match(sql, /reserved_at/);
@@ -767,7 +767,7 @@ test("C. the bucket takes an object only under a listing you own", async (t) => 
 // D. What 014 did not and must not do.
 // =============================================================================
 test("D. 014 adds nothing and takes nothing away", async (t) => {
-  const sql = await migration("014_one_rule_one_place.sql");
+  const sql = await migration("015_one_rule_one_place.sql");
 
   await t.test("no table, no column, no grant to anon on a table", () => {
     assert.equal(/create table/i.test(sql), false);

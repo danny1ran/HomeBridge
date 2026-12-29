@@ -1,4 +1,4 @@
-// 013_booking_messages.sql: the two people a booking puts together, talking
+// 014_booking_messages.sql: the two people a booking puts together, talking
 // about it, and the four ways that could have gone wrong.
 //
 // A message body is free text, which makes it the most dangerous thing anybody
@@ -48,15 +48,15 @@ const THROUGH_013 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
 ];
 
 const migration = (file: string) =>
@@ -215,7 +215,7 @@ test("013: a message holds a booking, a sender, words and a clock", async (t) =>
   await t.test(
     "there is no recipient column, not even by uuid, and the words say so",
     async () => {
-      const file = await migration("013_booking_messages.sql");
+      const file = await migration("014_booking_messages.sql");
       const sql = uncommented(file);
       for (const word of ["recipient_id", "reader_id", "to_id"])
         assert.equal(
@@ -253,8 +253,8 @@ test("013: a message holds a booking, a sender, words and a clock", async (t) =>
 // B. THE GATE. The same characters as 009's, not a second copy that can drift.
 // =============================================================================
 test("013: the retention clause is 009's clause, to the character", async (t) => {
-  const nine = await migration("009_landlord_identity.sql");
-  const thirteen = await migration("013_booking_messages.sql");
+  const nine = await migration("010_landlord_identity.sql");
+  const thirteen = await migration("014_booking_messages.sql");
   const CLAUSE =
     "b.status<>'cancelled' and s.end_time+interval '30 days'>now()";
 
@@ -525,7 +525,7 @@ test("013: append-only, including for the person who wrote it", async (t) => {
 // =============================================================================
 test("013: a message cannot be turned into a forged notice", async (t) => {
   const db = await freshDatabase(THROUGH_013);
-  const file = await migration("013_booking_messages.sql");
+  const file = await migration("014_booking_messages.sql");
   const sql = uncommented(file);
 
   await t.test("the migration never inserts into notifications itself", () => {
@@ -1009,7 +1009,7 @@ test("013: what happens to a thread when a party takes their name back", async (
         false,
         "013 adds no kind to the account log and writes no row to it",
       );
-      const sql = uncommented(await migration("013_booking_messages.sql"));
+      const sql = uncommented(await migration("014_booking_messages.sql"));
       // CORRECTED, mine, during the round: this first asserted that
       // log_account_event does not appear in 013 at all, which is false and
       // should have been obvious, because part E restates 010's
@@ -1020,7 +1020,7 @@ test("013: what happens to a thread when a party takes their name back", async (
       const calls = [
         ...sql.matchAll(/perform public\.log_account_event\([^;]*/g),
       ].map((m) => m[0].replace(/\s+/g, " ").trim());
-      const tenth = uncommented(await migration("010_account_log.sql"));
+      const tenth = uncommented(await migration("011_account_log.sql"));
       const cancelIn = (file: string) => {
         const at = file.indexOf(
           "create or replace function public.cancel_booking",
@@ -1195,7 +1195,7 @@ test("013: the page says what the product does not do, above the box", async (t)
         privacy,
         /does not read, check or filter what either of you\s*\n?\s*writes/,
       );
-      assert.match(privacy, /013_booking_messages\.sql/);
+      assert.match(privacy, /014_booking_messages\.sql/);
     },
   );
 

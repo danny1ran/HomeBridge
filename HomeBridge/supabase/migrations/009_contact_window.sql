@@ -1,4 +1,4 @@
--- Run once, after 007_contact_retention.sql, in the Supabase SQL editor.
+-- Run once, after 008_contact_retention.sql, in the Supabase SQL editor.
 --
 -- 007 took the student's name and email back when she cancelled. It left two
 -- holes open and said so, and this migration closes both of them with one

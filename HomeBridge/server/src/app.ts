@@ -55,7 +55,7 @@ const NOT_AN_IMAGE =
 // still safe: the row that would put the file on it was refused. The file is
 // not gone, and saying otherwise would be a lie.
 const NOT_AN_IMAGE_KEPT =
-  "That file is not a JPEG, PNG or WebP image. RabbitNest read its first bytes rather than trusting its name, and they do not match any of the three, so no listing shows it. The file could not be removed from storage: whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
+  "That file is not a JPEG, PNG or WebP image. RabbitNest read its first bytes rather than trusting its name, and they do not match any of the three, so no listing shows it. The file could not be removed from storage: whoever runs this site needs to apply supabase/migrations/009_contact_window.sql.";
 // Said when a landlord pressed Remove and the bucket would not give the file
 // up. This is the same silent failure NOT_AN_IMAGE_KEPT describes, on the route
 // a landlord actually presses, and two rounds ago the route answered 204 to it:
@@ -67,7 +67,7 @@ const NOT_AN_IMAGE_KEPT =
 // Removing a photo is a real deletion and may be called one; what this message
 // will not do is call it one when it did not happen.
 const PHOTO_FILE_KEPT =
-  "That photo is still on your listing. The file itself could not be removed from storage, and RabbitNest will not take a photograph off a listing while its file can still be opened by anyone holding the address, so nothing was changed and you can press Remove again. Whoever runs this site needs to apply supabase/migrations/008_contact_window.sql.";
+  "That photo is still on your listing. The file itself could not be removed from storage, and RabbitNest will not take a photograph off a listing while its file can still be opened by anyone holding the address, so nothing was changed and you can press Remove again. Whoever runs this site needs to apply supabase/migrations/009_contact_window.sql.";
 // Said when 001's https-only check refuses a photograph row. Measured on an
 // http install: PostgREST answers
 //
@@ -286,7 +286,7 @@ export function createApp(config: {
   // nothing is sent.
   const mailDb =
     config.mailDb === undefined
-      ? process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? sender.name !== "off" && process.env.SUPABASE_SERVICE_ROLE_KEY
         ? (createClient(config.url, process.env.SUPABASE_SERVICE_ROLE_KEY, {
             auth: { persistSession: false, autoRefreshToken: false },
           }) as unknown as Database)
@@ -744,7 +744,7 @@ export function createApp(config: {
   // Your own record. Read through the reader's own token, so the row-level
   // policy on account_events is what enforces ownership and not this code. The
   // function is used rather than the table because the clock's own withdrawal
-  // is not a stored row: see 010_account_log.sql.
+  // is not a stored row: see 011_account_log.sql.
   app.get("/api/account-events", async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(result(await r.db.rpc("my_account_events")));

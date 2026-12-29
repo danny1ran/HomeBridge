@@ -1,4 +1,4 @@
--- Run once, after 016_image_ceiling_atomic.sql, in the Supabase SQL editor.
+-- Run once, after 017_image_ceiling_atomic.sql, in the Supabase SQL editor.
 --
 -- A PHOTOGRAPH'S FILE GOES BEFORE ITS ROW, AS A RULE OF THE DATABASE.
 --

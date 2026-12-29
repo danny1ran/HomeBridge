@@ -22,7 +22,7 @@
 // two of its sentences were true and are now false, and leaving them would
 // have been worse than never having written them: it said there is no way to
 // report a person, and it said pseudonymisation "is not built yet".
-// 011_safety_reports.sql and 012_pseudonymise.sql built both. The two sections
+// 012_safety_reports.sql and 013_pseudonymise.sql built both. The two sections
 // below are rewritten against what the code now does, and they are written
 // with the same refusal: the report section says in the page's own voice that
 // nobody reads a report and that no reply will come, because a report channel
@@ -86,7 +86,7 @@ export function Privacy() {
                 read, or unwrite one they copied down. What RabbitNest controls
                 is what it shows them, and it stops showing them.
               </p>
-              <Kept file="007_contact_retention.sql and 008_contact_window.sql">
+              <Kept file="008_contact_retention.sql and 009_contact_window.sql">
                 The first takes your details back when a viewing is cancelled.
                 The second is the 30 day clock.
               </Kept>
@@ -108,7 +108,7 @@ export function Privacy() {
                 it at that moment. Otherwise you stop seeing it 30 days after
                 the viewing time ends.
               </p>
-              <Kept file="009_landlord_identity.sql">
+              <Kept file="010_landlord_identity.sql">
                 The same function holds both sides, so the two cannot drift
                 apart.
               </Kept>
@@ -128,7 +128,7 @@ export function Privacy() {
                 <Link to="/safety">rental safety guide</Link> has the questions
                 worth asking before you go anywhere.
               </p>
-              <Kept file="009_landlord_identity.sql">
+              <Kept file="010_landlord_identity.sql">
                 The listing page and the appointments page say the same thing
                 where a name appears.
               </Kept>
@@ -148,7 +148,7 @@ export function Privacy() {
                 says what happened and when. A record of a withdrawal that wrote
                 down what was withdrawn would undo the withdrawal.
               </p>
-              <Kept file="010_account_log.sql">
+              <Kept file="011_account_log.sql">
                 The table has no column that could hold a name, an email or a
                 message.
               </Kept>
@@ -213,7 +213,7 @@ export function Privacy() {
                 and that change reaches everyone who can see it. Nothing stops
                 you typing a new name after replacing it either.
               </p>
-              <Kept file="012_pseudonymise.sql and 001_homebridge.sql">
+              <Kept file="013_pseudonymise.sql and 001_homebridge.sql">
                 The first is the procedure and the list of what survives. The
                 second sets up the links between accounts and bookings that are
                 the reason deleting cannot work here.
@@ -237,7 +237,7 @@ export function Privacy() {
                 otherwise you would be told a viewing is off by a person you can
                 no longer look up.
               </p>
-              <Kept file="005_notifications.sql and 007_contact_retention.sql">
+              <Kept file="006_notifications.sql and 008_contact_retention.sql">
                 The second took a student&rsquo;s name back out of the notices
                 the first had already written.
               </Kept>
@@ -288,7 +288,7 @@ export function Privacy() {
                   Write down what happened at a viewing
                 </Link>
               </p>
-              <Kept file="011_safety_reports.sql">
+              <Kept file="012_safety_reports.sql">
                 Only the person who wrote a note can read it, and there is no
                 way for anybody, including you, to change or remove one.
               </Kept>
@@ -339,7 +339,7 @@ export function Privacy() {
                 where your name was; RabbitNest does not go back and rewrite
                 what somebody was told at the time.
               </p>
-              <Kept file="013_booking_messages.sql">
+              <Kept file="014_booking_messages.sql">
                 One clause decides who may read a conversation and when it ends,
                 and it is the same clause that decides the two names above.
               </Kept>
@@ -359,7 +359,7 @@ export function Privacy() {
                 </li>
                 {/* Corrected by round This bullet said "There is no
                     messaging inside RabbitNest", which stopped being true the
-                    moment 013_booking_messages.sql existed, exactly as "there
+                    moment 014_booking_messages.sql existed, exactly as "there
                     is no way to report a person" stopped being true when 011
                     existed. The half of it that is still true, and is the
                     reason the section above exists, is kept and sharpened. */}
@@ -375,7 +375,7 @@ export function Privacy() {
                   cannot refuse a booking either.
                 </li>
               </ul>
-              <Kept file="010_account_log.sql">
+              <Kept file="011_account_log.sql">
                 Each of these is on the written list of what the product still
                 does not do.
               </Kept>

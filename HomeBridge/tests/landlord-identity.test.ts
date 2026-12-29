@@ -1,4 +1,4 @@
-// 009_landlord_identity.sql: the student learns who she is being sent to meet,
+// 010_landlord_identity.sql: the student learns who she is being sent to meet,
 // under the same clause and the same clock that govern what he learns of her.
 //
 // Every assertion here is written twice where it can be: once against 001 to
@@ -29,12 +29,12 @@ const THROUGH_008 = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
 ];
-const THROUGH_009 = [...THROUGH_008, "009_landlord_identity.sql"];
+const THROUGH_009 = [...THROUGH_008, "010_landlord_identity.sql"];
 
 const apply = async (db: PGlite, file: string) =>
   db.exec(

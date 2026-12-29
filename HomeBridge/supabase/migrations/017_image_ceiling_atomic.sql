@@ -1,4 +1,4 @@
--- Run once, after 015_bucket_ceilings.sql, in the Supabase SQL editor.
+-- Run once, after 016_bucket_ceilings.sql, in the Supabase SQL editor.
 --
 -- MAKE 014'S 24-OBJECT CEILING HOLD UNDER CONCURRENCY.
 --

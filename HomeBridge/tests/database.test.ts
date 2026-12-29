@@ -23,8 +23,8 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
     "002_integrity.sql",
     "003_coordinates.sql",
     "004_booking_snapshot.sql",
-    "005_notifications.sql",
     "005_owner_ads.sql",
+    "006_notifications.sql",
   ])
     await db.exec(
       await readFile(

@@ -38,20 +38,20 @@ const MIGRATIONS = [
   "002_integrity.sql",
   "003_coordinates.sql",
   "004_booking_snapshot.sql",
-  "005_notifications.sql",
-  "006_pin_required.sql",
-  "007_contact_retention.sql",
-  "008_contact_window.sql",
-  "009_landlord_identity.sql",
-  "010_account_log.sql",
-  "011_safety_reports.sql",
-  "012_pseudonymise.sql",
-  "013_booking_messages.sql",
-  "014_one_rule_one_place.sql",
-  "015_bucket_ceilings.sql",
-  "016_image_ceiling_atomic.sql",
-  "017_photograph_before_row.sql",
-  "018_withdrawn_public.sql",
+  "006_notifications.sql",
+  "007_pin_required.sql",
+  "008_contact_retention.sql",
+  "009_contact_window.sql",
+  "010_landlord_identity.sql",
+  "011_account_log.sql",
+  "012_safety_reports.sql",
+  "013_pseudonymise.sql",
+  "014_booking_messages.sql",
+  "015_one_rule_one_place.sql",
+  "016_bucket_ceilings.sql",
+  "017_image_ceiling_atomic.sql",
+  "018_photograph_before_row.sql",
+  "019_withdrawn_public.sql",
 ];
 
 async function freshDatabase() {
@@ -176,7 +176,7 @@ test("a status the site does not recognise says so in words", async () => {
 test("a five hour viewing is answered with the four hour rule", async () => {
   const db = await freshDatabase();
   const id = (await property(db)).rows[0] as { id: string };
-  // Directly, as the owning role: 014_one_rule_one_place.sql takes the insert
+  // Directly, as the owning role: 015_one_rule_one_place.sql takes the insert
   // away from `authenticated` and puts it behind manage_slot(), which raises
   // its own P0001 long before the constraint is reached. The subject here is
   // the constraint, so the row is offered to it with nothing in between.

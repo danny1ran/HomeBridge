@@ -175,7 +175,7 @@ test("a student is told about one kind of person, not two", async (t) => {
 });
 
 test("an empty appointments page does not tell a landlord to book a viewing", async () => {
-  // book_viewing() in 005_notifications.sql refuses a landlord outright:
+  // book_viewing() in 006_notifications.sql refuses a landlord outright:
   //   if auth.uid() is null or public.my_role()<>'student'
   //     then raise exception 'Student account required' using errcode='42501';
   // The link and the label of this Empty were branched on role and the
