@@ -23,6 +23,13 @@ import {
   uuid,
 } from "../../shared/validation.js";
 import { sniffImageType } from "../../shared/image-sniff.js";
+import {
+  chooseSender,
+  deliverAfterResponse,
+  resolveLandlordForBooking,
+  type Database,
+  type Sender,
+} from "./mail/index.js";
 type AuthRequest = Request & { db: SupabaseClient; user: User };
 class HttpError extends Error {
   constructor(
@@ -245,6 +252,14 @@ export function createApp(config: {
   url: string;
   key: string;
   origins: string[];
+  // How a notice reaches a person who is not looking at the site. All three
+  // are optional and all three default to doing nothing, so a deployment that
+  // configures none of them behaves exactly as it did before: the notice is
+  // written, it is on the recipient's notices page, and no message is sent.
+  // See server/src/mail/compose.ts for the three rules this path holds to.
+  sender?: Sender;
+  site?: string;
+  mailDb?: Database | null;
 }) {
   const app = express();
   app.disable("x-powered-by");
@@ -260,6 +275,23 @@ export function createApp(config: {
       legacyHeaders: false,
     }),
   );
+  const sender = config.sender ?? chooseSender();
+  const site =
+    config.site ?? process.env.RN_SITE_URL ?? "https://rabbitnest.app";
+  // Reading a notice that belongs to somebody else, and that person's own
+  // address, needs more than the caller's token: row-level security lets a
+  // recipient read their own notices and nobody else's, which is the right
+  // design and is not changed here. So it needs a key belonging to whoever
+  // runs the deployment. Without one this is null, nothing is resolved and
+  // nothing is sent.
+  const mailDb =
+    config.mailDb === undefined
+      ? process.env.SUPABASE_SERVICE_ROLE_KEY
+        ? (createClient(config.url, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          }) as unknown as Database)
+        : null
+      : config.mailDb;
   const client = (token?: string) =>
     createClient(config.url, config.key, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -330,8 +362,11 @@ export function createApp(config: {
       await client(token)
         .from("properties")
         .select("*,property_images(*),ad_prices(url,rent,observed_at)")
-        .order("observed_at",{referencedTable:"ad_prices",ascending:false})
-        .limit(100,{referencedTable:"ad_prices"})
+        .order("observed_at", {
+          referencedTable: "ad_prices",
+          ascending: false,
+        })
+        .limit(100, { referencedTable: "ad_prices" })
         .eq("id", uuid.parse(req.params.id))
         .maybeSingle(),
     );
@@ -620,15 +655,27 @@ export function createApp(config: {
       result(await (req as unknown as AuthRequest).db.rpc("my_appointments")),
     ),
   );
-  app.post("/api/bookings", role("student"), async (req, res) =>
-    res.status(201).json({
-      id: result(
-        await (req as unknown as AuthRequest).db.rpc("book_viewing", {
-          p_slot: uuid.parse(req.body.slot_id),
-        }),
-      ),
-    }),
-  );
+  app.post("/api/bookings", role("student"), async (req, res) => {
+    const id = result(
+      await (req as unknown as AuthRequest).db.rpc("book_viewing", {
+        p_slot: uuid.parse(req.body.slot_id),
+      }),
+    ) as string;
+    // The landlord's notice is already in the table: book_viewing wrote it in
+    // the same transaction as the booking. Telling him is a copy of that row,
+    // and it happens strictly after this response has gone. Note that nothing
+    // here is awaited, and that deliverAfterResponse returns void so that it
+    // cannot be. A landlord who is not looking at the site is the whole reason
+    // this exists; a student watching a spinner for a booking that already
+    // succeeded would be a poor way to pay for it.
+    deliverAfterResponse({
+      res,
+      lookup: resolveLandlordForBooking(mailDb, id),
+      sender,
+      site,
+    });
+    res.status(201).json({ id });
+  });
   app.patch("/api/bookings/:id/cancel", async (req, res) => {
     result(
       await (req as unknown as AuthRequest).db.rpc("cancel_booking", {
