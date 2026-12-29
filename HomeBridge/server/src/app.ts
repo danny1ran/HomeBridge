@@ -79,12 +79,62 @@ const IMAGE_URL_NOT_HTTPS =
 // older than supabase/migrations/003_coordinates.sql.
 const MISSING_COORDINATES =
   "RabbitNest cannot save listings yet: its database is missing the map pin columns. Whoever runs this site needs to apply supabase/migrations/003_coordinates.sql. This is a problem at our end, not with anything you entered.";
+// Said when the file store answered and refused. DELETE /api/images/:id asks
+// the bucket before it touches the row, and both of those calls come back
+// through this function, so a refusal from storage is read here by a function
+// written for PostgREST. Measured on 29 December 2026 by handing result() the
+// error shapes @supabase/storage-js 2.119.0 builds:
+//
+//   { code: "AccessDenied", message: "new row violates row-level security
+//     policy" }      -> 400 "Unable to save or load this request. Check your
+//                       entries and try again."
+//   { statusCode: "403", message: "Object not found" }
+//                    -> 503 "RabbitNest cannot reach its database"
+//
+// The first is the worse of the two and it is the one a landlord meets: he
+// pressed Remove on a photograph, the bucket refused, and the product told him
+// to check what he had typed. He typed nothing. The path in that request was
+// built by the product out of his own account id and the listing id, and the
+// refusal is about the bucket's rules, which he cannot see and cannot change.
+// The second is wrong in a smaller way: the database was never asked, and it
+// is not the thing that said no.
+//
+// What this sentence may not do is say the photograph went. The route changes
+// nothing until the bucket has given the file up, so "nothing was changed" is
+// the measured state and not a reassurance.
+const STORAGE_REFUSED =
+  "RabbitNest could not change the photographs on this listing: its file storage refused the request, so nothing was changed and you can try again. This is a problem at our end, not with anything you entered.";
 export function result<T>(r: {
   data: T;
-  error: { code?: string; message: string; details?: string | null } | null;
+  error: {
+    code?: string;
+    message: string;
+    details?: string | null;
+    // Supabase Storage puts the HTTP status it answered with here. PostgREST
+    // has no such field, so a value in it is how this function knows the
+    // answer came from the file store and not from the database.
+    statusCode?: string;
+  } | null;
 }): T {
   if (r.error) {
     const e = r.error;
+    // Storage before anything else, because a storage error can look like a
+    // database one from here. Postgres and PostgREST both name what they
+    // objected to with a code of a known shape: a five-character SQLSTATE such
+    // as `23514` or `P0001`, or one of PostgREST's own `PGRST###`. Supabase
+    // Storage names its failures in words instead (`AccessDenied`,
+    // `NoSuchKey`, `ResourceAlreadyExists`), and carries `statusCode`. Either
+    // tell means nothing below this line can translate it, because nothing
+    // below this line is about the file store.
+    if (
+      e.statusCode !== undefined ||
+      // A code of "" is postgrest-js reporting that the fetch itself failed,
+      // measured by tests/outage.test.ts against a port nothing listens on. It
+      // is an absent code, not a storage one, and it belongs to UNREACHABLE
+      // below. Caught here by running the suite and not by reading this line.
+      (!!e.code && !/^(?:[0-9A-Z]{5}|PGRST\d{3})$/.test(e.code))
+    )
+      throw new HttpError(502, STORAGE_REFUSED);
     // PostgREST always names what it objected to, either an SQLSTATE or one of
     // its own PGRST codes. An error with no code at all did not come from the
     // database: the connection failed, or a proxy answered in its place. That
@@ -531,15 +581,13 @@ export function createApp(config: {
     ),
   );
   app.post("/api/bookings", role("student"), async (req, res) =>
-    res
-      .status(201)
-      .json({
-        id: result(
-          await (req as unknown as AuthRequest).db.rpc("book_viewing", {
-            p_slot: uuid.parse(req.body.slot_id),
-          }),
-        ),
-      }),
+    res.status(201).json({
+      id: result(
+        await (req as unknown as AuthRequest).db.rpc("book_viewing", {
+          p_slot: uuid.parse(req.body.slot_id),
+        }),
+      ),
+    }),
   );
   app.patch("/api/bookings/:id/cancel", async (req, res) => {
     result(
@@ -724,12 +772,10 @@ export function createApp(config: {
   app.post("/api/saved/:id", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     result(
-      await r.db
-        .from("saved_properties")
-        .insert({
-          student_id: r.user.id,
-          property_id: uuid.parse(req.params.id),
-        }),
+      await r.db.from("saved_properties").insert({
+        student_id: r.user.id,
+        property_id: uuid.parse(req.params.id),
+      }),
     );
     res.status(201).end();
   });
@@ -749,17 +795,15 @@ export function createApp(config: {
   );
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof z.ZodError) {
-      res
-        .status(400)
-        .json({
-          // A rule about the record as a whole has no field to point at, and
-          // prefixing it with an empty path left the reader a leading colon.
-          error: err.issues
-            .map((i) =>
-              i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message,
-            )
-            .join("; "),
-        });
+      res.status(400).json({
+        // A rule about the record as a whole has no field to point at, and
+        // prefixing it with an empty path left the reader a leading colon.
+        error: err.issues
+          .map((i) =>
+            i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message,
+          )
+          .join("; "),
+      });
       return;
     }
     if (err instanceof HttpError) {

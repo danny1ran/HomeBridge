@@ -243,10 +243,12 @@ export function PropertyForm() {
     } catch (e) {
       setFormError(message(e));
     } finally {
-      // Reloaded either way. The route removes the listing's row before it
-      // asks the bucket for the file, so a failure at the second step still
-      // means the photo is off the listing, and a gallery that went on showing
-      // it would be the one thing less honest than the old silent 204.
+      // Reloaded either way, and this comment described the opposite order
+      // until RN-CORE. The route asks the bucket FIRST and changes nothing
+      // until the file is given up, so on a failure the photograph is still on
+      // the listing and the reload is what redraws it there. The notice above
+      // says the same thing in words; a gallery that quietly dropped the photo
+      // would contradict it.
       setRemove("");
       reload();
       setBusy(false);

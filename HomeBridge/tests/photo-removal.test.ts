@@ -51,6 +51,13 @@ function fakeSupabase(options: {
   // when the path is not there any more, and the route has to tell those apart,
   // so the stand-in has to be able to be either.
   stillThere?: boolean;
+  // What the file store answers when it refuses outright, rather than
+  // reporting success for nothing done. "coded" is the shape
+  // @supabase/storage-js 2.119.0 builds when the body carries `code`, which
+  // its own types document as "such as NoSuchKey, AccessDenied or
+  // ResourceAlreadyExists"; "uncoded" is the older body with no `code` at all.
+  // Both reach result(), which was written for PostgREST.
+  storageRefuses?: "coded" | "uncoded";
 }) {
   const removed: string[] = [];
   const deletedRows: string[] = [];
@@ -102,6 +109,22 @@ function fakeSupabase(options: {
       const prefixes: string[] =
         JSON.parse((await body()) || "{}").prefixes ?? [];
       order.push("remove");
+      if (options.storageRefuses)
+        return send(
+          403,
+          options.storageRefuses === "coded"
+            ? {
+                statusCode: "403",
+                error: "Unauthorized",
+                message: "new row violates row-level security policy",
+                code: "AccessDenied",
+              }
+            : {
+                statusCode: "403",
+                error: "Unauthorized",
+                message: "new row violates row-level security policy",
+              },
+        );
       if (options.canRemove === false) return send(200, []);
       removed.push(...prefixes);
       return send(
@@ -120,6 +143,7 @@ async function remove(
     landlordId?: string;
     storage_path?: string | null;
     stillThere?: boolean;
+    storageRefuses?: "coded" | "uncoded";
   } = {},
 ) {
   const fake = fakeSupabase(options);
@@ -227,4 +251,54 @@ test("somebody else's photo is refused before anything is deleted", async () => 
   assert.equal(out.status, 403);
   assert.deepEqual(out.deletedRows, []);
   assert.deepEqual(out.removed, []);
+});
+
+// RN-CORE, 29 December 2026. The file store refusing outright, which is not
+// the same failure as the file store reporting success for nothing done, and
+// which until this round was answered by a sentence about the landlord's own
+// typing. Both error shapes are driven through the real @supabase/storage-js
+// client, so the object result() receives is the one that library builds.
+test("a file store that refuses is not the landlord's fault, and is not called his typing", async () => {
+  for (const shape of ["coded", "uncoded"] as const) {
+    const out = await remove({ storageRefuses: shape });
+    const said = out.error ?? "";
+    // The whole defect, in one assertion: there is no entry to check. The path
+    // in that request was built by the product from his account id and the
+    // listing id, and he never saw it.
+    assert.doesNotMatch(
+      said,
+      /check your entries/i,
+      `${shape}: ${out.status} ${said}`,
+    );
+    // Nor is it a bad request. 400 tells every client and cache that what was
+    // sent was wrong.
+    assert.notEqual(out.status, 400, `${shape} answered 400`);
+    assert.equal(out.status, 502, `${shape}: ${said}`);
+    assert.match(said, /file storage refused the request/);
+    assert.match(said, /not with anything you entered/);
+  }
+});
+
+test("a refused removal changes nothing, and the sentence says so", async () => {
+  const out = await remove({ storageRefuses: "coded" });
+  // The row is the landlord's only remaining handle on a public file, so it
+  // stays, exactly as it does for the silent refusal above.
+  assert.deepEqual(out.deletedRows, []);
+  assert.deepEqual(out.removed, []);
+  assert.match(out.error ?? "", /nothing was changed/);
+  assert.match(out.error ?? "", /you can try again/);
+  // And it does not claim the photograph went anywhere.
+  assert.equal(
+    /deleted|erased|destroyed|wiped|forgotten/i.test(out.error ?? ""),
+    false,
+  );
+  assert.equal(/\u2014/.test(out.error ?? ""), false);
+});
+
+test("the database is not blamed for what the file store said", async () => {
+  // The smaller half of the same defect. An uncoded storage refusal used to
+  // answer "RabbitNest cannot reach its database", which is a reachable
+  // database being blamed for a request that never went to it.
+  const out = await remove({ storageRefuses: "uncoded" });
+  assert.doesNotMatch(out.error ?? "", /cannot reach its database/i);
 });
