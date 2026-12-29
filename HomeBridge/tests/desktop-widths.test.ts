@@ -43,11 +43,27 @@ import { readFile } from "node:fs/promises";
 const src = (f: string) =>
   readFile(new URL(`../client/src/${f}`, import.meta.url), "utf8");
 
-/** The one media block this round added, returned without its comment. */
-async function deskBlock() {
+/**
+ * RN-DESK2. There are now TWO desktop blocks, not one, and this helper takes
+ * the query as an argument instead of hard-coding 1100.
+ *
+ * RN-DESK wrote one block at min-width: 1100px and recorded, as a fault
+ * against itself, that 1100 was a chosen number and that nothing between 820
+ * and 1100 had been looked at. Measured at 1099px, one pixel under it, the
+ * landlord's notification list still wrapped a notice body at 151 characters
+ * and its own subtitle at 154 - the subtitle WORSE than the 138 that RN-DESK
+ * reported at 1280 as the defect. A text cap needs no room, so it has no
+ * business waiting for 1100px; `.desk-split` needs room, because at 901px its
+ * main column would be about 377px wide. One query was carrying two rules with
+ * two different natural widths, so the feed's four rules moved to
+ * min-width: 901px, which is the owner's own desktop floor and already in
+ * landing-v7.css and in styles.css. Nothing in either block reaches below
+ * 901px, which is what the first test below still holds.
+ */
+async function blockAt(query: string) {
   const css = (await src("styles.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-  const at = css.lastIndexOf("@media (min-width: 1100px)");
-  assert.notEqual(at, -1, "the RN-DESK desktop block is gone");
+  const at = css.lastIndexOf(`@media (min-width: ${query})`);
+  assert.notEqual(at, -1, `the ${query} desktop block is gone`);
   let depth = 0;
   let i = css.indexOf("{", at);
   const start = i;
@@ -57,26 +73,31 @@ async function deskBlock() {
   }
   return css.slice(start, i + 1);
 }
+const deskBlock = () => blockAt("1100px");
+const capBlock = () => blockAt("901px");
 
-test("every rule this round added is behind a desktop media query", async () => {
-  const block = await deskBlock();
+test("every rule these two rounds added is behind a desktop media query", async () => {
+  const split = await deskBlock();
+  const caps = await capBlock();
   const css = (await src("styles.css")).replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const selector of [
-    ".desk-split",
-    ".desk-split-head",
-    ".desk-split-aside",
-    ".desk-split-main",
-    ".notice-feed ",
-    ".notice-feed-heading",
-  ]) {
-    assert.ok(
-      block.includes(selector),
-      `${selector} is not in the desktop block`,
-    );
-    const outside = css.split(block).join("");
+  const where: [string, string][] = [
+    // Layout, and it needs the room. Still at 1100px.
+    [".desk-split", split],
+    [".desk-split-head", split],
+    [".desk-split-aside", split],
+    [".desk-split-main", split],
+    // Text caps, and they need none. Moved to 901px by RN-DESK2.
+    [".notice-feed ", caps],
+    [".notice-feed-heading", caps],
+    [".record-heading", caps],
+    [".narrow.left.wide .notice", caps],
+  ];
+  for (const [selector, block] of where) {
+    assert.ok(block.includes(selector), `${selector} is in neither block`);
+    const outside = css.split(split).join("").split(caps).join("");
     assert.ok(
       !outside.includes(selector),
-      `${selector} also appears outside the desktop block, so it reaches a phone`,
+      `${selector} also appears outside both blocks, so it reaches a phone`,
     );
   }
 });
@@ -92,15 +113,35 @@ test("the sentence under a heading is capped even where the heading is not", asy
     /\.desk-split-head \.subtitle\s*\{\s*max-width:\s*720px/,
     "the head's subtitle is no longer capped, so it runs the full shell",
   );
+  // RN-DESK2 CORRECTS RN-DESK'S CAP, NOT ITS IDEA, AND THIS TEST IS WHERE
+  // THAT IS RECORDED. 720px is right for the line above, which really is 14px
+  // and really does land at 103 characters. The two below compute to 12px,
+  // because `.section-heading p:not(.eyebrow)` sets that, and at 720px they
+  // measured 118 and 115 characters - still most of the way to the defect.
+  // 580px is this file's own proven figure for 12px text: it is the text
+  // column of the notice row, whose body measures 89. Measured per element
+  // after the change, because borrowing a neighbour's figure is how the 720
+  // arrived here: the feed's subtitle 118 -> 92, /record's intro 197 -> 98.
+  const caps = await capBlock();
   assert.match(
-    block,
-    /\.notice-feed-heading \.subtitle\s*\{\s*max-width:\s*720px/,
-    "the notification feed's subtitle is no longer capped",
+    caps,
+    /\.notice-feed-heading \.subtitle\s*\{\s*max-width:\s*580px/,
+    "the notification feed's subtitle is back to a 12px line over 100 characters",
+  );
+  assert.match(
+    caps,
+    /\.record-heading \.subtitle\s*\{\s*max-width:\s*580px/,
+    "/record's intro is uncapped again, which is a 197 character line at 1440",
+  );
+  assert.match(
+    caps,
+    /\.narrow\.left\.wide \.notice\s*\{\s*max-width:\s*580px/,
+    "the listing form's notice is uncapped again, which is 134 characters at 900px",
   );
 });
 
 test("a notice body cannot run the whole card again", async () => {
-  const block = await deskBlock();
+  const block = await capBlock();
   const rule = block.slice(block.indexOf(".notice-feed .notice-item > div"));
   assert.match(
     rule,
@@ -147,7 +188,7 @@ test("both sides of a thread are told apart by more than a word", async () => {
 });
 
 test("no colour, font or dependency arrived with the layout", async () => {
-  const block = await deskBlock();
+  const block = (await deskBlock()) + (await capBlock());
   for (const forbidden of [
     "#",
     "rgb",
@@ -160,4 +201,66 @@ test("no colour, font or dependency arrived with the layout", async () => {
       !block.includes(forbidden),
       `the desktop block contains ${forbidden}, which is art direction and not layout`,
     );
+});
+
+// =============================================================================
+// RN-DESK2. The owner's own reading cap on the appointments page, which had
+// never once taken effect.
+//
+// MEASURED on the real local stack at 1440x900, signed in through the
+// product's own login form as a fictional student and a fictional landlord:
+// getComputedStyle on `.page.v7-bookings-content` answered max-width 1280px,
+// while every sibling rule in the same block of landing-v7.css applied - the
+// label painted rgb(174, 53, 45) from `--v7-accent-ink`, the h1 resolved to
+// 57.6px from its clamp. `.v7-bookings-content` and `.page` are both one
+// class, so the later sheet won and the owner's 1044px lost, at every width
+// above 1044, for the whole life of the project. The element measured 1280px
+// wide at 1280 and 1280px wide at 1440.
+//
+// The repair is the selector and nothing else: `.page.v7-bookings-content`.
+// The value is still the owner's, still written once, still in his file. It
+// reverts by deleting `.page` from the selector. After: the content column
+// measures 1044px at both 1280 and 1440, and the card inside it 948px.
+//
+// THIS IS THE ONE CHANGE THIS ROUND MADE OUTSIDE THE DESKTOP MEDIA BLOCKS, and
+// it is deliberate: a cascade defect has no breakpoint, and hiding the repair
+// behind one would have left the bug alive between 1045 and 1099 for no
+// reason anybody could state. Measured, its whole footprint below 1100px is
+// that 55px band; at 768, 820, 900, 901, 950, 999, 1000 and 1044 the page's
+// geometry is identical before and after, because the element is narrower
+// than the cap there.
+// =============================================================================
+test("the appointments page's reading cap is the owner's and now applies", async () => {
+  const v7 = await src("landing-v7.css");
+  assert.match(
+    v7,
+    /\.page\.v7-bookings-content\s*\{\s*max-width:\s*1044px/,
+    "the appointments cap lost its specificity again, so .page's 1280px wins",
+  );
+  assert.ok(
+    !/(^|[^.a-zA-Z-])\.v7-bookings-content\s*\{/m.test(v7),
+    "a one-class .v7-bookings-content rule is back, and .page will beat it",
+  );
+  const styles = await src("styles.css");
+  assert.ok(
+    !styles.includes("1044px"),
+    "1044px has been copied into styles.css, so the owner's value now has two homes",
+  );
+});
+
+test("/record's heading carries the one class its cap is scoped by", async () => {
+  const page = await src("record-page.tsx");
+  assert.ok(
+    page.includes('className="section-heading record-heading"'),
+    "the record page's heading lost the class, so its 197 character line is back",
+  );
+  // Scoped on purpose. `.section-heading` is the shared heading pattern on
+  // /listings, /saved and the dashboards, and capping the paragraph under all
+  // of them would be a product-wide typographic decision taken off one page's
+  // measurement. One class, one page, one measured defect.
+  const styles = await src("styles.css");
+  assert.ok(
+    !/\.section-heading \.subtitle\s*\{\s*max-width/.test(styles),
+    "the cap was widened to every .section-heading, which no measurement supports",
+  );
 });
