@@ -103,6 +103,14 @@
 -- against a live database and 010 followed it; the only person who can apply
 -- this to the real project has never replied and may well paste it more than
 -- once.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create table if not exists public.safety_reports (
  id uuid primary key default gen_random_uuid(),
  -- The author, and the only identity in the row. The policy below is
@@ -168,6 +176,7 @@ begin
    for insert to authenticated with check (author_id = auth.uid());
  end if;
 end $$;
+commit;
 
 
 -- =============================================================================

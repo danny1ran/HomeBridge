@@ -46,6 +46,14 @@
 -- are touched. Extension functions are deliberately left alone: btree_gist
 -- installs its support functions into this schema, an index calls them, and
 -- taking EXECUTE off them is a good way to break an exclusion constraint.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 do $$
 declare
  sig text;
@@ -273,6 +281,7 @@ update public.notifications n
   and n.kind = 'booking_cancelled'
   and n.recipient_id = p.landlord_id
   and b.cancelled_by is distinct from p.landlord_id;
+commit;
 
 
 -- =============================================================================

@@ -154,6 +154,14 @@
 -- `if not exists` throughout so the file can be pasted twice: 009 learned that
 -- against a live database, 010, 011 and 012 followed it, and the only person
 -- who can apply this has never answered an issue.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create table if not exists public.booking_messages (
  id uuid primary key default gen_random_uuid(),
  -- The booking is the whole scope. There is no thread without one, which is
@@ -461,6 +469,7 @@ begin
     'listing_retired','message_received'));
  end if;
 end $$;
+commit;
 
 
 -- =============================================================================

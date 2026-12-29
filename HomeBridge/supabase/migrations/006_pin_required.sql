@@ -15,10 +15,28 @@
 -- is free text, so nothing in the database can work out where an old listing is.
 -- An existing pinless listing stays readable, and the first edit that keeps it
 -- active has to carry the pin. Setting it to unavailable or archived still works.
-alter table public.properties
- add constraint properties_active_needs_pin
- check (status <> 'active' or (latitude is not null and longitude is not null))
- not valid;
+--
+-- Applied as one transaction, and guarded rather than dropped and re-added. The
+-- comment at the end of this file tells whoever runs the site to VALIDATE this
+-- constraint once the listings are repaired. A re-run that dropped and re-added
+-- it would quietly put a validated constraint back to NOT VALID, so a second run
+-- checks for the constraint by name and leaves an existing one exactly as it is.
+begin;
+set local lock_timeout='5s';
+do $$
+begin
+ if not exists (
+  select 1 from pg_constraint
+   where conname = 'properties_active_needs_pin'
+    and conrelid = 'public.properties'::regclass
+ ) then
+  alter table public.properties
+   add constraint properties_active_needs_pin
+   check (status <> 'active' or (latitude is not null and longitude is not null))
+   not valid;
+ end if;
+end $$;
+commit;
 
 -- The listings that are active today with no pin, which is what a landlord has
 -- to fix one at a time. Run it before and after telling them:

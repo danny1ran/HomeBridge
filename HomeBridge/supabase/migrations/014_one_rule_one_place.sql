@@ -74,6 +74,14 @@
 -- which PostgreSQL refuses at query time with a message about exactly that.
 -- The function below reads no table at all, which is why it is safe in both
 -- places.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create or replace function public.property_visible(p_status text, p_landlord uuid, p_property uuid)
  returns boolean language sql stable set search_path = '' as $$
  select p_status='active' or p_landlord=auth.uid() or public.has_booking(p_property); $$;
@@ -338,6 +346,7 @@ begin
 exception when insufficient_privilege or undefined_table then
  raise notice 'RabbitNest 014: could not replace the property_image_upload policy on storage.objects (%). The rest of this migration applied. Run part C as the storage owner; the statements are in the comment at the end of this file.', sqlerrm;
 end $$;
+commit;
 
 
 -- =============================================================================

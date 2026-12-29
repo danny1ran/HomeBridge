@@ -107,6 +107,14 @@
 -- =============================================================================
 -- No free text. Read the CHECK constraints as the whole vocabulary of this
 -- log: there is nothing else it can say.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create table if not exists public.account_events (
  id uuid primary key default gen_random_uuid(),
  -- The person whose records this concerns, and the only identity in the row.
@@ -347,6 +355,7 @@ begin
  end if;
  return new;
 end; $$;
+commit;
 
 
 -- =============================================================================

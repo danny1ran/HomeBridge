@@ -14,7 +14,16 @@
 -- Notices are written by the same SECURITY DEFINER functions that change a
 -- booking, so a notice exists exactly when the change it describes committed.
 -- There is no queue and no worker to fall behind.
-create table public.notifications (
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. Every object below is
+-- created or replaced in a form that a second run can repeat, and the lock wait
+-- is bounded rather than open ended.
+begin;
+set local lock_timeout='5s';
+
+create table if not exists public.notifications (
  id uuid primary key default gen_random_uuid(),
  recipient_id uuid not null references public.profiles(id) on delete cascade,
  -- Who caused it. Null for anything the product itself decides.
@@ -30,8 +39,8 @@ create table public.notifications (
  read_at timestamptz,
  created_at timestamptz not null default now()
 );
-create index notifications_inbox on public.notifications(recipient_id, created_at desc);
-create index notifications_unread on public.notifications(recipient_id) where read_at is null;
+create index if not exists notifications_inbox on public.notifications(recipient_id, created_at desc);
+create index if not exists notifications_unread on public.notifications(recipient_id) where read_at is null;
 
 alter table public.notifications enable row level security;
 revoke all on public.notifications from anon, authenticated;
@@ -43,15 +52,17 @@ revoke all on public.notifications from anon, authenticated;
 -- through the ON DELETE CASCADE above.
 grant select on public.notifications to authenticated;
 grant update(read_at) on public.notifications to authenticated;
+drop policy if exists notification_own_read on public.notifications;
 create policy notification_own_read on public.notifications
  for select to authenticated using (recipient_id = auth.uid());
+drop policy if exists notification_own_mark on public.notifications;
 create policy notification_own_mark on public.notifications
  for update to authenticated using (recipient_id = auth.uid())
  with check (recipient_id = auth.uid());
 
 -- One place that writes a notice, so every event records the same shape and a
 -- later event type cannot forget the recipient check.
-create function public.add_notice(p_recipient uuid, p_actor uuid, p_booking uuid, p_property uuid, p_kind text, p_title text, p_body text)
+create or replace function public.add_notice(p_recipient uuid, p_actor uuid, p_booking uuid, p_property uuid, p_kind text, p_title text, p_body text)
  returns void language plpgsql security definer set search_path = '' as $$
 begin
  -- Nobody is told about their own action. A feed of your own clicks teaches
@@ -120,7 +131,7 @@ end; $$;
 -- A listing leaving the site is not an RPC: a landlord retires one with a plain
 -- UPDATE through PostgREST, so there is no function to add a line to. A trigger
 -- is the only place that catches every path, including the SQL editor.
-create function public.notify_listing_retired() returns trigger language plpgsql security definer set search_path = '' as $$
+create or replace function public.notify_listing_retired() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
  if old.status='active' and new.status<>'active' then
   insert into public.notifications(recipient_id,actor_id,booking_id,property_id,kind,title,body)
@@ -134,5 +145,7 @@ begin
  end if;
  return new;
 end; $$;
+drop trigger if exists properties_retired on public.properties;
 create trigger properties_retired after update of status on public.properties
  for each row execute function public.notify_listing_retired();
+commit;

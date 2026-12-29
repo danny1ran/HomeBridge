@@ -89,6 +89,14 @@
 -- A row with no storage_path is a row and nothing else. Every property_images
 -- row the seed script writes points at an external demo photograph and has no
 -- storage_path at all, and there is nothing in the bucket for this to guard.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create or replace function public.rabbitnest_photograph_before_row() returns trigger
  language plpgsql security definer set search_path = '' as $fn$
 begin
@@ -120,6 +128,7 @@ grant execute on function public.rabbitnest_photograph_before_row() to authentic
 drop trigger if exists rabbitnest_photograph_before_row on public.property_images;
 create trigger rabbitnest_photograph_before_row before delete on public.property_images
  for each row execute function public.rabbitnest_photograph_before_row();
+commit;
 
 
 -- =============================================================================

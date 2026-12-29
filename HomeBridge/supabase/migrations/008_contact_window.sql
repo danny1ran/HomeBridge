@@ -87,6 +87,14 @@
 -- end_time to buy more either: manage_slot() refuses to edit a slot that has a
 -- booking which is not cancelled, and refuses any slot whose start_time has
 -- passed.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create or replace function public.my_appointments() returns jsonb language sql stable security definer set search_path = '' as $$
  select coalesce(jsonb_agg(jsonb_build_object('id',b.id,'status',b.status,'property_id',p.id,
  'title',coalesce(b.property_title,p.title),'address',coalesce(b.property_address,p.address),
@@ -156,6 +164,7 @@ begin
    using (bucket_id = 'property-images' and (storage.foldername(name))[1] = auth.uid()::text);
  end if;
 end $$;
+commit;
 
 
 -- =============================================================================

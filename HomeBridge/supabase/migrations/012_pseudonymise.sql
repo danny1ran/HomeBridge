@@ -73,6 +73,14 @@
 -- on their own row and nobody can see it on theirs. It is NOT writable by a
 -- client: 001's update grant is column-scoped to (full_name,
 -- preferred_timezone) and this file does not widen it.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 alter table public.profiles add column if not exists withdrawn_at timestamptz;
 
 
@@ -187,6 +195,7 @@ begin
  end loop;
 end $$;
 grant execute on function public.pseudonymise_my_account() to authenticated;
+commit;
 
 
 -- =============================================================================

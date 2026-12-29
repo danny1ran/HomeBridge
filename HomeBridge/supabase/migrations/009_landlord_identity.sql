@@ -119,6 +119,14 @@
 -- re-runnable and this file now is too, which matters because the only person
 -- who can apply it to the real project has never replied and may well paste it
 -- more than once.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create or replace function public.listing_owner(p_property uuid)
  returns table(given_name text, member_since date, active_listings integer)
  language sql stable security definer set search_path = '' as $$
@@ -193,6 +201,7 @@ create or replace function public.my_appointments() returns jsonb language sql s
  where b.student_id=auth.uid() or p.landlord_id=auth.uid(); $$;
 revoke execute on function public.my_appointments() from public;
 grant execute on function public.my_appointments() to authenticated;
+commit;
 
 
 -- =============================================================================

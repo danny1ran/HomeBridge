@@ -52,6 +52,14 @@
 -- types are the owner's numbers. Section D costs what they allow and says what
 -- choosing differently would buy him, because the arithmetic is his to act on
 -- and not mine to act on for him.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 do $$
 begin
  update storage.buckets
@@ -66,6 +74,7 @@ begin
 exception when insufficient_privilege or undefined_table then
  raise notice 'RabbitNest 015: could not update storage.buckets (%). Nothing else in this file needed to apply. Run the statement in the comment at the end of this file as the storage owner, or set the two values in the dashboard: Storage, property-images, Edit bucket, Restrict file size 5 MB and Allowed MIME types image/jpeg, image/png, image/webp.', sqlerrm;
 end $$;
+commit;
 
 
 -- =============================================================================

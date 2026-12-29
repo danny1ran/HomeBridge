@@ -128,6 +128,14 @@
 -- shape 014's function matches, so a path 014's policy would refuse for some
 -- other reason falls through to the policy and is refused by it, with the
 -- policy's own answer, instead of being pre-empted here.
+--
+-- Applied as one transaction. A run that fails partway must leave the database
+-- as it found it rather than half changed, because the next run then meets a
+-- database that is neither the old one nor the new one. The lock wait is bounded
+-- rather than open ended.
+begin;
+set local lock_timeout='5s';
+
 create or replace function public.rabbitnest_image_ceiling() returns trigger
  language plpgsql set search_path = '' as $fn$
 declare v_folder text; v_count bigint;
@@ -179,6 +187,7 @@ begin
 exception when insufficient_privilege or undefined_table then
  raise notice 'RabbitNest 016: could not add the rabbitnest_image_ceiling trigger to storage.objects (%). The 24-image ceiling in 014 stays exact one upload at a time and advisory under concurrent uploads; it was measured at 26 to 38 objects in a folder whose rule is fewer than 24. Run this file as a role holding the TRIGGER privilege on storage.objects.', sqlerrm;
 end $$;
+commit;
 
 
 -- =============================================================================
