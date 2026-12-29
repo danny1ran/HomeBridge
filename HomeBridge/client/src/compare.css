@@ -76,3 +76,25 @@
   color: var(--text);
   font-weight: 600;
 }
+.private-ads summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.private-ads[open] summary {
+  margin-bottom: 18px;
+}
+.owner-ads {
+  scroll-margin-top: 94px;
+}
+.owner-ads .ad-row small {
+  font-size: 0.83rem;
+}
+.owner-ads .ad-row b {
+  color: var(--text);
+}
+.owner-ads .ad-row {
+  gap: 5px 14px;
+}
+.owner-ads .ad-row a {
+  min-height: 32px;
+}

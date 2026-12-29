@@ -1,3 +1,4 @@
+import {OwnerAds} from "./owner-ads";
 import { CompareAds } from "./compare-ads";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -535,6 +536,7 @@ function PropertyDetailPage({
               </span>
             </div>
             <p className="description">{p.description}</p>
+            <OwnerAds home={p} />
             <h3>What this home offers</h3>
             <div className="amenities">
               {p.amenities.map((a) => (

@@ -31,3 +31,46 @@ test("rent changes retain the last distinct price without duplicate entries", ()
   assert.equal(x[0].previous, 900);
   assert.equal(x[0].rent, 980);
 });
+import { syncAds } from "../server/src/ad-feed";
+import { propertyPatchSchema } from "../shared/validation";
+test("owner fields accept only their own platform and support clearing", () => {
+  assert.equal(
+    propertyPatchSchema.safeParse({
+      kijiji_url: "https://facebook.com/marketplace/item/99",
+    }).success,
+    false,
+  );
+  assert.equal(
+    propertyPatchSchema.parse({ marketplace_url: "" }).marketplace_url,
+    null,
+  );
+});
+test("configured feed imports simulated revisions for both platforms and rejects invalid rent", async () => {
+  const imported: number[] = [];
+  for (const rent of [995, 925, 0]) {
+    const request = async () =>
+      Response.json(
+        [
+          "https://www.kijiji.ca/v-room/toronto/123",
+          "https://www.facebook.com/marketplace/item/123/",
+        ].map((url) => ({
+          url,
+          property_id: "b1dccf95-1aa5-4dce-a39d-ba2d1b849b27",
+          monthly_cad: rent,
+          observed_at: new Date().toISOString(),
+        })),
+      );
+    const batch = syncAds(
+      "https://example.invalid/feed",
+      undefined,
+      async (rows) => {
+        imported.push(...rows.map((r) => r.rent));
+        return rows.length;
+      },
+      request,
+    );
+    if (rent) assert.equal(await batch, 2);
+    else await assert.rejects(batch);
+  }
+  assert.deepEqual(imported, [995, 995, 925, 925]);
+});

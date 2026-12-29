@@ -10,5 +10,11 @@
       "source": "/((?!api/|api$|assets/).*)",
       "destination": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/ad-monitor",
+      "schedule": "0 9 * * *"
+    }
   ]
 }

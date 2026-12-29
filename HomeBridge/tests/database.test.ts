@@ -11,7 +11,7 @@ const ids = {
 };
 test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) => {
   const db = new PGlite({ extensions: { btree_gist } });
-  await db.exec(`create role anon; create role authenticated; create schema auth; create schema storage;
+  await db.exec(`create role service_role bypassrls; create role anon; create role authenticated; create schema auth; create schema storage;
  create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema public,auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
@@ -23,6 +23,7 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
     "002_integrity.sql",
     "003_coordinates.sql",
     "004_booking_snapshot.sql",
+    "005_owner_ads.sql",
   ])
     await db.exec(
       await readFile(
@@ -30,6 +31,7 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
         "utf8",
       ),
     );
+  await db.exec("grant select,update on public.properties to service_role");
   for (const [name, id] of Object.entries(ids))
     await db.query(`insert into auth.users values($1,$2,$3)`, [
       id,
@@ -52,6 +54,22 @@ test("PostgreSQL schema, authorization, and reservation lifecycle", async (t) =>
     `insert into public.properties(landlord_id,title,description,city,address,monthly_rent,room_type,bedrooms,bathrooms,available_from) values($1,'Fictional rental','A sufficiently detailed fictional listing description','Peterborough','Fictional sample address',850,'Private room',1,1,current_date) returning id`,
     [ids.landlord],
   );
+  await t.test("only trusted prices on active owner links appear; unlinking hides history",async()=>{
+    const url="https://www.facebook.com/marketplace/item/123/";
+    await db.query("update properties set marketplace_url=$1 where id=$2",[url,property]);
+    await as(ids.other);
+    assert.equal((await db.query("update properties set marketplace_url=null where id=$1 returning id",[property])).rows.length,0);
+    const add=(link:string)=>db.query("insert into ad_prices values($1,$2,925,now()) returning rent",[property,link]);
+    await assert.rejects(add(url),/permission denied/);
+    await as("","service_role");
+    assert.equal((await add(url+"4")).rows.length,0);
+    assert.equal((await add(url)).rows.length,1);
+    await as("","anon");
+    assert.equal(await scalar("select rent from ad_prices"),925);
+    await as(ids.landlord);
+    await db.query("update properties set marketplace_url=null where id=$1",[property]);
+    assert.equal((await db.query("select * from ad_prices")).rows.length,0);
+  });
   const createSlot = async (days = 2) =>
     scalar(
       `select public.manage_slot($1,now()+($2||' days')::interval,now()+($2||' days')::interval+interval '30 minutes','virtual','https://example.com/private-meeting')`,
