@@ -101,6 +101,15 @@
   margin: 0;
 }
 .v7-landing :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* currentColor with a positive offset paints OUTSIDE the control, in the
+   control's own ink, on whatever the hero ground is. In dark mode the hero
+   button is cream-filled with navy ink, so the ring is navy on a navy-veiled
+   photo: measured, the ring cannot reach 3:1 against ANY photo pixel, best case
+   1.54:1 at 1024px and 1.66:1 at 375px. Light mode passes at 6.91:1 or better
+   for the same reason in reverse, by luck rather than by construction. The
+   hero veil is dark in BOTH themes, so one cream ring is correct in both and
+   nothing outside the hero changes. The cream is the owner's own #f4ede0. */
+.v7-hero :is(a, button):focus-visible { outline-color: #f4ede0; }
 .v7-landing #how { scroll-margin-top: 24px; }
 .v7-button {
   display: inline-flex;
@@ -472,6 +481,22 @@ footer.v7-footer {
 .v7-safety-steps h2 { margin-top: 0; }
 .v7-safety-steps ul { padding-inline-start: 1.2rem; list-style: circle; }
 .v7-safety-steps p + p { margin-top: 8px; }
+/* Measured on /privacy at 375px and at 1024px, in both themes: a bare inline
+   link inside these steps computes the SAME colour, size, weight and
+   text-decoration as the paragraph around it, with no background, no border and
+   no shadow, so there is nothing at all to tell a reader it is clickable. The
+   same held for the scam-check link in the /safety hero. An underline is the
+   one cue that does not rely on colour, which colour alone cannot be for a
+   colour-blind reader. Offset and thickness are the ones .text-link already
+   uses on hover, so this is the owner's own underline. .text-link is excluded
+   because it is already distinguished by size and weight and reserves its
+   underline for hover. */
+.v7-safety-steps :is(p, li) > a:not(.text-link),
+.v7-safety-check-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 .v7-safety-sources { margin-top: 16px; padding: 22px; }
 .landlord-signup > * { min-width: 0; }
 .landlord-signup .auth-story h1 { font-size: clamp(2.15rem,4vw,3.4rem); }
@@ -497,6 +522,17 @@ footer.v7-footer {
 .v7-clear-filters { color: var(--muted); font-size: .8rem; text-decoration: underline; cursor: pointer; margin-top: 8px; min-height: 25px; }
 .v7-map-list { min-height: 0; flex: 1; overflow: auto; padding: 0 12px 12px; }
 .v7-map-count { color: var(--muted); font-size: .82rem; margin: 8px 6px; }
+/* The sentence that reconciles the count with the map. It is the
+   count's own colour and family one step down in size, hung under it with the
+   count's own left margin, so it reads as part of the count and not as a new
+   tier. It appears only when the two numbers differ. */
+.v7-map-pin-note {
+  margin: -2px 6px 8px;
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+}
 .v7-map-list-item { border-bottom: 1px solid var(--line); }
 .v7-map-list-item[data-selected="true"] { background: var(--soft); }
 .v7-map-list .property-card {
@@ -539,6 +575,23 @@ footer.v7-footer {
 .v7-map-cities button { white-space: nowrap; min-height: 36px; color: var(--text); padding: 5px 11px; cursor: pointer; font-size: .8rem; }
 .v7-map-cities button + button { border-inline-start: 1px solid var(--line); }
 .v7-map-cities button[aria-pressed="true"] { color: var(--button-text); background: var(--button); }
+/* A city with no pinned home leads to an empty map, and the chip
+   says so before it is pressed. The chip keeps its colour, because muting a
+   control would put a contrast question where there was none; and the cue is a
+   dotted underline rather than a leading dot, because a dot was tried first and
+   measured: it widened each flagged chip by 12px, 36px across the three, which
+   took the row from fitting inside its 473px at 1024 with a filter on to
+   overflowing it by 20px and clipping "Waterloo". The underline costs no width
+   at all, is a cue beyond colour, and is the one decoration that already means
+   "there is more to this on hover", which is exactly where the sentence is. */
+.v7-map-cities button[data-unpinned] {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 4px;
+}
+.v7-map-cities button[data-unpinned][aria-pressed="true"] {
+  text-decoration-color: currentColor;
+}
 .v7-map-city-badge { display: inline-flex; align-items: stretch; min-height: 40px; overflow: hidden; border-radius: 5px; box-shadow: 0 2px 10px #10203055; white-space: nowrap; background: var(--surface); color: var(--text); }
 .v7-map-city-badge b { display: grid; place-items: center; padding: 0 12px; color: white; background: #18304b; }
 .v7-map-city-badge > span { padding: 5px 7px; display: grid; line-height: 1.15; }
@@ -721,13 +774,7 @@ footer.v7-footer {
 .v7-auth .auth-form-wrap { padding: clamp(24px, 4vw, 48px); }
 .v7-auth .auth-form-wrap h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
 .v7-auth :is(input, select) { min-width: 0; width: 100%; }
-/* The selector, and only the selector. Measured on a local stack at
-   1440x900: getComputedStyle on this element answered max-width 1280px, not
-   1044px, while every other rule in this block applied (the label painted
-   rgb(174,53,45), the h1 resolved to 57.6px). Both this selector and `.page`
-   in styles.css are a single class, so the later sheet won and the
-   appointments page has never once been 1044px wide. The value here is
-   unchanged; it now takes effect. Reverts by deleting `.page`. */
+/* Override the generic .page width regardless of stylesheet order. */
 .page.v7-bookings-content { max-width: 1044px; min-height: 65svh; }
 .v7-bookings-content .v7-label { color: var(--v7-accent-ink); }
 .v7-bookings-content h1 { font-size: clamp(2.4rem, 4vw, 4rem); margin-block: 12px; }

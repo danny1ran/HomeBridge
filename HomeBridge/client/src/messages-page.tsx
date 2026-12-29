@@ -46,7 +46,20 @@ export function MessagesPage() {
 
   return <div className="page workspace-page rabbit-messages">
     <div className="messages-heading">
-      <h1>Messages</h1>
+      {/* This heading and thread-page.tsx's both read
+          "Messages", for two different pages. an earlier change named that collision
+          "the single clearest reason the coherence row does not move" and
+          corrected this page's banner and its meta description without
+          touching its name. The name moved here and not on the real thread
+          for two reasons, both counted: the thread is the route a reader can
+          reach, from the appointment card, and this one is reached only from
+          the card on /settings, which nothing in the product links to; and
+          this page already calls itself a demo on three surfaces (the tag
+          below, the banner under it, and main.tsx's description, "A demo of
+          the RabbitNest message view, with scripted replies") against the two
+          that called it Messages. The word added is the one the page had
+          already settled on. */}
+      <h1>Messages demo</h1>
       <Link className="button secondary" to="/browse">Browse rentals</Link>
     </div>
     <div className="inbox-layout" data-thread-open={mobileOpen}>
@@ -72,7 +85,17 @@ export function MessagesPage() {
           <div><h2 id="conversation-heading" ref={heading} tabIndex={-1}>{contact.name}</h2><p>{contact.role}</p></div>
           <span className="tag">Demo · scripted replies</span>
         </header>
-        {configured && <p className="messages-coming-soon"><strong>Messages coming soon.</strong> Conversations with real landlords will be available here.</p>}
+        {/* Corrected by round The banner here announced messaging as
+            something still to come, which became false the moment
+            014_booking_messages.sql existed, and a product that announces a
+            feature it already has is the same defect as one that denies it:
+            /privacy denied having any messaging at all and was corrected in
+            the same round. This page stays what it is, a
+            demo with scripted replies to three fictional people, and now says
+            where the real thing is. The real thread is attached to a booking,
+            because that is what lets the 30-day retention gate reach every
+            word of it. */}
+        {configured && <p className="messages-coming-soon"><strong>This conversation is a demo.</strong> Real messages are attached to a viewing you have booked, and only the two people that viewing is between can read them. <Link to="/bookings">Your appointments</Link></p>}
         <div key={selected} className="inbox-log" ref={log} role="log" aria-live="polite" aria-relevant="additions" aria-label={"Messages with " + contact.name} tabIndex={0}>
           <div className="inbox-bubble"><small>{contact.name}</small><p>{contact.greeting}</p></div>
           {messages?.map((message, index) => <div key={index} className={"inbox-bubble" + (message.sender === "you" ? " user" : "")}>

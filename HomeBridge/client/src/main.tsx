@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { AuthProvider, Protected, Loading, configured } from "./lib";
 import { Layout } from "./components";
+import { NoticesProvider } from "./notifications";
 import { ErrorBoundary } from "./error-boundary";
 import { Landlords, RentalsMap } from "./v7-pages";
 const PlanPage = lazy(() => import("./plan-page").then((m) => ({ default: m.PlanPage })));
@@ -38,6 +39,21 @@ const Saved = lazy(() =>
 const ProfileSettings = lazy(() =>
   import("./account-pages").then((m) => ({ default: m.ProfileSettings })),
 );
+const NoticesPage = lazy(() =>
+  import("./notices-page").then((m) => ({ default: m.NoticesPage })),
+);
+const Privacy = lazy(() =>
+  import("./privacy-page").then((m) => ({ default: m.Privacy })),
+);
+const RecordPage = lazy(() =>
+  import("./record-page").then((m) => ({ default: m.RecordPage })),
+);
+const ReportPage = lazy(() =>
+  import("./report-page").then((m) => ({ default: m.ReportPage })),
+);
+const ThreadPage = lazy(() =>
+  import("./thread-page").then((m) => ({ default: m.ThreadPage })),
+);
 const Listings = lazy(() =>
   import("./landlord-pages").then((m) => ({ default: m.Listings })),
 );
@@ -62,27 +78,56 @@ function ScrollReset() {
       "/landlords": "List your rental",
       "/about": "About us",
       "/safety": "Rental safety guide",
+      "/privacy": "What RabbitNest shows about you",
+      "/record": "Your record",
+      "/report": "Write down what happened",
       "/login": "Log in",
       "/register": "Create your account",
       "/forgot-password": "Request a password reset",
       "/reset-password": "Set a new password",
       "/dashboard": "Your dashboard",
-      "/bookings": "My Appointment",
-      "/saved": "Favorites",
-      "/messages": "Messages",
+      "/bookings": "Appointments",
+      "/saved": "Saved homes",
+      // The tab said "Messages" over the demo and "Messages
+      // about a viewing" over the real thread below. The demo's own heading,
+      // its tag and its description all now agree it is a demo.
+      "/messages": "Messages demo",
       "/settings": "Settings",
+      "/notifications": "Notifications",
       "/profile": "Profile settings",
       "/listings": "Your properties",
       "/listings/new": "Create a listing",
     };
     const title =
       titles[pathname] ||
-      (pathname.startsWith("/properties/")
+      (/^\/bookings\/[^/]+\/messages$/.test(pathname)
+        ? "Messages about a viewing"
+        : pathname.startsWith("/properties/")
         ? "Property details"
         : pathname.endsWith("/availability")
           ? "Viewing availability"
-          : /^\/u\/[a-z]+(\/housemates)?$/.test(pathname)
+          : /^\/u\/[a-z]+$/.test(pathname)
             ? "Your plan"
+          // Three real pages fell past every branch here and
+          // out of the bottom as "Page not found": /u/:uni/housing,
+          // /u/:uni/scam-check and /scam-check. The browser tab corrected
+          // itself when the lazy chunk landed and each page set its own
+          // title, which is why four rounds walked past it, but the meta
+          // description below is built from this same string and nothing
+          // ever rewrites it. Measured on the running app at
+          // /u/mcmaster/scam-check: the tab read "Scam check · McMaster ·
+          // RabbitNest" over a description that read "Page not found on
+          // RabbitNest." The words below are not new: each is what the page
+          // itself puts in its own PlanBand. /u/:uni/housemates was reached
+          // by the old branch and titled "Your plan", which was not false,
+          // only the wrong page's name; it says what the page says now.
+          : /^\/u\/[a-z]+\/housing$/.test(pathname)
+            ? "Housing"
+          : /^\/u\/[a-z]+\/scam-check$/.test(pathname) ||
+              pathname === "/scam-check"
+            ? "Scam check"
+          : /^\/u\/[a-z]+\/housemates$/.test(pathname)
+            ? "Housemates"
           : pathname.endsWith("/edit")
             ? "Edit your listing"
             : "Page not found");
@@ -95,7 +140,13 @@ function ScrollReset() {
       "/bookings": "Manage upcoming and past property viewings with RabbitNest, with appointment times in your preferred time zone.",
       "/login": "Sign in to RabbitNest to manage saved student rentals and property viewings.",
       "/register": "Create your RabbitNest account to compare student rentals and plan property viewings in Canada.",
-      "/messages": "Find out when RabbitNest messaging will be available for students and landlords.",
+      // Corrected by round an earlier change: messaging is no longer something to find
+      // out about later. The two people a booking is between can write to each
+      // other on that booking, in client/src/thread-page.tsx. This route is a
+      // demo with scripted replies and its own banner now says where the real
+      // thing is.
+      "/messages": "A demo of the RabbitNest message view, with scripted replies. Real messages are attached to a viewing you have booked.",
+      "/privacy": "What a landlord sees about you on RabbitNest, what you see about them, and when each of those stops.",
     };
     const description = descriptions[pathname] ?? `${title} on RabbitNest. Explore student housing and plan your next step in Canada.`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
@@ -125,6 +176,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <NoticesProvider>
         <ScrollReset />
         <Layout>
           <RouteErrors>
@@ -144,6 +196,7 @@ function App() {
               <Route path="/properties/:id" element={<PropertyDetails />} />
               <Route path="/about" element={<About />} />
               <Route path="/safety" element={<Safety />} />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="/login" element={<AuthPage />} />
               <Route path="/register" element={<AuthPage key="register" register />} />
               <Route path="/forgot-password" element={<PasswordRecoveryPage />} />
@@ -166,6 +219,52 @@ function App() {
                 path="/saved"
                 element={
                   configured ? <Protected role="student"><Saved /></Protected> : <DemoFavorites />
+                }
+              />
+              <Route
+                path="/record"
+                element={
+                  <Protected>
+                    <RecordPage />
+                  </Protected>
+                }
+              />
+              {/* Signed in, because a note nobody can read has to have
+                  somebody it belongs to. Not in DashboardNav: the strip
+                  already overflows its box at 375px with seven items, and an
+                  eighth would make a measured defect worse. It is reached from
+                  the appointment card, from /privacy and from /safety, which
+                  are the three places a person is when they need it. */}
+              <Route
+                path="/report"
+                element={
+                  <Protected>
+                    <ReportPage />
+                  </Protected>
+                }
+              />
+              {/* The two parties to one booking, talking about it. Signed in,
+                  because a thread with one identified party is not a thread.
+                  Under /bookings/:id because the booking is the whole scope:
+                  there is no inbox, no contact list and no conversation that
+                  is not about a viewing, which is what keeps the retention
+                  gate in 013 able to reach every word of it. Not in
+                  DashboardNav, for the same measured reason /report is not:
+                  the strip already overflows at 375px with seven items. */}
+              <Route
+                path="/bookings/:id/messages"
+                element={
+                  <Protected>
+                    <ThreadPage />
+                  </Protected>
+                }
+              />
+              <Route
+                path="/notifications"
+                element={
+                  <Protected>
+                    <NoticesPage />
+                  </Protected>
                 }
               />
               <Route
@@ -212,6 +311,7 @@ function App() {
             </Routes>
           </RouteErrors>
         </Layout>
+        </NoticesProvider>
       </AuthProvider>
     </BrowserRouter>
   );

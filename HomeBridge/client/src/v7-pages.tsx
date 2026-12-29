@@ -10,6 +10,7 @@ import { useLocalFavorites } from "./local-favorites";
 import { PropertyMap } from "./lazy-property-map";
 import { rentalMapAreas } from "./rental-areas";
 import { PlanReturnLink } from "./plan-return";
+import { hasMapPin, listLink } from "./listing-views";
 
 const mapCities = ["North York", "Toronto", "Mississauga", "Hamilton", "Waterloo"];
 export const roomTypes = ["Private room", "Shared room", "Studio", "Entire apartment"];
@@ -62,6 +63,23 @@ export function RentalsMap() {
         || a.monthly_rent - b.monthly_rent;
     });
   const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
+  /* The list said "105 homes" beside a map drawing 54 and neither
+     number explained the other. 64 of the 119 active listings carry no map pin
+     at all, so the surface the site leads with cannot show them. The count now
+     says what it counts, and where some of the homes are missing from the map
+     it says how many and why. Nothing is moved onto the map to close the gap:
+     a listing with no pin has no place on it. */
+  const pinnedCityHomes = cityHomes.filter(hasMapPin).length;
+  const unpinnedCityHomes = cityHomes.length - pinnedCityHomes;
+  /* Which cities the map can draw anything in. A chip for a city with no
+     pinned home leads to an empty map, so it says so before it is pressed. */
+  const pinnedByCity = new Map<string, number>();
+  for (const home of homes) {
+    if (!hasMapPin(home)) continue;
+    const key = home.city.trim().toLowerCase();
+    pinnedByCity.set(key, (pinnedByCity.get(key) ?? 0) + 1);
+  }
+  const pinnedIn = (name: string) => pinnedByCity.get(name.trim().toLowerCase()) ?? 0;
 
   useEffect(() => {
     if (searchOpen) filterPanel.current?.querySelector("select")?.focus({ preventScroll: true });
@@ -212,6 +230,14 @@ export function RentalsMap() {
           {loading ? <Loading /> : error ? <Notice error>{error}</Notice> : cityHomes.length ? (
             <>
               <p className="v7-map-count" role="status">{cityHomes.length} {configured ? "" : "sample "}{cityHomes.length === 1 ? "home" : "homes"}</p>
+              {unpinnedCityHomes > 0 && (
+                <p className="v7-map-pin-note">
+                  {pinnedCityHomes === 0
+                    ? `None of ${cityHomes.length === 1 ? "this home" : `these ${cityHomes.length} homes`} is on the map yet: no owner has placed a pin, so the map beside this list is empty. The list is complete.`
+                    : `${pinnedCityHomes} of them are on the map. The other ${unpinnedCityHomes} have no pin from their owner yet, so they are in this list only.`}
+                </p>
+              )}
+              <Link className="v7-clear-filters" to={listLink(params)}>See these homes as a list</Link>
               {cityHomes.map(home => (
                 <div className="v7-map-list-item" key={home.id} data-selected={selectedId === home.id}>
                   <PropertyCard property={home} />
@@ -225,7 +251,15 @@ export function RentalsMap() {
         <div className="v7-map-toolbar">
           <div className="v7-map-cities" role="group" aria-label="Filter map by city">
           <button type="button" aria-pressed={!city} onClick={() => chooseCity("")}>All</button>
-          {mapCities.map(name => <button type="button" key={name} aria-pressed={city === name} onClick={() => chooseCity(name)}>{name}</button>)}
+          {mapCities.map(name => <button
+            type="button"
+            key={name}
+            aria-pressed={city === name}
+            data-unpinned={pinnedIn(name) === 0 || undefined}
+            aria-label={pinnedIn(name) === 0 ? `${name}, nothing on the map yet, list only` : undefined}
+            title={pinnedIn(name) === 0 ? `${name} has no homes on the map yet. The list still works.` : undefined}
+            onClick={() => chooseCity(name)}
+          >{name}</button>)}
           </div>
           <button className="v7-map-filter-toggle" type="button" aria-expanded={searchOpen} aria-controls="v7-map-filters" onClick={toggleSearch}>
             <SlidersHorizontal size={16} aria-hidden="true" />

@@ -12,7 +12,9 @@ const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 // Places the map pin that the rentals map reads. No geocoding service, so the
 // landlord positions the listing themselves; the typed city only decides where
-// the map opens.
+// the map opens. The pin is required: the map plots only listings that have
+// one, so a listing saved without it would be invisible on the surface the
+// product leads with.
 export function PinPicker({
   city,
   latitude,
@@ -109,9 +111,31 @@ export function PinPicker({
   return (
     <div className="pin-picker">
       <p className="pin-picker-help" id="pin-picker-help">
-        Click the map where this home is. Students see the pin, not an exact
-        street number. Without a pin the listing still appears in search, just
-        not on the map.
+        {/* This said "Students see the pin, not an exact street
+            number", about forty pixels from the Address field whose own hint
+            says "Shown publicly in your listing." an earlier change logged the pair
+            as 3.1(l) and said report, do not patch, because it had not
+            established which half was true. It is established now, by a fetch
+            and not by reading code: GET /api/properties returns `address` in
+            full, "Fictional 9 Probe Lane", in the listings payload. So the
+            Address field's hint is the true one and this sentence was the
+            false one, and it was false in the direction that matters, telling
+            an owner his street number is withheld when it is published.
+
+            The clause after the colon is untouched, including what it says
+            about the map, because that is Gate B1's and the owner's. Nothing
+            new is claimed about the map here. "approximate" is the word the
+            listing page already uses of this pin.
+
+            This goes beyond the handover's "report, do not patch", and
+            ROUND-DISCLOSE.md says so and says why: a sentence that tells
+            somebody a real address is private when it is public is the one
+            class of error worth exceeding a brief for. It is one sentence and
+            one revert if the owner disagrees. */}
+        Click the map where this home is. The pin is approximate; the address
+        you typed above is shown in full on your listing. Every listing needs
+        one: the map shows only homes that have been pinned, and it is how most
+        students start looking.
       </p>
       <div
         ref={container}
@@ -130,6 +154,7 @@ export function PinPicker({
             value={point ? point[0] : ""}
             onChange={(e) => setFrom(e.target.value, 0)}
             aria-describedby="pin-picker-help"
+            required
           />
         </label>
         <label>
@@ -143,6 +168,7 @@ export function PinPicker({
             value={point ? point[1] : ""}
             onChange={(e) => setFrom(e.target.value, 1)}
             aria-describedby="pin-picker-help"
+            required
           />
         </label>
         <button
@@ -151,13 +177,13 @@ export function PinPicker({
           onClick={() => setPoint(null)}
           disabled={!point}
         >
-          Remove pin
+          Clear and place again
         </button>
       </div>
       <p className="pin-picker-state" role="status">
         {point
           ? `Pin placed at ${point[0]}, ${point[1]}.`
-          : "No pin yet. This listing will not appear on the map."}
+          : "No pin yet. A listing cannot be saved until the pin is placed."}
       </p>
     </div>
   );

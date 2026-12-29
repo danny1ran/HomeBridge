@@ -20,7 +20,9 @@ pnpm build
 
 ## Enable accounts and live bookings
 
-1. Create a Supabase project and apply [the initial migration](supabase/migrations/001_homebridge.sql) once to the new database. Then apply [the integrity migration](supabase/migrations/002_integrity.sql) and [the coordinates migration](supabase/migrations/003_coordinates.sql) once each, in that order.
+1. Create a Supabase project and apply **every** file in [supabase/migrations](supabase/migrations) once each, in filename order, beginning with [the initial migration](supabase/migrations/001_homebridge.sql). There are nineteen files. Keep [owner ads](supabase/migrations/005_owner_ads.sql) in place and apply [notifications](supabase/migrations/006_notifications.sql) next. Apply the rest in order through [withdrawn owners](supabase/migrations/019_withdrawn_public.sql).
+
+   Do not stop part way. The site asks for columns and relationships that the later files add, and a database missing any one of them refuses every request that touches it. Two examples, both measured: until [coordinates](supabase/migrations/003_coordinates.sql) is applied no listing can be saved at all, because every listing carries a map pin; and without [owner ads](supabase/migrations/005_owner_ads.sql) no listing can be published either, because the listing form sends the two optional ad links every time. Where the API can name the file that is missing it names it, and otherwise it names the missing column.
 2. In Supabase Auth URL configuration, set the Site URL to the deployed frontend and allow its `/dashboard` and `/reset-password` redirect URLs. Add the equivalent localhost URLs for local testing.
 3. Copy [.env.example](.env.example) to `.env` and fill in the Supabase URL and public key for both the `VITE_SUPABASE_*` and server `SUPABASE_*` variables. Leave `VITE_API_URL` empty locally so Vite routes API requests to Express.
 4. Run `pnpm dev` to start both the frontend and API. Test sign-up, email confirmation, sign-in, and password reset with a test account before enabling access for students. Configure a production SMTP provider in Supabase for sending account emails.

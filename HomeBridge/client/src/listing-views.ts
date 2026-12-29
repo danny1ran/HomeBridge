@@ -1,0 +1,106 @@
+// The listings have two views of the same homes: the map at /map and the list at
+// /browse. These build the link from one view to the other, carrying only the
+// filters both views spell the same way, so neither view is a dead end and a
+// student does not lose what they narrowed when they switch.
+//
+// /map also holds view state the list has no use for (tab, search, campus, move)
+// and /browse holds paging (page, size). Neither is carried.
+
+/** The filter names /map and /browse both read, spelled the same way in both. */
+export const SHARED_FILTERS = [
+  "city",
+  "university",
+  "min",
+  "max",
+  "room_type",
+  "bedrooms",
+  "available",
+  "sort",
+] as const;
+
+/**
+ * The shared filters that are actually set, in a fixed order so the same filters
+ * always produce the same link. /map accepts several room_type values; the list
+ * takes one, so only the first is carried.
+ */
+export function sharedFilters(
+  search: URLSearchParams | string,
+): URLSearchParams {
+  const from =
+    typeof search === "string" ? new URLSearchParams(search) : search;
+  const carried = new URLSearchParams();
+  for (const name of SHARED_FILTERS) {
+    const value = from.get(name)?.trim();
+    if (value) carried.set(name, value);
+  }
+  return carried;
+}
+
+/** The same homes as a list, with the filters kept. */
+export function listLink(search: URLSearchParams | string): string {
+  const carried = sharedFilters(search).toString();
+  return carried ? `/browse?${carried}` : "/browse";
+}
+
+/** The same homes on the map, with the filters kept. */
+export function mapLink(search: URLSearchParams | string): string {
+  const carried = sharedFilters(search).toString();
+  return carried ? `/map?${carried}` : "/map";
+}
+
+/**
+ * Whether the map can draw this home. The map plots a listing only when both
+ * coordinates are real numbers inside their range, so this is the one test that
+ * decides whether a listing exists on the map or only in the list. It lives
+ * here, beside the two views, so the dashboard can warn a landlord with the
+ * same rule the map applies and a test can check it without a browser.
+ */
+export function hasMapPin(home: {
+  latitude?: number | null;
+  longitude?: number | null;
+}): boolean {
+  return (
+    Number.isFinite(home.latitude) &&
+    Number.isFinite(home.longitude) &&
+    Math.abs(home.latitude!) <= 90 &&
+    Math.abs(home.longitude!) <= 180
+  );
+}
+
+/**
+ * A point on the map, and every home pinned at exactly that point.
+ *
+ * Fifty of the fifty-four pinned Hamilton listings carry the same
+ * coordinate pair, so the map drew one dot where the data holds fifty homes and
+ * a click opened one of them with nothing saying the other forty-nine were
+ * underneath. They cannot separate at any zoom, because the coordinates are
+ * equal. Grouping is on the coordinates AS GIVEN, to six decimal places, which
+ * is about 11cm: two homes are merged only when the owners placed the pin at
+ * the same place, never because they are near each other. Nothing is moved,
+ * nothing is invented, and a home pinned on its own is a group of one and draws
+ * exactly the pin it drew before.
+ */
+export type PinGroup<T> = {
+  /** The coordinate pair, as text, which is what the homes share. */
+  key: string;
+  latitude: number;
+  longitude: number;
+  /** Every home at this point, in the order the caller gave them. */
+  homes: T[];
+};
+
+export function groupByPin<
+  T extends { latitude?: number | null; longitude?: number | null },
+>(homes: T[]): PinGroup<T>[] {
+  const groups = new Map<string, PinGroup<T>>();
+  for (const home of homes) {
+    if (!hasMapPin(home)) continue;
+    const latitude = home.latitude!;
+    const longitude = home.longitude!;
+    const key = `${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+    const found = groups.get(key);
+    if (found) found.homes.push(home);
+    else groups.set(key, { key, latitude, longitude, homes: [home] });
+  }
+  return [...groups.values()];
+}

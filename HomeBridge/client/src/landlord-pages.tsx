@@ -15,6 +15,17 @@ import {
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
+import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
+import { hasMapPin } from "./listing-views";
+import {
+  imageCeilingRefusal,
+  isStorageRefusal,
+  LISTING_IMAGE_CEILING,
+  NOTHING_UPLOADED,
+  UPLOAD_FAILED,
+  UPLOAD_REFUSED_UNEXPLAINED,
+} from "./image-ceiling";
+import { CAMPUSES } from "./uni/campuses";
 import { PinPicker } from "./pin-picker";
 export function Listings() {
   const { data, error, loading } = useLoad(
@@ -48,14 +59,23 @@ export function Listings() {
               />
               <div>
                 <span className="tag">{p.status}</span>
+                {hasMapPin(p) ? null : (
+                  <span className="tag">Not on the map</span>
+                )}
                 <h3>{p.title}</h3>
                 <p>
                   {money(p.monthly_rent)} / month · {p.city}
                 </p>
+                {hasMapPin(p) ? null : (
+                  <p>
+                    This listing has no map pin, so students browsing the map
+                    cannot see it. Open it and click the map where the home is.
+                  </p>
+                )}
                 <div className="listing-actions">
                   <Link className="text-link" to={`/listings/${p.id}/edit`}>
                     <Pencil size={15} />
-                    Edit listing
+                    {hasMapPin(p) ? "Edit listing" : "Add the map pin"}
                   </Link>
                   <Link
                     className="text-link"
@@ -80,6 +100,35 @@ export function Listings() {
       )}
     </div>
   );
+}
+/**
+ * How many files this listing's folder already holds, or null when the bucket
+ * would not say.
+ *
+ * It counts the same objects 016's trigger counts, in the same folder, which is
+ * why it can speak for the ceiling. It does NOT count property_images rows:
+ * measured on the local stack, that folder held 24 objects while the table held
+ * 0 rows for the same listing, because 001's https-only check refuses the row
+ * on an http install. The rows are what the page shows; the objects are what
+ * the rule is about.
+ *
+ * Null, not 0, when the list fails. An upload then goes ahead and meets the
+ * trigger, which is the backstop doing its job, and the caller says only what
+ * it knows.
+ */
+async function countListingFolder(folder: string): Promise<number | null> {
+  const listed = await supabase!.storage
+    .from("property-images")
+    .list(folder, { limit: 100 });
+  if (listed.error || !listed.data) return null;
+  // Every entry, with nothing filtered out, because 016's trigger counts every
+  // row whose name is under this folder and the number here has to be the
+  // number that will refuse the upload. A filter that looked more like "the
+  // photographs on the page" - skipping a zero-byte .emptyFolderPlaceholder,
+  // say - would count 23 where the trigger counts 24, and then the pre-flight
+  // would pass and the landlord would meet the raw sentence again, which is
+  // the whole defect. Agreeing with the enforcer matters more than the noun.
+  return listed.data.length;
 }
 export function PropertyForm() {
   const { id } = useParams();
@@ -120,18 +169,45 @@ export function PropertyForm() {
         body: JSON.stringify(values),
       });
       savedId = p.id;
+      const folder = `${profile!.id}/${p.id}`;
+      // Before a byte is sent. The trigger that holds this ceiling cannot say
+      // why it refused: Supabase Storage keeps a refusal's `message` and throws
+      // its `detail` away, so 016's own sentence has never reached a screen.
+      // Counting here is the only place the sentence can be ours AND arrive.
+      if (files.length) {
+        const already = await countListingFolder(folder);
+        const refusal =
+          already === null ? null : imageCeilingRefusal(already, files.length);
+        if (refusal) throw new Error(refusal + NOTHING_UPLOADED);
+      }
       for (const file of files) {
-        const ext =
-          file.type === "image/png"
-            ? "png"
-            : file.type === "image/webp"
-              ? "webp"
-              : "jpg";
-        const path = `${profile!.id}/${p.id}/${crypto.randomUUID()}.${ext}`;
+        // What the file says it is comes from its name. What it is comes from
+        // its first bytes, and the bucket is public, so read those instead.
+        const sniffed = sniffImageType(
+          new Uint8Array(await file.slice(0, 16).arrayBuffer()),
+        );
+        if (!sniffed)
+          throw new Error(
+            `${file.name} is not a JPEG, PNG or WebP image. Renaming a file does not change what is inside it; export it as an image and try again.`,
+          );
+        const path = `${profile!.id}/${p.id}/${crypto.randomUUID()}.${IMAGE_EXTENSIONS[sniffed]}`;
         const upload = await supabase!.storage
           .from("property-images")
-          .upload(path, file, { contentType: file.type, upsert: false });
-        if (upload.error) throw upload.error;
+          .upload(path, file, { contentType: sniffed, upsert: false });
+        // The backstop fired, or something else refused the row. Storage says
+        // the same sentence for all of them, so the sentence decides nothing:
+        // count the folder again and let the number decide. The race this
+        // catches is real, a second tab uploading between the count above and
+        // this upload, and it is exactly the case the trigger exists for.
+        if (upload.error) {
+          if (!isStorageRefusal(upload.error)) throw new Error(UPLOAD_FAILED);
+          const now = await countListingFolder(folder);
+          throw new Error(
+            now !== null && now >= LISTING_IMAGE_CEILING
+              ? imageCeilingRefusal(now, 1)!
+              : UPLOAD_REFUSED_UNEXPLAINED,
+          );
+        }
         try {
           await api(`/properties/${p.id}/images`, {
             method: "POST",
@@ -164,11 +240,17 @@ export function PropertyForm() {
     setBusy(true);
     try {
       await api(`/images/${imageId}`, { method: "DELETE" });
-      setRemove("");
-      reload();
     } catch (e) {
       setFormError(message(e));
     } finally {
+      // Reloaded either way, and this comment described the opposite order
+      // until The route asks the bucket FIRST and changes nothing
+      // until the file is given up, so on a failure the photograph is still on
+      // the listing and the reload is what redraws it there. The notice above
+      // says the same thing in words; a gallery that quietly dropped the photo
+      // would contradict it.
+      setRemove("");
+      reload();
       setBusy(false);
     }
   }
@@ -239,10 +321,14 @@ export function PropertyForm() {
               Nearby university
               <select name="university" defaultValue={data?.university || ""}>
                 <option value="">Not specified</option>
-                <option>York University</option>
-                <option>Seneca Polytechnic</option>
-                <option>McMaster University</option>
-                <option>Mohawk College</option>
+                {/* Every campus the product names, read from uni/campuses.ts.
+                    This field used to hold its own copy of four names, so a home
+                    beside U of T, TMU, Waterloo, Sheridan, Laurier or U of T
+                    Mississauga could not say which campus it was near, however
+                    loudly the homepage named that campus. */}
+                {CAMPUSES.map((campus) => (
+                  <option key={campus.name}>{campus.name}</option>
+                ))}
               </select>
             </label>
             <label>

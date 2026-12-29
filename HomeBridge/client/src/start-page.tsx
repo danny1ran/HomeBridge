@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Check } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { photos } from "../../shared/demo";
+import { campusesWithoutAPlan, noPlanSentence } from "./uni/campuses";
 import { arrivalMonths, monthLabel, savePlanContext } from "./uni/plan-context";
 import { LEVELS, UNIVERSITIES, isLevel, isUniId } from "./uni/universities";
 import type { Level, UniId } from "./uni/types";
@@ -17,6 +18,10 @@ const hints = [
   "Residences differ by level, so we show the ones that take you.",
   "Choose the month you land. You can change it later.",
 ];
+// Campuses the product names but has no researched plan for. The first question
+// says so, instead of letting a Mohawk College student take the McMaster plan and
+// never learn it was not theirs.
+const otherCampuses = campusesWithoutAPlan();
 type Answers = { uni: UniId | null; level: Level | null; month: string | null };
 export function StartPage() {
   // A new plan starts blank, or from what the homepage picker already asked.
@@ -168,6 +173,17 @@ export function StartPage() {
                   option(m.label, m.year, answers.month === m.value, () => choose("month", m.value)),
                 )}
             </div>
+            {step === 0 && otherCampuses.length > 0 && (
+              <p className="start-privacy">
+                {/* The same string the homepage picker shows, from
+                    uni/campuses.ts, so a student reads one sentence and not two
+                    that drifted. */}
+                {noPlanSentence()}{" "}
+                <Link className="text-link" to="/map">
+                  See the homes on the map
+                </Link>
+              </p>
+            )}
           </div>
           <div className="start-actions">
             <button type="button" className="start-next start-back" onClick={back}>

@@ -34,6 +34,7 @@ import {
   useAuth,
 } from "./lib";
 import { BackToTop, PageMotion } from "./motion";
+import { NoticeBell } from "./notifications";
 import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
 
 export function Logo() {
@@ -146,6 +147,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
+            {session && <NoticeBell />}
             {session ? (
               <>
                 <Link className="login-link" to="/dashboard">
@@ -198,15 +200,35 @@ export function Layout({ children }: { children: ReactNode }) {
           <div>
             <h3>Explore</h3>
             <Link to="/map">Explore rentals</Link>
-            <Link to="/map?tab=saved">Saved homes</Link>
+            <Link to="/browse">All homes as a list</Link>
+            {/* "Saved homes" was one label on two routes: this
+                one, and /saved in DashboardNav and in the dashboard stat. A
+                signed-in student saw both words on one screen, pointing at two
+                pages drawing the same set (v7-pages.tsx reads savedIds, the
+                same ids /saved loads). The label moved and not the route,
+                because /saved is Protected role="student" and this link is in
+                a footer on every page, signed out included. /saved keeps the
+                bare name: it carries it on three surfaces to this one's two,
+                and coherent-names.test.ts already pins "/saved": "Saved homes"
+                as the browser tab. This names the view instead, which is the
+                footer's own pattern two lines up, where the same homes are
+                "Explore rentals" on the map and "All homes as a list", and it
+                borrows the header heart's word for the same route, so the two
+                surfaces pointing here now say the same thing. "Saved homes on
+                the map" was written first and measured at 375px: it wrapped,
+                taking the link from 28px to 45.19px and the Explore column
+                from 210.19px to 227.38px. This one is 28px, so the footer is
+                the height it was. */}
+            <Link to="/map?tab=saved">Saved on the map</Link>
             <Link to="/about">About RabbitNest</Link>
             <Link to="/safety">Rental safety guide</Link>
+            <Link to="/privacy">What RabbitNest shows about you</Link>
           </div>
           <div>
             <h3>RabbitNest</h3>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
-            <Link to="/bookings">My Appointment</Link>
+            <Link to="/bookings">Appointments</Link>
           </div>
 
         </div>
@@ -398,11 +420,62 @@ export function Empty({
 }
 export function DashboardNav() {
   const { profile } = useAuth();
+  /* ITEM 13, AND THE THING UNDER IT. Two rounds measured this strip
+     overflowing its box at 375px and left it, calling it pre-existing and
+     deliberate. Measured again on 28 December 2026 at 375px: 588px of links
+     inside 331px, so 257px of it is off-screen, and `overflow: auto` on
+     .dashboard-nav means it does scroll. That much is a missing affordance
+     and a matter of taste.
+
+     What is under it is not. On /profile the active link sits at x 496 to
+     610 while the strip's right edge is at 353, so the whole of it is 143px
+     past the edge: the page a person is looking at is highlighted in a nav
+     that never shows the highlight, and the strip opens on "Overview" as
+     though that were where they are. Nothing is wrong with the markup; the
+     box simply opens at scrollLeft 0 every time.
+
+     So the fix is to open it where the person is, not to draw a cue on the
+     owner's chrome: no gradient, no arrow, no stylesheet rule, nothing
+     proposed about the art direction. Scrolling the active link into the
+     middle also IS the cue, because the strip then visibly starts part-way
+     along. scrollLeft is set rather than scrollIntoView() called, because
+     scrollIntoView walks up and scrolls the page as well, and it is set with
+     no `behavior`, so a reduced-motion setting has nothing to suppress. */
+  const strip = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const nav = strip.current;
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    const active = nav.querySelector<HTMLAnchorElement>("a.active");
+    if (!active) return;
+    nav.scrollLeft = Math.max(
+      0,
+      active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2,
+    );
+  }, [pathname, profile?.role]);
   return (
-    <nav className="dashboard-nav" aria-label="Account navigation">
+    <nav
+      className="dashboard-nav"
+      aria-label="Account navigation"
+      ref={strip}
+    >
       <NavLink end to="/dashboard">
         Overview
       </NavLink>
+      {/* This nav carried the route's two names four lines
+          apart: the landlord branch said "Appointments" and the student
+          branch "My Appointment", for one route, one page and one component.
+          card-weight.test.ts already asserted /Appointments/ here and passed
+          on the landlord branch alone, so the student's word was pinned by
+          nothing. The word kept is the plural, because the identity sentence
+          in public-pages.tsx says "on your appointments page" and that
+          sentence is byte-identical on two surfaces with a test: the page has
+          to be called what the settled sentence calls it, not the reverse.
+          The branch is left standing and the order with it, because the two
+          sides differ in their other link and reordering a landlord's nav is
+          not a thing this round was sent to do. What stops the two words
+          drifting apart again is coherent-names.test.ts, which fails if the
+          singular comes back anywhere in client/src. */}
       {profile?.role === "landlord" ? (
         <>
           <NavLink to="/listings">My listings</NavLink>
@@ -410,10 +483,12 @@ export function DashboardNav() {
         </>
       ) : (
         <>
-          <NavLink to="/bookings">My Appointment</NavLink>
+          <NavLink to="/bookings">Appointments</NavLink>
           <NavLink to="/saved">Saved homes</NavLink>
         </>
       )}
+      <NavLink to="/notifications">Notifications</NavLink>
+      <NavLink to="/record">Your record</NavLink>
       <NavLink to="/profile">Profile settings</NavLink>
     </nav>
   );

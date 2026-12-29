@@ -19,7 +19,12 @@ test("API refuses unauthenticated mutations before touching database", async () 
   const address = server.address();
   assert.ok(address && typeof address !== "string");
   try {
-    for (const path of ["/api/bookings", "/api/properties", "/api/slots"]) {
+    for (const path of [
+      "/api/bookings",
+      "/api/properties",
+      "/api/slots",
+      "/api/notifications/read",
+    ]) {
       const response: Response = await fetch(
         `http://127.0.0.1:${address.port}${path}`,
         {
@@ -86,6 +91,8 @@ test("server strips forged owner IDs and rejects invalid data", () => {
     bathrooms: 1,
     amenities: [],
     available_from: "2027-01-01",
+    latitude: 44.3,
+    longitude: -78.32,
   });
   assert.ok(!("landlord_id" in p));
   assert.equal(
@@ -157,6 +164,8 @@ const fullListing = {
   bathrooms: "1",
   amenities: [],
   available_from: "2027-01-01",
+  latitude: "44.3",
+  longitude: "-78.32",
 };
 test("an edit sends only the fields that change and never revives a status", () => {
   const single = propertyPatchSchema.parse({ monthly_rent: "900" });
@@ -174,14 +183,23 @@ test("an edit sends only the fields that change and never revives a status", () 
   assert.equal(propertyPatchSchema.safeParse({ title: "Tiny" }).success, false);
 });
 
-test("listing edits can omit, set or clear a pin only as a pair", () => {
+// Changed on 28 December 2026, with the rule it tests. It used to accept
+// clearing the pin as a pair, because a pinless listing was a supported state.
+// It is not one any more: the map draws only pinned homes, so clearing the pin
+// retires the listing from the only surface most students use.
+test("a listing edit can set a pin or leave it alone, but not clear it", () => {
+  assert.deepEqual(
+    propertyPatchSchema.parse({ latitude: 43, longitude: -79 }),
+    {
+      latitude: 43,
+      longitude: -79,
+    },
+  );
+  // Saying nothing about the pin keeps the stored one.
+  assert.equal("latitude" in propertyPatchSchema.parse({ bedrooms: 2 }), false);
   for (const pin of [
-    { latitude: 43, longitude: -79 },
     { latitude: null, longitude: null },
-  ]) {
-    assert.deepEqual(propertyPatchSchema.parse(pin), pin);
-  }
-  for (const pin of [
+    { latitude: "", longitude: "" },
     { latitude: 43 },
     { longitude: null },
     { latitude: null, longitude: -79 },
@@ -189,3 +207,43 @@ test("listing edits can omit, set or clear a pin only as a pair", () => {
     assert.equal(propertyPatchSchema.safeParse(pin).success, false);
   }
 });
+
+test("notices are readable and markable, and nothing else is offered", async () => {
+  const app = createApp({
+    url: "https://example.supabase.co",
+    key: "test-public-key",
+    origins: ["http://localhost:5173"],
+  });
+  // Read the registered routes rather than call them: calling needs a real
+  // Supabase, and an unauthenticated call cannot tell a missing route from a
+  // refused one, because /api authenticates before it dispatches.
+  const routes = new Set<string>();
+  for (const layer of (app.router as unknown as { stack: Layer[] }).stack)
+    if (layer.route)
+      for (const method of Object.keys(layer.route.methods))
+        routes.add(`${method.toUpperCase()} ${layer.route.path}`);
+  assert.ok(
+    routes.has("GET /api/notifications"),
+    "a recipient can read theirs",
+  );
+  assert.ok(
+    routes.has("PATCH /api/notifications/:id/read"),
+    "a recipient can mark one read",
+  );
+  assert.ok(
+    routes.has("POST /api/notifications/read"),
+    "a recipient can clear the lot",
+  );
+  // No route writes or deletes a notice. The database grants neither, and the
+  // server must not look as though it might.
+  for (const route of routes)
+    assert.ok(
+      !/^(POST|PUT|DELETE) \/api\/notifications$/.test(route),
+      `${route} should not exist`,
+    );
+  assert.ok(
+    !routes.has("DELETE /api/notifications/:id"),
+    "a notice is a record, not a message a reader can destroy",
+  );
+});
+type Layer = { route?: { path: string; methods: Record<string, boolean> } };

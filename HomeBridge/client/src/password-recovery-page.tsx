@@ -1,6 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { authMessage, resetRequestIsThrottled } from "./auth-message";
 import { Loading, message, Notice, supabase, useAuth } from "./lib";
+
+/**
+ * The one answer every reset request gets, whether or not the address has an
+ * account and whether or not a link had just gone out. See
+ * `resetRequestIsThrottled`.
+ */
+const RESET_LINK_SENT =
+  "If an account exists for that email, you’ll receive a password reset link. Check your spam folder too, and give it a few minutes before asking again.";
 
 export function PasswordRecoveryPage({ reset = false }: { reset?: boolean }) {
   const { session, loading, recovering } = useAuth();
@@ -31,13 +40,11 @@ export function PasswordRecoveryPage({ reset = false }: { reset?: boolean }) {
           String(data.get("email")),
           { redirectTo: window.location.origin + "/reset-password" },
         );
-        if (error) throw error;
-        setSuccess(
-          "If an account exists for that email, you’ll receive a password reset link.",
-        );
+        if (error && !resetRequestIsThrottled(error)) throw error;
+        setSuccess(RESET_LINK_SENT);
       }
     } catch (error) {
-      setError(message(error));
+      setError(authMessage(error, reset ? "reset" : "forgot") ?? message(error));
     } finally {
       setBusy(false);
     }

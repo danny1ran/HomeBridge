@@ -5,14 +5,19 @@ import type { Property } from "../../shared/types";
 import { PropertyCard, PropertyImage } from "./components";
 import { money } from "./lib";
 import { PropertyMap } from "./lazy-property-map";
+import { campusLine } from "./uni/campuses";
 
-export const rentalMapAreas = [
-  { city: "Waterloo", campuses: "University of Waterloo · Wilfrid Laurier University", point: [43.465, -80.52] },
-  { city: "North York", campuses: "York University · Seneca Polytechnic", point: [43.766, -79.415] },
-  { city: "Toronto", campuses: "University of Toronto · Toronto Metropolitan University", point: [43.653, -79.383] },
-  { city: "Mississauga", campuses: "University of Toronto Mississauga · Sheridan College", point: [43.589, -79.644] },
-  { city: "Hamilton", campuses: "McMaster University · Mohawk College", point: [43.255, -79.871] },
-] satisfies { city: string; campuses: string; point: LatLngTuple }[];
+// The points are this file's own; the campus line comes from uni/campuses.ts so the
+// map, the homepage and the plan quiz name the same campuses.
+const areaPoints: { city: string; point: LatLngTuple }[] = [
+  { city: "Waterloo", point: [43.465, -80.52] },
+  { city: "North York", point: [43.766, -79.415] },
+  { city: "Toronto", point: [43.653, -79.383] },
+  { city: "Mississauga", point: [43.589, -79.644] },
+  { city: "Hamilton", point: [43.255, -79.871] },
+];
+export const rentalMapAreas: { city: string; campuses: string; point: LatLngTuple }[] =
+  areaPoints.map((area) => ({ ...area, campuses: campusLine(area.city) }));
 
 const areas = rentalMapAreas;
 

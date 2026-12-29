@@ -1,0 +1,20 @@
+{
+  "001_homebridge.sql": "ff13f11edf86691da648e07b1fe80f6736234abaadb9abce35ae628b29a84ef9",
+  "002_integrity.sql": "07008d7803e51b76a9d88934eec449a23db88f06430436fcc6d15e25f802e0ce",
+  "003_coordinates.sql": "5a066d5b0a2f8c73e3a6a67d9770f1149d3fcc7244f5a90971a98fa0d8faa4d1",
+  "004_booking_snapshot.sql": "c06097807e1ff61b35c2e0ca01b739d237ea6343f11f4982c2d7d348a08efb56",
+  "005_owner_ads.sql": "66f2410d36e51d18ed131d70eec11a4e13cc00fed04e3bdfb4268b7fc0191580",
+  "006_notifications.sql": "ab6b9293dd06d788bbbdf15f9d3e6192d44997f49bbf3f11fed1080155e813e9",
+  "007_pin_required.sql": "f6a7ed2c27d2dc3d79cbb8d77f92f395e21a8e8567ff8ae0118ff28bcb8e6a42",
+  "008_contact_retention.sql": "f2ff63a4970573e0dee25cddab4d79f2eef74d25ccc41c5593dbadd6e4359dd1",
+  "009_contact_window.sql": "ce303aa398347faf8230dcd23d372689851be7f4940529eee5061d93563e5286",
+  "010_landlord_identity.sql": "4b79bca544fbd668d7fe3765fb12dd251da337f4808f9b84e1aebca778fc0272",
+  "011_account_log.sql": "57656be0905e636f1c76a819d8720796cec376e59dfd7cf7b1bf7540a11975f7",
+  "012_safety_reports.sql": "8ff30d986b22b16ae5e32097380016b6ace35e0e1c1ac23c32a9fb08bedeed72",
+  "013_pseudonymise.sql": "4e520b4e2f156e4e3bdd5611e6afad87532ca615ba33b987764aeb3628b858ea",
+  "014_booking_messages.sql": "26b4672ef8f31985e7fa428b386ca6d93a4badcb22594e636c9119785195f755",
+  "015_one_rule_one_place.sql": "4b1d30f2e5137df6eb19036051589844e7b1c78c2df71b7d9d5184baee3ebafa",
+  "016_bucket_ceilings.sql": "9c102f611200258c52cc290beeb438c6c8bee7cd9b52a22ad22af9aa06167ac6",
+  "017_image_ceiling_atomic.sql": "ecb2aa0ef538186f29f9e7a0534c5f4299e10589409b64bee5648d99104ef83f",
+  "018_photograph_before_row.sql": "81de7c72390df492f91cd119142b504c3c69d078d1c34c8956a4c4e99eb09019"
+}

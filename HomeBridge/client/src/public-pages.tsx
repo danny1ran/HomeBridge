@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { demoProperties } from "../../shared/demo";
-import type { Property, Slot } from "../../shared/types";
+import type { ListingOwner, Property, Slot } from "../../shared/types";
 import { timezone as timezoneSchema } from "../../shared/validation";
 import {
   api,
@@ -32,6 +32,7 @@ import {
   Loading,
   message,
   money,
+  monthOnly,
   Notice,
   useAuth,
   useLoad,
@@ -49,6 +50,8 @@ import { EditorialHero, roomTypes } from "./v7-pages";
 import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
+import { mapLink } from "./listing-views";
+import { CAMPUSES } from "./uni/campuses";
 
 export function Home() {
   const { data } = useLoad(
@@ -91,7 +94,7 @@ export function Home() {
               ],
               [
                 "Can I cancel a viewing?",
-                "Yes. You can cancel an upcoming confirmed appointment from My Appointment. The slot becomes available for other students.",
+                "Yes. You can cancel an upcoming confirmed appointment from Appointments. The slot becomes available for other students.",
               ],
             ].map(([q, a]) => (
               <FaqItem key={q} question={q} answer={a} />
@@ -197,6 +200,9 @@ export function Browse() {
         <p className="subtitle">
           Explore student-friendly spaces, on your terms.
         </p>
+        <Link className="text-link" to={mapLink(params)}>
+          See these homes on the map <ArrowRight size={15} />
+        </Link>
         <button type="button" className="button secondary browse-filter-toggle" aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>Filters</button>
         <div className="browse-filter-motion" data-open={filtersOpen}><div className="motion-collapse-clip">
         <form id="browse-filters" key={key} className="filter-panel browse-filters" data-open={filtersOpen} onSubmit={filter}>
@@ -215,12 +221,14 @@ export function Browse() {
               defaultValue={params.get("university") || ""}
             >
               <option value="">All universities</option>
-              <option>York University</option>
-              <option>Seneca Polytechnic</option>
-              <option>McMaster University</option>
-              <option>Mohawk College</option>
-              {!configured && ["University of Toronto", "Toronto Metropolitan University", "University of Toronto Mississauga", "Sheridan College", "University of Waterloo", "Wilfrid Laurier University"].map((campus) => (
-                <option key={campus}>{campus}</option>
+              {/* Every campus the product names, read from uni/campuses.ts. This
+                  filter used to hold its own copy: four names always, and the
+                  other six only when Supabase was unconfigured, so the demo
+                  offered ten campuses and the real deployment four. A student
+                  looking for a home near Waterloo could filter for it in the
+                  preview and not on the product. */}
+              {CAMPUSES.map((campus) => (
+                <option key={campus.name}>{campus.name}</option>
               ))}
             </select>
           </label>
@@ -410,6 +418,16 @@ function PropertyDetailPage({
     [confirm, setConfirm] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  /* The same measured fault as the cancellation step on the appointments page:
+     pressing Enter on "Book a viewing" unmounted the focused button,
+     document.activeElement became <body>, and nothing announced that a
+     confirmation had replaced it. tabIndex -1 on the heading is not selected
+     by the focus-visible rules in styles.css, so no ring is drawn and no
+     stylesheet changes. */
+  const confirmHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (confirm) confirmHeading.current?.focus();
+  }, [confirm]);
   const {
     data: p,
     error: loadError,
@@ -419,6 +437,20 @@ function PropertyDetailPage({
       configured
         ? api<Property>(`/properties/${id}`)
         : Promise.resolve(demoProperties.find((p) => p.id === id) || null),
+    [id],
+  );
+  // The owner's public tier. Deliberately not allowed to fail the page: a
+  // reader whose database predates 009 gets the listing without it rather than
+  // an error where the home should be, which is the same choice 004's
+  // current_title and 008's withdrawal reason made. `error` is read and
+  // discarded on purpose; there is nothing useful to say to a reader about a
+  // projection they did not ask for, and nowhere in this product to log it,
+  // which is its own standing absence.
+  const { data: owner } = useLoad(
+    () =>
+      configured
+        ? api<ListingOwner>(`/properties/${id}/owner`).catch(() => null)
+        : Promise.resolve(null),
     [id],
   );
   const {
@@ -568,10 +600,56 @@ function PropertyDetailPage({
                 </span>
                 <div>
                   <p className="eyebrow">KNOW WHO YOU RENT FROM</p>
-                  <h3 id="owner-ratings-title">Owner ratings</h3>
+                  {/* "Owner ratings" was Danny's heading and it named something
+                      this product does not have: there is no review system, no
+                      rating of any kind is stored, and nobody is verified. What
+                      sits under it is a first name, the month the account was
+                      made and a count of live listings. A student reading
+                      "Owner ratings" on a page that then says RabbitNest has
+                      checked nothing is being promised reputation data that
+                      does not exist, which is the one thing a page about a
+                      stranger must not do. The new heading says exactly what
+                      the three rows are: facts RabbitNest holds, not judgements
+                      anyone has made. His eyebrow above is left alone and is
+                      reported instead: it promises more than three rows can
+                      keep, but it is a claim about the page's purpose rather
+                      than a label on data, and one copy change at a time. */}
+                  <h3 id="owner-ratings-title">
+                    What RabbitNest knows about this owner
+                  </h3>
                 </div>
               </div>
-              <p className="owner-review-note">No reviews yet. Check the listing and ask the landlord questions before you commit.</p>
+              {/* The eyebrow above has promised this since the listing page was
+                  written and the page has never kept the promise: until now
+                  there was nothing on it about the owner at all. This is the
+                  public tier, so no surname and no email. The three rows use
+                  the .owner-rating-categories styles that were already in
+                  styles.css and had no markup using them; nothing here is a new
+                  colour, a new variable or a new shape. */}
+              {owner && (
+                <dl className="owner-rating-categories">
+                  <div>
+                    <dt>Listed by</dt>
+                    <dd>{owner.given_name || "No name given"}</dd>
+                  </div>
+                  <div>
+                    <dt>On RabbitNest since</dt>
+                    <dd>{monthOnly(owner.member_since)}</dd>
+                  </div>
+                  <div>
+                    <dt>Homes listed now</dt>
+                    <dd>
+                      {owner.active_listings}{" "}
+                      {owner.active_listings === 1 ? "listing" : "listings"}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              <p className="owner-review-note">
+                {owner
+                  ? "RabbitNest has not checked that this is who they say they are: nobody here verifies an owner's identity, and this page will not pretend otherwise. Book a viewing and you will see their full name and email address on your appointments page, for as long as the viewing stands and 30 days after it ends. They see yours on the same terms."
+                  : "No reviews yet. Check the listing and ask the owner questions before you commit."}
+              </p>
               <Link className="text-link" to="/safety">
                 What to check before renting <ArrowUpRight size={14} />
               </Link>
@@ -640,13 +718,38 @@ function PropertyDetailPage({
             {configured &&
               (confirm ? (
                 <div className="confirmation">
-                  <h4>Confirm your viewing?</h4>
+                  <h4 ref={confirmHeading} tabIndex={-1}>
+                    Confirm your viewing?
+                  </h4>
                   <p>
                     {dateTime(
                       slots!.find((s) => s.id === selected)!.start_time,
                       tz,
                     )}{" "}
                     · {viewing}
+                  </p>
+                  {/* The moment the exchange of names becomes true is this
+                      button, and until now nothing said so here. The product
+                      said it on /privacy, which somebody has to go and find,
+                      and in a 55-word paragraph further up this page which is
+                      about the owner rather than about her. The round that
+                      built the mutual disclosure chose the harm knowingly and
+                      called the exposure bounded; a bound nobody is told about
+                      is not a bound anyone can act on.
+
+                      Nothing here grants anything. 009 already decides who
+                      reads what, and this sentence is read off the same two
+                      clauses: the window opens at the booking and closes 30
+                      days after the slot's end, or at once if either of them
+                      cancels. `.muted` works inside `.confirmation`, which
+                      sets only a size, so the quieter tier costs no new rule:
+                      it is the no-op in `.appointment-card` that was the
+                      exception, not the rule. */}
+                  <p className="muted">
+                    Confirming shows the owner your full name and email
+                    address, and shows you theirs. RabbitNest shows both until
+                    30 days after the viewing ends, and stops sooner if either
+                    of you cancels.
                   </p>
                   <button
                     className="button full"
@@ -693,7 +796,7 @@ export function About() {
   return (
     <div className="v7-page v7-about">
       <EditorialHero label="About RabbitNest" title="Find your student rental before you arrive.">
-        <p>Compare homes near Ontario campuses, meet the landlord, and choose a viewing time in your own time zone.</p>
+        Compare homes near Ontario campuses, meet the landlord, and choose a viewing time in your own time zone.
       </EditorialHero>
       <div className="v7-editorial-content">
         <section className="v7-about-story" aria-labelledby="about-purpose">
@@ -839,6 +942,22 @@ export function Safety() {
               University of Toronto: Rental scam guidance <ArrowUpRight size={17} />
             </a>
           </div>
+          {/* The third way in to the one honest thing this product can offer
+              somebody it has already sent to a stranger's address: a note
+              written at the time, kept for its author and read by nobody. The
+              link says what it leads to rather than "Report a problem", which
+              would imply a recipient. The page itself says, above the box, that
+              nothing is sent and no reply comes. */}
+          <p>
+            <Link className="text-link" to="/report">
+              Write down what happened at a viewing <ArrowRight size={16} />
+            </Link>
+          </p>
+          <p className="muted">
+            Nobody at RabbitNest reads what you write there and nothing is sent
+            anywhere. It is your own note, with the time on it, that only you
+            can read.
+          </p>
           <p className="muted">
             Guide reviewed November 2026. Check official sources for changes.
           </p>
