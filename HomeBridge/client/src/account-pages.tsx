@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { authMessage } from "./auth-message";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -76,7 +77,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         navigate(safeNext);
       }
     } catch (e) {
-      setError(message(e));
+      setError(authMessage(e, register ? "register" : "login") ?? message(e));
     } finally {
       setBusy(false);
     }
