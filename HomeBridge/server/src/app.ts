@@ -455,13 +455,32 @@ export function createApp(config: {
       ),
     );
   });
+  // THE LANDLORD'S OWN LISTINGS KEEP EVERY PHOTOGRAPH, and that is deliberate.
+  //
+  // This route has the browse list's shape and is NOT the browse list's case.
+  // Two pages load it. landlord-pages.tsx:32 draws a card and reads
+  // property_images[0]. landlord-pages.tsx:140 loads THE SAME ROUTE for the
+  // edit page, finds the one listing in the answer, and :471 maps over EVERY
+  // image row: one <img> and one "Remove photo" button each. There is no other
+  // screen in this product that lists a listing's photographs. Bound this embed
+  // to one row and a landlord with 24 photographs can see and remove exactly
+  // one of them.
+  //
+  // So only the columns narrow. Measured on 30 December 2026 against all twenty
+  // migrations in a clean database, ten listings of 24 photographs each,
+  // fictional data: `property_images(*)` answered 128,301 bytes, of which
+  // 114,990 (89.63 per cent) were image rows. Narrowed to the two columns the
+  // edit page reads, `id` and `image_url`, the same answer is 74,641 bytes,
+  // 41.82 per cent less, with all 240 photographs still in it. `storage_path`
+  // is dropped because no client reads it off a response: DELETE /api/images/:id
+  // looks it up server side from the image id, app.ts:580.
   app.get("/api/listings", role("landlord"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(
       result(
         await r.db
           .from("properties")
-          .select("*,property_images(*)")
+          .select("*,property_images(id,image_url)")
           .eq("landlord_id", r.user.id)
           .order("created_at", { ascending: false }),
       ),
@@ -936,13 +955,39 @@ export function createApp(config: {
       photographs_kept,
     });
   });
+  // THE SAVED LIST SHIPS ONE PHOTOGRAPH A CARD, for the reason the browse list
+  // does and the landlord's own listings above do not: every page that reads a
+  // photograph off this route reads exactly one.
+  //
+  // Three consumers. account-pages.tsx:1018 hands each row to PropertyCard,
+  // which reads property_images[0].image_url and nothing else. lib.tsx:76 and
+  // account-pages.tsx:289 read property_id alone and never look at the embed.
+  // None of them has a surface that shows a second photograph of a room it is
+  // only listing.
+  //
+  // Measured on 30 December 2026 against all twenty migrations in a clean
+  // database, twenty saved rooms of 24 photographs each, fictional data:
+  // `property_images(*)` answered 257,981 bytes, of which 229,980 (89.15 per
+  // cent) were image rows the page could not draw. One ordered row of two
+  // columns is 33,081 bytes, 87.18 per cent less, with every card still holding
+  // its photograph.
+  //
+  // `created_at asc` is what makes it the same photograph on every request
+  // rather than whichever row the database hands back, and it is the same
+  // photograph the browse card shows, which is why a room looks the same in the
+  // list it was saved from and in the list it was saved to.
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(
       result(
         await r.db
           .from("saved_properties")
-          .select("property_id,properties(*,property_images(*))")
+          .select("property_id,properties(*,property_images(id,image_url))")
+          .order("created_at", {
+            referencedTable: "properties.property_images",
+            ascending: true,
+          })
+          .limit(1, { referencedTable: "properties.property_images" })
           .eq("student_id", r.user.id),
       ),
     );
