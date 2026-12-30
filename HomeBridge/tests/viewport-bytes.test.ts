@@ -277,23 +277,115 @@ test("A. a browse page commits a device to ONE PAGE of covers, not to the catalo
 });
 
 // -----------------------------------------------------------------------------
-test("B. a listing page commits a device to EVERY photograph of the room, twice over in elements", async (t) => {
+// RN-SLIDES REPLACED THE B THAT WAS HERE, AND SAYS SO RATHER THAN QUIETLY
+// EDITING IT.
+//
+// RN-VIEWPORT's B asserted that the gallery draws exactly 48 image elements
+// over exactly 24 distinct URLs. Its own section 5.1 says, at length, that a
+// guard written as an equality forbids the fix it half-guards, and takes one
+// such assertion back out of this very file. The assertion two lines above the
+// one it fixed was the same fault: equality on the element count. It went red
+// on the first correct change anybody made to the gallery, which is the change
+// the next brief was written to ask for.
+//
+// WHAT CHANGED IN THE PRODUCT. A carousel shows one photograph at a time and a
+// strip shows a handful, so the document now carries an image element for the
+// photograph on screen, the one either side of it, and the thumbnails near the
+// strip's own scroll position. Measured in Chromium against the served build,
+// a listing page at the 24-photograph ceiling:
+//
+//                        before            after
+//   phone  390x844   21 of 24 at rest   11 of 24 at rest
+//   desktop 1280x900 24 of 24 at rest   19 of 24 at rest
+//
+// WHAT THIS FILE CAN AND CANNOT SEE. jsdom has no layout, so the strip's own
+// width is zero here and the layout effect that widens the window to what is
+// near cannot run. What is asserted below is therefore the FIRST-RENDER set,
+// which is the floor the browser starts from, plus the two facts that decide
+// whether the saving costs a student anything: the photograph under their eye
+// is never missing, and the photograph one press away is already in the
+// document. The browser's own figure is measured outside this suite, in
+// make-it-work/slides-evidence/, and is guarded by nothing in it.
+//
+// WRITTEN AS CEILINGS. Every bound below is <=, so a narrower window, a
+// smaller stored asset or a resized URL passes it, and only putting the
+// photographs back fails it. Probes P1 and P2 in ROUND-SLIDES.md are the proof
+// that it permits a correct change, which is the check RN-VIEWPORT published
+// and then did not apply to this assertion.
+// -----------------------------------------------------------------------------
+test("B. a listing page commits a device to the photographs a student can reach, not to the folder", async (t) => {
   const room = listing(1, IMAGES_PER_LISTING);
+  const React = await import("react");
   const view = await render(h(gallery.PropertyGallery, { property: room }));
   const p = photographs(view.root);
 
-  await t.test("every photograph is rendered twice and fetched once", () => {
+  const slides = () => Array.from(view.root.querySelectorAll(".gallery-slide"));
+  const thumbs = () =>
+    Array.from(view.root.querySelectorAll(".gallery-thumbnails button"));
+  const onScreen = () =>
+    slides().find((s) => s.getAttribute("aria-hidden") !== "true") ?? null;
+  const chosen = () =>
+    thumbs().find((b) => b.getAttribute("aria-pressed") === "true") ?? null;
+  const press = async (selector: string) => {
+    await React.act(async () => {
+      view.root.querySelector<HTMLElement>(selector)!.click();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  };
+
+  await t.test("the strip still shows every photograph, in order, in its own place", () => {
+    /* The saving must not be bought out of the strip's shape. Twenty-four
+       buttons, labelled one to twenty-four, exactly one of them pressed: the
+       same strip, scrolling the same distance, with the same thumbnail under
+       the same finger. Only what is INSIDE a button that is scrolled far out
+       of sight is deferred. */
     assert.equal(
-      p.elements,
-      IMAGES_PER_LISTING * 2,
-      `the gallery drew ${p.elements} image elements for ${IMAGES_PER_LISTING} photographs; ` +
-        `${IMAGES_PER_LISTING} slides and ${IMAGES_PER_LISTING} thumbnails is ${IMAGES_PER_LISTING * 2}`,
+      thumbs().length,
+      IMAGES_PER_LISTING,
+      `the strip drew ${thumbs().length} thumbnails for ${IMAGES_PER_LISTING} photographs; ` +
+        `a student scrolls past all ${IMAGES_PER_LISTING} of them and picks by position`,
+    );
+    assert.deepEqual(
+      thumbs().map((b) => b.getAttribute("aria-label")),
+      Array.from({ length: IMAGES_PER_LISTING }, (_, i) => `View photo ${i + 1}`),
+      "the strip's thumbnails are labelled in order, one per photograph",
     );
     assert.equal(
-      p.distinctUrls,
+      thumbs().filter((b) => b.getAttribute("aria-pressed") === "true").length,
+      1,
+      "exactly one thumbnail is the chosen one",
+    );
+    assert.equal(
+      slides().length,
       IMAGES_PER_LISTING,
-      `${p.elements} elements over ${p.distinctUrls} distinct URLs. The strip does not ` +
-        `double the bytes; it doubles the elements that can trigger the same fetches.`,
+      `the track holds ${slides().length} slide positions for ${IMAGES_PER_LISTING} photographs. ` +
+        `The track is translated by index x 100% of its own width, so every slide ` +
+        `position is part of that arithmetic and removing one moves the photograph ` +
+        `a student is looking at.`,
+    );
+  });
+
+  await t.test("but it does NOT hand the browser the whole folder before anything is touched", () => {
+    assert.ok(
+      p.photographElements <= IMAGES_PER_LISTING,
+      `the gallery put ${p.photographElements} photograph elements in the document at ` +
+        `first render. A carousel shows one photograph at a time and a strip shows a ` +
+        `handful: ${IMAGES_PER_LISTING * 2} elements for ${IMAGES_PER_LISTING} photographs ` +
+        `is what made a 390x844 phone fetch 21 of them before a finger moved.`,
+    );
+    assert.ok(
+      p.distinctUrls * 2 <= IMAGES_PER_LISTING,
+      `${p.distinctUrls} of ${IMAGES_PER_LISTING} distinct photograph URLs are in the ` +
+        `document at first render, which is more than half the room's folder. ` +
+        `At ${PHOTO_BYTES.toLocaleString()} bytes a photograph that is ` +
+        `${(p.distinctUrls * PHOTO_BYTES).toLocaleString()} bytes offered to the browser ` +
+        `before a student has decided they want the room.`,
+    );
+    t.diagnostic(
+      `first render: ${p.photographElements} photograph elements over ` +
+        `${p.distinctUrls} distinct URLs, of a ${IMAGES_PER_LISTING}-photograph room. ` +
+        `jsdom has no layout, so the strip's own window cannot widen here; measured ` +
+        `in Chromium the page fetches 11 of ${IMAGES_PER_LISTING} on a phone and 19 on a desktop.`,
     );
   });
 
@@ -302,9 +394,7 @@ test("B. a listing page commits a device to EVERY photograph of the room, twice 
       p.notLazy.length,
       1,
       `${p.notLazy.length} of ${p.photographElements} photograph elements are not ` +
-        `loading="lazy". One eager first slide is the design; the other ` +
-        `${IMAGES_PER_LISTING * 2 - 1} are the only thing standing between a phone and ` +
-        `${(IMAGES_PER_LISTING * CEILING_BYTES).toLocaleString()} bytes.`,
+        `loading="lazy". One eager first slide is the design.`,
     );
     assert.equal(
       p.notLazy[0].getAttribute("fetchpriority"),
@@ -313,16 +403,50 @@ test("B. a listing page commits a device to EVERY photograph of the room, twice 
     );
   });
 
+  await t.test("the photograph under a student's eye is never missing, at any position", async () => {
+    /* The whole risk of the saving, asserted rather than assumed. Walk the
+       carousel the way the arrow does, all the way round, and at every stop
+       the slide that is showing and the thumbnail that is chosen must both
+       carry an image. A window that forgets the current index shows a student
+       an empty box. */
+    for (let step = 0; step < IMAGES_PER_LISTING; step++) {
+      const showing = onScreen();
+      assert.ok(showing, `no slide is showing at step ${step}`);
+      assert.ok(
+        showing!.querySelector("img"),
+        `at photograph ${step + 1} of ${IMAGES_PER_LISTING} the slide on screen holds no ` +
+          `image element at all. A carousel that drops the photograph it is showing has ` +
+          `saved bytes by not showing the product.`,
+      );
+      const pressed = chosen();
+      assert.ok(
+        pressed && pressed.querySelector("img"),
+        `at photograph ${step + 1} the chosen thumbnail is an empty tile`,
+      );
+      await press(".gallery-next");
+    }
+  });
+
+  await t.test("and the photograph one press away is already in the document, so moving is not a wait", async () => {
+    const at = thumbs().findIndex((b) => b.getAttribute("aria-pressed") === "true");
+    for (const direction of [1, -1]) {
+      const neighbour = (at + direction + IMAGES_PER_LISTING) % IMAGES_PER_LISTING;
+      assert.ok(
+        slides()[neighbour]?.querySelector("img"),
+        `the slide ${direction > 0 ? "after" : "before"} the one showing carries no image. ` +
+          `It is one press, one arrow key or one swipe away, and a student who presses ` +
+          `would watch it load. Keeping the immediate neighbours mounted is the whole ` +
+          `reason this is a saving and not a stutter.`,
+      );
+    }
+  });
+
   await t.test("and the page's photograph bill is at most the room's whole folder", () => {
-    /* A CEILING, NOT AN EQUALITY, AND DELIBERATELY SO. The obvious assertion
-       here is that every URL is the original - today none of them carries a
-       width, a quality or a transform parameter, counted below. Written as a
-       prohibition it would fail the day somebody ships the resized asset
-       RN-MONEY priced and RN-BYTES2 costed out, which is the exact fault
-       RN-LISTEN found in our own suite: a guard that forbids fixing the bug it
-       half-guards. So the count is reported and the bytes are bounded. A
-       smaller asset lowers this and passes. A third copy of every photograph
-       raises it and fails. */
+    /* A CEILING, NOT AN EQUALITY, AND DELIBERATELY SO. Inherited from
+       RN-VIEWPORT, which is right about this: written as a prohibition it
+       would fail the day somebody ships the resized asset RN-MONEY priced and
+       RN-BYTES2 costed out. A smaller asset lowers this and passes. A third
+       copy of every photograph raises it and fails. */
     const sized = p.urls.filter((u) =>
       /[?&](width|w|height|h|resize|quality|q|format|render|transform)=/.test(u),
     ).length;
@@ -336,9 +460,7 @@ test("B. a listing page commits a device to EVERY photograph of the room, twice 
         `${PHOTO_BYTES.toLocaleString()} a photograph, above the ` +
         `${(IMAGES_PER_LISTING * PHOTO_BYTES).toLocaleString()} a room's whole folder ` +
         `costs. At the bucket ceiling this product enforces that folder is ` +
-        `${(IMAGES_PER_LISTING * CEILING_BYTES).toLocaleString()} bytes. Chromium was ` +
-        `measured fetching 21 of ${IMAGES_PER_LISTING} on a 390x844 phone before any ` +
-        `scrolling and all ${IMAGES_PER_LISTING} on a 1280x900 desktop.`,
+        `${(IMAGES_PER_LISTING * CEILING_BYTES).toLocaleString()} bytes.`,
     );
   });
 
