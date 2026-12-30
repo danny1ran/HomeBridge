@@ -454,6 +454,30 @@ function PropertyDetailPage({
      it already carries tabIndex -1 for the "Book a viewing" anchor. Neither
      landing point is selected by the focus-visible rules in styles.css, so no
      ring is drawn and no stylesheet changes. */
+  /* WHICH KIND OF VISIT THE PANEL OPENS ON, and why this is not cosmetic.
+     Measured on the served production build at 390px, signed in, on a
+     fictional room whose landlord had published three in-person times and no
+     virtual ones: the panel opened on Virtual, printed "No virtual viewings
+     available right now. Please check back.", and left "Book a viewing"
+     disabled. Three real times sat behind an unlabelled tap. A student reading
+     that sentence has been told this room cannot be seen, which is false, and
+     the panel is the only route in this product to its landlord: no booking,
+     no thread, no contact.
+
+     `audit-usability.md` already named the shape of it, that nothing tells the
+     student whether the other kind has times, and treated it as the state of a
+     listing with no times at all. The case that breaks the promise is the
+     other one, a listing that does have times, and nobody had run it.
+
+     So the panel opens on a kind of visit the room actually offers. It moves
+     ONCE and only while nobody has chosen: `chose` is true from the first
+     render if the map carried a `viewing` preference, and is set the moment
+     the segmented control is pressed, so a student who deliberately looks at
+     Virtual on a room with none is left there reading the true sentence. A
+     room with both kinds still opens on Virtual, exactly as before, and a room
+     with neither is untouched. No colour, font, spacing or component changes:
+     this sets the same state the two buttons already set. */
+  const chose = useRef(Boolean(requestedViewing));
   const confirmHeading = useRef<HTMLHeadingElement>(null);
   const bookButton = useRef<HTMLButtonElement>(null);
   const wasConfirming = useRef(false);
@@ -514,6 +538,21 @@ function PropertyDetailPage({
     setViewing(still.viewing_type);
     setSelected(still.id);
   }, [requestedSlot, slots]);
+  /* The slot token above still wins, because it is declared first and so runs
+     first in the same commit, and because it names a time and not merely a
+     kind. This deliberately does NOT skip when a token is present: a token
+     naming a time somebody else took while the student was signing in cannot
+     be restored, and measured on the served build that student landed back on
+     Virtual reading "No virtual viewings available right now" on a room with
+     two in-person times. That is the same fault in the one corner the first
+     version of this effect left standing, and the mutation battery in
+     journey-evidence/mutations.json is what found it. */
+  useEffect(() => {
+    if (!slots || chose.current) return;
+    if (slots.some((s) => s.viewing_type === viewing)) return;
+    const other = slots.find((s) => s.viewing_type !== viewing);
+    if (other) setViewing(other.viewing_type);
+  }, [slots, viewing]);
   useEffect(() => {
     if (!p || p.id !== id) return;
     document.title = `${p.title} · RabbitNest`;
@@ -734,6 +773,7 @@ function PropertyDetailPage({
                   aria-pressed={viewing === t}
                   className={viewing === t ? "active" : ""}
                   onClick={() => {
+                    chose.current = true;
                     setViewing(t);
                     setSelected("");
                     setConfirm(false);
