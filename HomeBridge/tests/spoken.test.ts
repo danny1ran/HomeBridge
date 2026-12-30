@@ -359,10 +359,20 @@ describe("C. a confirmation that is dismissed gives focus back", () => {
       path.join(clientSrc, "public-pages.tsx"),
       "utf8",
     );
+    /* REPAIRED BY RN-PINS, 30 December 2026. This assertion used to write the
+       ref variable's NAME into the pattern. Measured: renaming
+       `confirmHeading` to `headingRef`, which leaves the rendered markup and
+       the focus move byte-for-byte identical, turned this test red (probe
+       B-P1 in ROUND-PINS.md). The fact is that SOMETHING is focused when the
+       confirmation opens and that the something is a ref on an element, so
+       the name is read out of the source instead of written into the test. */
+    const focused =
+      /if \(confirm\) ([A-Za-z_$][\w$]*)\.current\?\.focus\(\);/.exec(source);
+    assert.ok(focused, "the confirmation no longer takes focus when it opens");
     assert.match(
       source,
-      /if \(confirm\) confirmHeading\.current\?\.focus\(\);/,
-      "the confirmation no longer takes focus when it opens",
+      new RegExp(`const ${focused![1]} = useRef<HTML\\w+Element>\\(null\\)`),
+      "what the confirmation focuses is not a ref on an element",
     );
     assert.match(
       source,
