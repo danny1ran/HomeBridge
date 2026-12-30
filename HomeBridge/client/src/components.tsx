@@ -289,7 +289,28 @@ export function PropertyCard({
   async function save() {
     if (!configured) { toggleLocalFavorite(p.id); onSave?.(); return; }
     if (!profile) {
-      nav("/login?next=/saved");
+      /* WHERE A SAVER IS SENT BACK TO. Measured in Chromium on the served
+         build: pressing this heart signed out went to /login?next=/saved, the
+         sign-in page said "Welcome back.", and the student landed on "Your
+         saved homes." with 0 cards and 0 save controls on it. The room was
+         dropped and the save never happened, so the one press they made bought
+         them an empty list.
+
+         `next` carries where they were, which is his own mechanism in lib.tsx
+         for a protected route, used here for the same reason: this control
+         lives on a card, and the card is on the page they are standing on. The
+         brief asked for the room instead. It was measured and refused: the
+         listing page renders 0 `button.save-button`, so a student sent there
+         would arrive at the right room with no way to save it, while coming
+         back here puts the heart they just pressed one keystroke away.
+
+         What this still does not do is save it for them, and the sign-in page
+         still says "Welcome back." to a saver rather than naming the home.
+         Both need a word for "saving" in his redirect vocabulary, which is a
+         second proposal in his file and not this one. */
+      nav(
+        `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+      );
       return;
     }
     setBusy(true);

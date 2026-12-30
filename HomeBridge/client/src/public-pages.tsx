@@ -390,23 +390,43 @@ export function Browse() {
   );
 }
 export function PropertyDetails() {
-  const { hash, state } = useLocation();
+  const { hash, search, state } = useLocation();
   const mapReturnTo = typeof state?.mapReturnTo === "string" && (/^\/map(?:\?|$)/.test(state.mapReturnTo) || housingUni(state.mapReturnTo))
     ? state.mapReturnTo
     : "/map";
   const { id } = useParams();
-  return <PropertyDetailPage key={id} id={id} hash={hash} mapReturnTo={mapReturnTo} />;
+  return <PropertyDetailPage key={id} id={id} hash={hash} search={search} mapReturnTo={mapReturnTo} />;
 }
 
 function PropertyDetailPage({
   id,
   hash,
+  search,
   mapReturnTo,
 }: {
   id: string | undefined;
   hash: string;
+  search: string;
   mapReturnTo: string;
 }) {
+  /* THE CHOICE, AND NOT ONLY THE ROOM. Measured in Chromium against the served
+     production build: a student chose "Jan 12, 2027, 11:47 p.m. EST", pressed
+     "Book a viewing", signed in, came back to #viewing-times with the panel
+     focused, and `.slots button[aria-pressed="true"]` was null. The room was
+     remembered and the choice was not, so the one decision the student had
+     already made was the one thing the round trip threw away.
+
+     This is the same mechanism and not a new one: `next` is the owner's
+     redirect, 8 November, and RN-LOST added the fragment to it on 29 December.
+     This adds one more token beside that fragment and reads it back here. No
+     store, no storage, no context: the chosen time lives in the URL the
+     product already builds, which is why it survives a reload and why signing
+     in on a second tab cannot inherit it.
+
+     It is applied only if `available_slots` still offers that id, so a slot
+     somebody else took while the student was signing in is simply not
+     selected and the page says what it always said about a time that is gone. */
+  const requestedSlot = new URLSearchParams(search).get("slot") ?? "";
   const preferences = new URLSearchParams(mapReturnTo.split("?")[1]);
   const preferredTimezone = timezoneSchema.safeParse(preferences.get("timezone"));
   const requestedViewing = preferences.get("viewing");
@@ -484,6 +504,16 @@ function PropertyDetailPage({
       configured ? api<Slot[]>(`/properties/${id}/slots`) : Promise.resolve([]),
     [id],
   );
+  // The other half of the token above: the choice is restored only when the
+  // database still offers it, and the viewing kind is moved to match, because
+  // a time the student cannot see selected is worse than no selection at all.
+  useEffect(() => {
+    if (!requestedSlot || !slots) return;
+    const still = slots.find((s) => s.id === requestedSlot);
+    if (!still) return;
+    setViewing(still.viewing_type);
+    setSelected(still.id);
+  }, [requestedSlot, slots]);
   useEffect(() => {
     if (!p || p.id !== id) return;
     document.title = `${p.title} · RabbitNest`;
@@ -676,12 +706,26 @@ function PropertyDetailPage({
               </Link>
             </section>
           </article>
-          <aside className="booking-panel" id="viewing-times" tabIndex={-1}>
+          {/* THE LANDING POINT, NAMED. This aside is where the product puts a
+              reader twice: when they come back from signing in, and when
+              somebody else takes the slot and the confirmation closes. Measured
+              in Chromium both times, its own node in the accessibility tree was
+              `role=complementary` with `name=""`, so a reader arriving here is
+              told the role and nothing else. The heading it already carries is
+              the name, pointed at rather than repeated. Attribute only: `grep
+              '\[aria-labelledby' client/src/*.css` finds no rule and the h3 is
+              styled by `.booking-panel h3`, which an id does not touch. */}
+          <aside
+            className="booking-panel"
+            id="viewing-times"
+            tabIndex={-1}
+            aria-labelledby="viewing-times-title"
+          >
             <div className="price">
               <strong>{money(p.monthly_rent)}</strong>
               <span> CAD / month</span>
             </div>
-            <h3>Come take a look.</h3>
+            <h3 id="viewing-times-title">Come take a look.</h3>
             <p>Choose how you’d like to visit.</p>
             <div className="segmented">
               {["virtual", "in-person"].map((t) => (
@@ -804,7 +848,9 @@ function PropertyDetailPage({
                            again. The page already focuses #viewing-times when
                            it is asked to, so asking is the whole fix. */
                         nav(
-                          `/login?next=${encodeURIComponent(`/properties/${id}#viewing-times`)}`,
+                          `/login?next=${encodeURIComponent(
+                            `/properties/${id}?slot=${selected}#viewing-times`,
+                          )}`,
                         )
                   }
                 >

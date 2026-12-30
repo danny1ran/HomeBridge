@@ -195,10 +195,22 @@ describe("B. the redirect carries the place in the room, not only the room", () 
      drop: the anchor inside the next value. Without it a student who signs in
      lands at the top of the page and has to find the times again. */
   test("Book a viewing asks to come back to #viewing-times", () => {
+    // Pinned as the two tokens rather than as the whole template string. The
+    // original spelled the template out, so RN-FOCUS's extra `?slot=` token,
+    // which is more of what this test exists to protect and not less, turned
+    // the guard red. Same remedy as RN-LISTEN's and RN-LOST's own repaired
+    // pins: the fact, not the spelling.
     const source = read("public-pages.tsx");
+    const redirect = /\/login\?next=\$\{encodeURIComponent\(\s*`([^`]*)`/.exec(source);
+    assert.ok(redirect, "the signed-out Book a viewing redirect is gone entirely");
     assert.match(
-      source,
-      /\/login\?next=\$\{encodeURIComponent\(`\/properties\/\$\{id\}#viewing-times`\)\}/,
+      redirect[1],
+      /^\/properties\/\$\{id\}/,
+      "the redirect no longer carries the room",
+    );
+    assert.match(
+      redirect[1],
+      /#viewing-times$/,
       "the signed-out Book a viewing redirect no longer carries the anchor," +
         " so signing in returns to the top of the room instead of to the" +
         " viewing times",

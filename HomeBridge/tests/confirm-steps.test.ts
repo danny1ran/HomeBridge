@@ -120,10 +120,24 @@ test("the fix borrows nothing new from the stylesheet", async (t) => {
   await t.test(
     "the -1 focus target is a pattern already in the product",
     async () => {
+      // Pinned as the three facts rather than as one exact line. The original
+      // matched the whole opening tag, so RN-FOCUS's attribute-only
+      // aria-labelledby, which does not touch the focus target at all, turned
+      // this guard red. That is the third round running to find one of our own
+      // source pins forbidding a change to the line it guards, and the remedy
+      // is the same one: pin what must be true, not how it is spelled.
       const page = uncommented(await src("public-pages.tsx"));
+      const aside = page.slice(
+        page.indexOf('<aside\n            className="booking-panel"') >= 0
+          ? page.indexOf('<aside\n            className="booking-panel"')
+          : page.indexOf('<aside className="booking-panel"'),
+      );
+      const tag = aside.slice(0, aside.indexOf(">") + 1);
+      assert.match(tag, /className="booking-panel"/);
+      assert.match(tag, /id="viewing-times"/);
       assert.match(
-        page,
-        /<aside className="booking-panel" id="viewing-times" tabIndex=\{-1\}>/,
+        tag,
+        /tabIndex=\{-1\}/,
         "the booking panel was already a programmatic focus target before this round",
       );
     },
