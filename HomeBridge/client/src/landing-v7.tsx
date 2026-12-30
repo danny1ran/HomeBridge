@@ -103,7 +103,23 @@ export function LandingV7({ homes, demo, support }: {
           <h1 id="v7-hero-title">Your room in Ontario, <em>before you land.</em></h1>
           <div className="v7-hero-row">
             <PlanPicker />
-            <Link className="v7-underlined" to="/map">Open the map</Link>
+            {/* This link was "Open the map", and the word cost more than it
+                looks. The page it opens holds every active listing as a
+                filterable list beside the map, and the map pane itself can
+                draw only the ones whose owner has placed a pin: measured on
+                the served build, /map listed 151 homes and drew 2 markers,
+                and /map?city=Hamilton listed 137 and drew 30. The page says
+                so in its own words further down ("The other N have no pin from
+                their owner yet, so they are in this list only."). So the only
+                control above the fold that reaches a searchable list of every
+                home was named for the one part of that page which cannot show
+                most of them. A round reading this page concluded from the word
+                alone that the front door pointed at a dead surface, and a
+                student has less to go on than a round did. The destination is
+                unchanged: nothing here re-points a link, and the map stays
+                exactly where it was. Only the name of it changed, to the thing
+                the page is for. */}
+            <Link className="v7-underlined" to="/map">Search every home</Link>
             {/* The picker offers the campuses that have a plan and requires a
                 choice. A student from one of the others used to get no answer
                 here at all: five names, none of them hers, and nothing saying
