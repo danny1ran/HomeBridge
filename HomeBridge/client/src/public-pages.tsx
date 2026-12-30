@@ -797,8 +797,14 @@ function PropertyDetailPage({
                   onClick={() =>
                     profile
                       ? setConfirm(true)
-                      : nav(
-                          `/login?next=${encodeURIComponent(`/properties/${id}`)}`,
+                      : /* The return journey, not only the departure. `next`
+                           carried the room but not the place in it, so a
+                           student who signed in came back to the top of the
+                           page and had to find the times and choose a slot
+                           again. The page already focuses #viewing-times when
+                           it is asked to, so asking is the whole fix. */
+                        nav(
+                          `/login?next=${encodeURIComponent(`/properties/${id}#viewing-times`)}`,
                         )
                   }
                 >

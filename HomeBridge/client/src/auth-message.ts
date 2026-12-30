@@ -170,3 +170,86 @@ export function authMessage(e: unknown, surface: AuthSurface): string | null {
     return "This account has not had its email address confirmed yet. Open the confirmation link RabbitNest sent you, then log in.";
   return null;
 }
+
+/** The named fields on the three forms this module writes sentences for. */
+export type AuthField = "email" | "password";
+
+/**
+ * WHICH FIELDS A REFUSAL IS ABOUT, so the sentence can be attached to them and
+ * not only printed above them.
+ *
+ * `authMessage` already renders a sentence a person can act on, inside a
+ * `role="alert"`, so a reader is told once that something went wrong. Nothing
+ * then connects it to a box. A reader who tabs back to the email field is told
+ * nothing is wrong with it, because `aria-invalid` and `aria-describedby` were
+ * never set. Announced once at the top is weaker than announced and attached.
+ *
+ * THE RULE THIS FUNCTION EXISTS TO KEEP: mark only the fields that actually
+ * failed. Marking every field in the form on every refusal makes the attribute
+ * meaningless, and it lies: a sign-in refused because the service is not
+ * configured has nothing to do with what was typed, and must mark nothing.
+ *
+ * The mapping is read off the codes `authMessage` matches above, in the same
+ * order, and each arm is the field the sentence beside it talks about:
+ *
+ *   invalid_credentials       both, and this is the only `both` there is. The
+ *                             sentence says the two "do not go together" and
+ *                             deliberately refuses to say which was wrong, so
+ *                             marking one of them would contradict it.
+ *   validation_failed on the
+ *     email address           email. It is about the text typed in that box.
+ *   user_already_exists       email. The address is the thing already taken.
+ *   email_not_confirmed       email.
+ *   anonymous_provider_disabled
+ *                             email, which is the box that was left empty.
+ *   weak_password,
+ *   same_password,
+ *   validation_failed on the
+ *     password                password.
+ *   bad_jwt and the rest      nothing. A stale link, a dead network and an
+ *                             unconfigured project are not a typo, and a
+ *                             reader sent back to a box to fix a field that
+ *                             was never wrong is worse off than one who was
+ *                             only told at the top.
+ *
+ * Returns the empty array both when nothing is at fault and when `authMessage`
+ * had nothing to say, so a caller can apply it unconditionally.
+ */
+export function fieldsAtFault(e: unknown, surface: AuthSurface): AuthField[] {
+  const f = read(e);
+  if (!f) return [];
+  const { code, message = "" } = f;
+
+  if (
+    code === "validation_failed" &&
+    /unable to validate email address/i.test(message)
+  )
+    return ["email"];
+
+  // The reset-request form has one box and never says whose it is.
+  if (surface === "forgot") return [];
+
+  if (surface === "reset") {
+    if (code === "same_password" || code === "weak_password")
+      return ["password"];
+    return [];
+  }
+
+  if (surface === "register") {
+    if (code === "user_already_exists" || /already registered/i.test(message))
+      return ["email"];
+    if (code === "weak_password") return ["password"];
+    if (
+      code === "validation_failed" &&
+      /requires a valid password/i.test(message)
+    )
+      return ["password"];
+    if (code === "anonymous_provider_disabled") return ["email"];
+    return [];
+  }
+
+  if (code === "invalid_credentials" || /invalid login credentials/i.test(message))
+    return ["email", "password"];
+  if (code === "email_not_confirmed") return ["email"];
+  return [];
+}

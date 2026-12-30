@@ -280,13 +280,20 @@ export function Notice({
   children,
   error = false,
   landing,
+  // An id so a field that failed can point at this sentence with
+  // aria-describedby. Optional, and every existing caller leaves it out, so
+  // the notice renders exactly as it did: no id attribute, no new rule, no
+  // pixel. A notice nothing refers to does not need a name to be found.
+  id,
 }: {
   children: ReactNode;
   error?: boolean;
   landing?: RefObject<HTMLDivElement | null>;
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       className={`notice ${error ? "error" : ""}`}
       role={error ? "alert" : "status"}
       ref={landing}

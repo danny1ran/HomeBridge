@@ -234,9 +234,24 @@ test("both pages ask this module before falling back to the raw message", () => 
     new URL("../client/src/account-pages.tsx", import.meta.url),
     "utf8",
   );
+  /* PINNED AS TWO FACTS, NOT AS ONE EXPRESSION. This asserted the exact text
+     `authMessage(e, register ? "register" : "login") ?? message(e)`, and when
+     the same call had to be given a name so that `fieldsAtFault` could be
+     asked about the same surface, this test went red at a change that broke
+     nothing it was written to protect. A guard that forbids a correct edit to
+     the line it guards is a fault, and it was ours. What actually matters is
+     that AuthPage asks this module with the surface it is on, and that the
+     service's own English is the last resort behind it. */
   assert.match(
     account,
-    /authMessage\(e, register \? "register" : "login"\) \?\? message\(e\)/,
+    /const surface = register \? "register" : "login";/,
+    "AuthPage no longer decides which surface it is on",
+  );
+  assert.match(
+    account,
+    /authMessage\(e, surface\) \?\? message\(e\)/,
+    "AuthPage no longer asks this module before printing the service's own" +
+      " sentence",
   );
   // Scoped to AuthPage: the profile form further down the same file is not an
   // auth surface and is deliberately left alone.

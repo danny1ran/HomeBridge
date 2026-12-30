@@ -214,6 +214,32 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
           marker.getElement()?.setAttribute("aria-label", stacked
             ? stackName
             : `${home.title}, ${money(home.monthly_rent)} per month`);
+          /* TWENTY-FIVE TAB STOPS, MEASURED IN CHROMIUM, NOT GUESSED. On a
+             sample listing page this map draws a pin for every sample home,
+             and Leaflet's `keyboard: true` puts each one in the tab order. On
+             /properties/...015 that was stops 22 to 46 of 66: twenty-four
+             other people's rooms sitting between this room's photographs and
+             the panel that asks to view it. On a real listing the map draws
+             one pin, this room's, and costs one stop.
+
+             WHY THESE PINS COME OUT OF THE TAB ORDER AND THE PAGE'S OWN DOES
+             NOT. The rule is that a marker should not be individually
+             tabbable when the same listings are reachable as a list, and that
+             was checked here rather than assumed. This page renders NO list
+             beside the map: zero a.property-title links, measured. But /map
+             renders 121 of them in #v7-map-list and /browse renders cards, so
+             every home these pins point at is reachable as an ordinary link
+             elsewhere, and no route to any listing is lost. Ten of the
+             twenty-five are better than lost: ids 016 to 025 exist only in the
+             client's sample data, and /api/properties/<id> answers 404 for
+             every one of them, so those pins led to a Not found page.
+
+             They stay focusable programmatically at tabindex="-1", so the
+             popup, the selection and `focusHome` all still work, they stay
+             clickable, and nothing moves: Leaflet's own attribute is the only
+             thing changed. The room the page is about keeps its stop. */
+          if (listingPage && !homes.some(each => each.id === listingId))
+            marker.getElement()?.setAttribute("tabindex", "-1");
           bindMarkerKeys(marker, () => {
             callbacks.current.onSelect(home.id);
             marker.openPopup();

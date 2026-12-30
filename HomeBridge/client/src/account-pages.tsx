@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { authMessage } from "./auth-message";
+import { authMessage, fieldsAtFault, type AuthField } from "./auth-message";
 import { signupEmailIssue } from "./signup-email";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -39,6 +39,16 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const [error, setError] = useState(""),
     [success, setSuccess] = useState(""),
     [busy, setBusy] = useState(false);
+  /* Which boxes the refusal is about. The sentence above the form is a
+     role="alert" and arrives once; this is what attaches it to the fields, so
+     a reader who tabs back into the email box is told that it is the thing
+     that failed. Empty for every refusal that is not about what was typed. */
+  const [faulty, setFaulty] = useState<AuthField[]>([]);
+  const errorId = "auth-error";
+  const fieldProblem = (field: AuthField) =>
+    error && faulty.includes(field)
+      ? { "aria-invalid": true as const, "aria-describedby": errorId }
+      : {};
   const [pendingEmail, setPendingEmail] = useState("");
   const [retryAt, setRetryAt] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -79,10 +89,23 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const landlord = register && params.get("role") === "landlord";
   const safeNext =
     next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  /* WHY THERE IS A SENTENCE HERE AT ALL. Pressing "Book a viewing" on a
+     listing while signed out navigates here and, until this, said nothing: a
+     student who had just chosen a time was dropped on a sign-in form with no
+     word about why, at the one moment the product asks for commitment. The
+     page already knows enough to say so, because `next` carries the room. It
+     does not know the room's TITLE without another request, so the sentence
+     names the intent and the return, which are the two things a person wants
+     to be told, and claims nothing it cannot keep. The shape is the owner's
+     own, from the `/bookings` arm he wrote on 29 December; this is one more
+     arm beside it, not a different mechanism. */
+  const askingForAViewing = safeNext.startsWith("/properties/");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || (register && seconds)) return;
     if (!supabase) {
+      // Not a typo in either box, so neither box is marked.
+      setFaulty([]);
       setError(
         "Supabase setup is required before creating accounts. Follow README.md in the source project.",
       );
@@ -90,6 +113,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     }
     setBusy(true);
     setError("");
+    setFaulty([]);
     setSuccess("");
     const f = new FormData(e.currentTarget);
     try {
@@ -125,9 +149,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       // the 429 cooldown; our auth message handles the rest; message(e) last.
       const issue = register ? signupEmailIssue(e) : null;
       if (issue && (e as { status?: number })?.status === 429) cooldown();
-      setError(
-        issue ?? authMessage(e, register ? "register" : "login") ?? message(e),
-      );
+      const surface = register ? "register" : "login";
+      setFaulty(fieldsAtFault(e, surface));
+      setError(issue ?? authMessage(e, surface) ?? message(e));
     } finally {
       setBusy(false);
     }
@@ -156,10 +180,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? "Create your RabbitNest account." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
+          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? (askingForAViewing ? "Create an account to ask for this viewing." : "Create your RabbitNest account.") : askingForAViewing ? "Log in to ask for this viewing." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
         </h2>
         <p className="muted">
-          {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : register
+          {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : askingForAViewing
+            ? "RabbitNest asks who you are before it tells a landlord you are coming. It takes a moment, and then you land back on the viewing times you were reading."
+            : register
             ? "Your housing search starts with a connection."
             : "Log in to your homes, viewings, and next steps."}
         </p>
@@ -212,7 +238,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           )}
           <label>
             Email address
-            <input type="email" name="email" autoComplete="email" required />
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              {...fieldProblem("email")}
+            />
           </label>
           <label>
             Password
@@ -223,10 +255,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               minLength={8}
               maxLength={128}
               required
+              {...fieldProblem("password")}
             />
             {register && <small>Use at least 8 characters.</small>}
           </label>
-          {error && <Notice error>{error}</Notice>}
+          {error && <Notice error id={errorId}>{error}</Notice>}
           <button className="button full" disabled={busy || !configured || (register && seconds > 0)}>
             {busy ? "Please wait…" : register && seconds ? `Try again in ${seconds}s` : register ? "Create account" : "Log in"}
             <ArrowRight size={17} />
