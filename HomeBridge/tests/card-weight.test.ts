@@ -196,22 +196,24 @@ test("the message box does not restate what the page said before it", async (t) 
     );
   });
 
-  await t.test(
-    "the no-reading fact is said once, in bold, before the box",
-    () => {
-      // booking-messages.test.ts already asserts this sentence appears before
-      // <form>. What is new here is that it appears ONCE: the <small> under
-      // the textarea used to say it again in a second voice.
-      assert.match(flat, /does not read, check or filter what you write/);
-      assert.equal(
-        flat.match(/translated/g)?.length,
-        1,
-        "the no-translation fact is stated more than once",
-      );
-      assert.ok(
-        !flat.includes("read by anything"),
-        "the second voice is back under the box",
-      );
-    },
-  );
+  // THE REPAIR. A sub-test here asserted that the no-filter sentence appears
+  // in thread-page.tsx, that the word "translated" appears exactly once, and
+  // that the old second voice ("read by anything") is gone. All three counted
+  // in the FILE.
+  //
+  // A count in a file is not a count of what anybody reads. thread-page.tsx
+  // renders either a closed-conversation panel or an open thread with a box,
+  // never both, so the file is the union of two pages and a count over it is a
+  // count over a page that does not exist. Written down honestly: this file's
+  // uncommented() strips JSX block comments WHOLE, so unlike leaving.test.ts's
+  // it was not also counting the long comment under the textarea that quotes
+  // the old wording. I wrote the opposite in the first draft of this note and
+  // measured it afterwards; the measurement is in
+  // make-it-work/pins2-evidence/probe-cardweight-count-subject.txt and it is
+  // 2 occurrences under leaving.test.ts's helper and 1 under this one.
+  //
+  // The count is now taken from the rendered page, with the thread open, in
+  // tests/thread-page-rendered.test.ts. Removed here. What this file still
+  // asserts about the box, above, is the hint's own words, which are about
+  // weight and are this file's subject.
 });

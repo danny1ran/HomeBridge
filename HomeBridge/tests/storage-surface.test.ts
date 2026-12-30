@@ -293,12 +293,19 @@ test("B. the bucket is public, and the SELECT policy is not therefore moot", asy
     },
   );
 
-  await t.test("009 says in writing that the bytes are not what it guards", async () => {
-    const sql = await src("supabase/migrations/009_contact_window.sql");
-    assert.match(sql, /already world readable through the public bucket\s*--\s*endpoint, which does not consult this policy at all/);
-    // and the reason the policy has to exist anyway
-    assert.match(sql, /The Storage API reads the object row\s*--\s*before it deletes it/);
-  });
+  // A sub-test used to sit here that read two `--` comments out of 009 and
+  // asserted their wording: that the bytes are world readable through the
+  // public bucket endpoint, and that the Storage API reads the object row
+  // before it deletes it. Both sentences are true and both are a RATIONALE,
+  // not a behaviour: neither the public bucket endpoint nor the Storage API
+  // exists in this harness, so nothing about them was ever being checked. The
+  // behaviour the rationale explains is asserted immediately above, at
+  // runtime, against a real database: only the owner's own folder is visible
+  // to the owner, nobody else's is, and anon sees none of it.
+  //
+  // It was also redundant. tests/migration-digests.json freezes 009 by
+  // sha256; probe M2 in make-it-work/pins2-evidence rewords exactly those
+  // words and shows the digest going red beside it. Removed, not replaced.
 
   // The third path segment is the whole of the unguessability. The first is
   // the owner's id, which is on the public listing row, and the second is the

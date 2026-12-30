@@ -54,6 +54,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { after } from "node:test";
+import { closeDom } from "./dom-harness";
+import { renderPage, visibleText } from "./rendered-text";
+
+/* The render harness opens one jsdom document lazily, the first time a page in
+   this file is rendered, and the process cannot exit while it is open. */
+after(() => closeDom());
 
 const src = (f: string) =>
   readFile(new URL(`../client/src/${f}`, import.meta.url), "utf8");
@@ -222,9 +229,41 @@ test("neither party is handed a placeholder as a live contact", async (t) => {
       m,
       /'landlord_withdrawn_at',case when p\.landlord_id=auth\.uid/,
     );
-    // 018 is NOT the listing-retirement change ROUND-LEAVING proposed under
-    // the same number, and it says so in its own first paragraph.
-    assert.match(m, /THIS IS NOT THE LISTING-RETIREMENT CHANGE/);
+    // 019 is NOT the listing-retirement change ROUND-LEAVING proposed under
+    // the same number.
+    //
+    // THE REPAIR. This used to assert that the migration SAYS SO, by matching
+    // the sentence "THIS IS NOT THE LISTING-RETIREMENT CHANGE" in its own
+    // first paragraph. That pinned a comment: a person who actually added
+    // listing retirement to 019 and deleted the paragraph that denies it would
+    // turn this red for the deletion and not for the retirement, and one who
+    // added the retirement and LEFT the paragraph would stay green while the
+    // file now contradicts itself. Unlike 009 and 015 there is no digest
+    // behind it either: tests/migration-digests.json stops at 018.
+    //
+    // So the subject is now the migration's STATEMENTS, with its prose
+    // stripped. 019 may read public.properties; it may not write to it, and it
+    // may not set a listing's status anywhere. That is the fact the sentence
+    // was standing in for.
+    const statements = m
+      .split("\n")
+      .map((line) => line.replace(/--.*$/, ""))
+      .join("\n");
+    for (const write of [
+      /\bupdate\s+(?:public\.)?properties\b/i,
+      /\bdelete\s+from\s+(?:public\.)?properties\b/i,
+      /\binsert\s+into\s+(?:public\.)?properties\b/i,
+      /\balter\s+table\s+(?:public\.)?properties\b/i,
+      /\bset\s+status\s*=/i,
+    ])
+      assert.equal(
+        write.test(statements),
+        false,
+        `019 now writes to a listing: ${write}`,
+      );
+    // And it still reads them, so the assertion above is not passing because
+    // the migration stopped mentioning listings at all.
+    assert.match(statements, /from public\.properties/);
   });
 
   await t.test("the client's placeholder agrees with 012's", async () => {
@@ -292,10 +331,21 @@ test("what this round must not have touched", async (t) => {
   });
 
   await t.test("/privacy still says the listings stay", async () => {
-    assert.match(
-      flat(uncommented(await src("privacy-page.tsx"))),
-      /your listings, with their addresses. Taking your name back is not taking your homes off the site/,
-    );
+    // THE REPAIR. This matched the sentence in privacy-page.tsx after
+    // stripping comment lines and flattening whitespace, which is three
+    // workarounds for reading a file that is not what anybody reads. Rendered
+    // instead: an owner who opens /privacy is told this, or the test is red.
+    const view = await renderPage("privacy-page.tsx", "Privacy");
+    try {
+      assert.ok(
+        visibleText(view).includes(
+          "your listings, with their addresses. Taking your name back is not taking your homes off the site",
+        ),
+        "the rendered privacy page no longer says the listings stay",
+      );
+    } finally {
+      view.cleanup();
+    }
   });
 
   await t.test("no em dash reached the page", () => {

@@ -18,6 +18,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { after } from "node:test";
+import { createElement as h, type ReactElement } from "react";
+import { render, client, closeDom } from "./dom-harness";
+import { renderPage, visibleText } from "./rendered-text";
+
+/* One jsdom document is opened lazily by the first render in this file and the
+   process cannot exit while it is open. */
+after(() => closeDom());
 
 const src = (f: string) =>
   readFile(new URL(`../client/src/${f}`, import.meta.url), "utf8");
@@ -157,41 +165,57 @@ test("the thread page's two retention bullets can be read in order", async (t) =
 });
 
 test("the notifications page says whose actions arrive there", async (t) => {
-  const page = uncommented(await src("notices-page.tsx"));
+  // THE REPAIR. This whole block read notices-page.tsx as text and sliced it
+  // with indexOf on "</p>", which is not a sentence, not a reader and not even
+  // a reliable boundary: a nested element inside the subtitle moves it. Two of
+  // its patterns carried `\s*\n?\s*`, which is the tell that the pin was
+  // tracking where prettier put the line break. One of them searched for the
+  // literal string "comes off the\n          site", ten spaces of indentation
+  // included, so a single tab-width change in this component would have turned
+  // "the subtitle dropped" red while the subtitle said exactly what it says
+  // now.
+  //
+  // Rendered instead. The page mounts with no notices, which is the state
+  // where both sentences are on screen at once, and that is the state the
+  // comparison is about.
+  const view = await renderPage("notices-page.tsx", "NoticesPage", "/notices");
+  const said = visibleText(view);
+  t.after(() => view.cleanup());
 
   await t.test("it no longer promises a feed of your own actions", () => {
     assert.equal(
-      /When a viewing is booked, cancelled, completed/.test(page),
+      said.includes("When a viewing is booked, cancelled, completed"),
       false,
       "add_notice() never records an actor's own action for the actor",
     );
-    assert.match(page, /When the other person books, cancels or completes/);
+    assert.ok(
+      said.includes("When the other person books, cancels or completes"),
+      said.slice(0, 400),
+    );
   });
 
   await t.test("it points at the page that does hold your own actions", () => {
-    assert.match(page, /What you do yourself is in your record, not here\./);
+    assert.ok(said.includes("What you do yourself is in your record, not here."));
   });
 
   await t.test("the empty state names the same events as the subtitle", () => {
-    const subtitle = page.slice(
-      page.indexOf("When the other person books"),
-      page.indexOf("</p>", page.indexOf("When the other person books")),
-    );
-    const empty = page.slice(page.indexOf("You will be told here"));
+    // Both halves are taken from the rendered page and split on the empty
+    // state's own first words, so neither boundary is a tag.
+    const split = said.indexOf("You will be told here");
+    assert.notEqual(split, -1, "the empty state is not rendered");
+    const subtitle = said.slice(0, split);
+    const empty = said.slice(split);
+    // The defect an earlier change logged as 3.2(f): four events in one
+    // sentence and three in the other, forty pixels apart. Both must name all
+    // of them. Whitespace is already flattened, so this is the fact and not
+    // the layout of the file.
     for (const event of [
       "books, cancels or completes",
-      "comes off the\n          site",
+      "comes off the site",
     ]) {
-      const bare = event.replace(/\s+/g, " ");
-      assert.ok(
-        subtitle.replace(/\s+/g, " ").includes(bare),
-        `the subtitle dropped: ${bare}`,
-      );
+      assert.ok(subtitle.includes(event), `the subtitle dropped: ${event}`);
+      assert.ok(empty.includes(event), `the empty state dropped: ${event}`);
     }
-    // The defect an earlier change logged as 3.2(f): four events in one sentence
-    // and three in the other, forty pixels apart.
-    assert.match(empty, /comes off the\s*\n?\s*site/);
-    assert.match(empty, /the other person books, cancels or\s*\n?\s*completes/);
   });
 
   await t.test("and the rule it now describes is still the rule", async () => {
@@ -216,18 +240,20 @@ test("an earlier change altered nothing that was settled", async (t) => {
     },
   );
 
-  await t.test(
-    "the no-filter sentence and its wiring are where they were",
-    async () => {
-      const page = await src("thread-page.tsx");
-      assert.match(
-        page,
-        /RabbitNest does not read, check or filter what you write/,
-      );
-      assert.match(page, /aria-describedby/);
-      assert.match(page, /id="thread-no-filter"/);
-    },
-  );
+  // THE REPAIR, and this was the worst pin of the nineteen.
+  //
+  // A sub-test here asserted that thread-page.tsx contains the no-filter
+  // sentence, contains the characters `aria-describedby`, and contains the
+  // characters `id="thread-no-filter"`. It was named "and its wiring are where
+  // they were" and it could not see the wiring at all: three independent
+  // string searches in one file cannot tell whether the description points at
+  // the id, and a description that points at an id which is not rendered is
+  // silence for the reader it exists for.
+  //
+  // tests/thread-page-rendered.test.ts now resolves the box's
+  // aria-describedby against the rendered document and asserts that every id
+  // in it is present and that one of them carries the sentence. That is the
+  // fact. Removed here.
 
   await t.test("the booking step's own disclosure is unchanged", async () => {
     const page = await src("public-pages.tsx");
@@ -240,34 +266,72 @@ test("an earlier change altered nothing that was settled", async (t) => {
 });
 
 test("the pin picker no longer says a published address is withheld", async (t) => {
-  // Not uncommented(): that strips the line a JSX block comment OPENS on and
-  // leaves its body behind, which is worse than not stripping at all, because
-  // the remaining prose then has no marker to find it by. The third version of
-  // the map assertion below failed on exactly that. Strip the blocks whole,
-  // from the raw file.
-  const page = (await src("pin-picker.tsx")).replace(
-    /\{\/\*[\s\S]*?\*\/\}/g,
-    " ",
-  );
+  // THE REPAIR, and the history under it is the argument for rendering.
+  //
+  // Three successive versions of the assertions below failed on artefacts of
+  // reading the file rather than the page, and every one of them is written
+  // down in the comments this replaces:
+  //   1. the sentence split ran over the whole file and matched
+  //      `map.current`, `L.map(container.` and `map.remove()`, because "."
+  //      both ends a sentence and dereferences a ref;
+  //   2. uncommented() stripped the line a JSX block comment OPENS on and left
+  //      its body behind, so the assertion matched a comment arguing about the
+  //      very claim it was checking for;
+  //   3. scoping by indexOf('</p>') put the boundary on a tag, which a nested
+  //      element inside the paragraph moves.
+  // None of those three faults exists in a rendered paragraph: text nodes are
+  // text, comments are not rendered at all, and the paragraph's boundary is
+  // the element.
+  //
+  // TWO THINGS THIS HARNESS NEEDS, both written down rather than hidden:
+  //   - Leaflet reads `window` at MODULE SCOPE, so importing pin-picker.tsx
+  //     before the harness has installed a document throws "window is not
+  //     defined" before React is involved. The trivial render below opens the
+  //     document first. That is an ordering requirement of the harness and not
+  //     a defect in the product.
+  //   - jsdom implements no ResizeObserver, so the map throws on mount. It is
+  //     stubbed the way dom-harness.ts stubs Element.scrollTo and with the
+  //     same warning: NOTHING HERE CAN ASSERT THAT ANY MAP DREW, that any pin
+  //     appeared, or that any resize was observed. This test is about the
+  //     words beside the map, which is what it was always about.
+  (globalThis as unknown as Record<string, unknown>).ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  await render(h("div", null, "open the document before Leaflet is imported"));
+  const { PinPicker } = await client<{
+    PinPicker: (p: { city: string }) => ReactElement | null;
+  }>("pin-picker.tsx");
+  const view = await render(h(PinPicker, { city: "Hamilton" }));
+  t.after(() => view.cleanup());
+  const help = view.root.querySelector("#pin-picker-help");
+  assert.ok(help, "the pin picker renders no help text at all");
+  const prose = (help.textContent ?? "").replace(/\s+/g, " ").trim();
 
   await t.test("the false half-sentence is gone", () => {
     assert.equal(
-      /Students see the pin, not an exact\s*\n?\s*street number/.test(page),
+      prose.includes("Students see the pin, not an exact street number"),
       false,
       "GET /api/properties returns address in full; this told owners otherwise",
     );
   });
 
   await t.test("and what replaced it says where the address goes", () => {
-    assert.match(
-      page,
-      /the address\s*\n?\s*you typed above is shown in full on your listing/,
+    assert.ok(
+      prose.includes(
+        "the address you typed above is shown in full on your listing",
+      ),
+      prose,
     );
   });
 
   await t.test(
     "the Address field's hint, which was the true one, is unchanged",
     async () => {
+      // Still a source read. landlord-pages.tsx's form needs a signed-in
+      // owner and a listing to edit, and standing that up is a round of its
+      // own; this is named in ROUND-PINS2.md as one of the ones left.
       assert.match(
         await src("landlord-pages.tsx"),
         /<small>Shown publicly in your listing\.<\/small>/,
@@ -277,27 +341,9 @@ test("the pin picker no longer says a published address is withheld", async (t) 
 
   await t.test("nothing new is claimed about the map", () => {
     // Gate B1. The clause about the map is the owner's and is byte-identical;
-    // this asserts only that this round added no second claim about it.
-    //
-    // The first version of this assertion ran the sentence split over the
-    // WHOLE FILE and matched `map.current`, `L.map(container.`, `map.remove()`
-    // and nine other identifiers, because "." ends a sentence and also
-    // dereferences a ref. It failed loudly, which is the only reason it is
-    // right now. Scope it to the help paragraph, which is the only prose here.
-    const help = page.slice(
-      page.indexOf('id="pin-picker-help"'),
-      page.indexOf("</p>", page.indexOf('id="pin-picker-help"')),
-    );
-    // And a JSX {/* ... */} block now sits inside this <p>, so the second
-    // version of this matched my own comment arguing that it claims nothing
-    // new about the map. Line-prefix stripping cannot see a block comment's
-    // middle lines; this removes the block whole.
-    const prose = help
-      .slice(help.indexOf(">") + 1)
-      .replace(/\s+/g, " ")
-      .trim();
-    const sentences = (prose.match(/[^.;]*\bmap\b[^.;]*[.;]/g) ?? []).map((s) =>
-      s.trim(),
+    // this asserts only that no second claim about it has been added.
+    const sentences = (prose.match(/[^.;]*\bmap\b[^.;]*[.;]/g) ?? []).map((x) =>
+      x.trim(),
     );
     assert.deepEqual(sentences, [
       "Click the map where this home is.",

@@ -35,6 +35,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { after } from "node:test";
+import { closeDom } from "./dom-harness";
+import { renderPage, visibleText } from "./rendered-text";
+
+/* The render harness opens one jsdom document lazily, the first time a page in
+   this file is rendered, and the process cannot exit while it is open. */
+after(() => closeDom());
 
 const ids = {
   landlord: "a0000000-0000-4000-8000-000000000001",
@@ -1112,13 +1119,20 @@ test("013: one person cannot put an unbounded number of messages on one booking"
 test("013: the page says what the product does not do, above the box", async (t) => {
   const page = await src("thread-page.tsx");
 
-  await t.test("the no-filter sentence is there and it is first", async () => {
-    assert.match(page, /does not read, check or filter what you write/);
-    assert.ok(
-      page.indexOf("does not read, check or filter") < page.indexOf("<form"),
-      "a person has to be told before they type, not after they send",
-    );
-  });
+  // THE REPAIR. A sub-test sat here asserting that thread-page.tsx CONTAINS
+  // the no-filter sentence and that the characters "does not read, check or
+  // filter" appear in the file before the characters "<form". Both are reads
+  // of source text, and the second is weaker than it looks: it compares two
+  // positions in a file, so a sentence rendered in a branch the form is not in
+  // satisfies it, and reflowing the component can satisfy or break it without
+  // changing a word anybody reads.
+  //
+  // It is now asserted on the rendered page, with the thread open, in
+  // tests/thread-page-rendered.test.ts: the sentence is in front of a reader,
+  // the box exists, and the bold element carrying the sentence comes before
+  // the box in document order. Removed here rather than kept beside it,
+  // because two reds for one fault is how RN-FOCUS was sent chasing a focus
+  // bug that did not exist.
 
   await t.test("and so is every other bad-news sentence", () => {
     for (const claim of [
@@ -1185,17 +1199,37 @@ test("013: the page says what the product does not do, above the box", async (t)
   await t.test(
     "and /privacy no longer says there is no messaging inside RabbitNest",
     async () => {
-      const privacy = await src("privacy-page.tsx");
-      assert.equal(
-        /no messaging inside RabbitNest/.test(privacy),
-        false,
-        "it said exactly this until 013 existed, which is the same correction 011 forced on 'there is no way to report a person'",
-      );
-      assert.match(
-        privacy,
-        /does not read, check or filter what either of you\s*\n?\s*writes/,
-      );
-      assert.match(privacy, /014_booking_messages\.sql/);
+      // THE REPAIR. This read privacy-page.tsx as text and matched the
+      // sentence across a possible newline, which is the tell: the pattern had
+      // `\s*\n?\s*` in it because the pin was tracking where PRETTIER had put
+      // the line break, not what a reader is told. Reflow the file and it goes
+      // red; move the sentence into a shared component and it goes red; write
+      // the sentence inside a branch that never renders and it stays green.
+      //
+      // The subject is now the rendered page: /privacy mounted with the
+      // product's own providers and its own stylesheet, with anything
+      // aria-hidden or undrawn left out. The whitespace question disappears
+      // because the text is flattened after React has produced it.
+      const view = await renderPage("privacy-page.tsx", "Privacy");
+      try {
+        const said = visibleText(view);
+        assert.equal(
+          said.includes("no messaging inside RabbitNest"),
+          false,
+          "it said exactly this until 013 existed, which is the same correction 011 forced on 'there is no way to report a person'",
+        );
+        assert.ok(
+          said.includes(
+            "does not read, check or filter what either of you writes",
+          ),
+          "the no-filter fact is not on the rendered privacy page",
+        );
+        // The page names the migration the promise comes from, so a reader can
+        // check it. That is rendered text too, not a file reference.
+        assert.ok(said.includes("014_booking_messages.sql"), said.slice(0, 200));
+      } finally {
+        view.cleanup();
+      }
     },
   );
 
