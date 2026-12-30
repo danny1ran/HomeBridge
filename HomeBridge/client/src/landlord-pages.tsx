@@ -16,7 +16,7 @@ import {
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
 import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
-import { hasMapPin } from "./listing-views";
+import { hasBookableTime, hasMapPin } from "./listing-views";
 import {
   imageCeilingRefusal,
   isStorageRefusal,
@@ -63,6 +63,16 @@ export function Listings() {
                 {hasMapPin(p) ? null : (
                   <span className="tag">Not on the map</span>
                 )}
+                {/*
+                  Only on a listing that is published. An owner who archived a
+                  home on purpose does not need telling that nobody can book
+                  it. The map-pin tag above does not make that distinction and
+                  arguably should; that is his card's own behaviour beside ours
+                  and is reported rather than changed here.
+                */}
+                {p.status !== "active" || hasBookableTime(p) ? null : (
+                  <span className="tag">No viewing times</span>
+                )}
                 <h3>{p.title}</h3>
                 <p>
                   {money(p.monthly_rent)} / month · {p.city}
@@ -71,6 +81,12 @@ export function Listings() {
                   <p>
                     This listing has no map pin, so students browsing the map
                     cannot see it. Open it and click the map where the home is.
+                  </p>
+                )}
+                {p.status !== "active" || hasBookableTime(p) ? null : (
+                  <p>
+                    This listing has no viewing time left, so a student who
+                    opens it cannot book anything. Add one under Viewing times.
                   </p>
                 )}
                 <div className="listing-actions">

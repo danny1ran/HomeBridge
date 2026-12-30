@@ -166,6 +166,7 @@ const JOINS: Record<string, { parent: string; child: string }> = {
   "saved_properties.properties": { parent: "property_id", child: "id" },
   "properties.property_images": { parent: "id", child: "property_id" },
   "properties.ad_prices": { parent: "id", child: "property_id" },
+  "properties.viewing_slots": { parent: "id", child: "property_id" },
 };
 
 function postgrest(db: PGlite) {
@@ -173,6 +174,15 @@ function postgrest(db: PGlite) {
     (await db.query<{ column_name: string }>(
       `select column_name from information_schema.columns where table_schema='public' and table_name=$1 order by ordinal_position`,
       [t])).rows.map((r) => r.column_name);
+  // PostgREST puts a filter value in the query string as text and lets
+  // Postgres coerce it from the column's own type. PGlite instead types a
+  // bound parameter from the column and then refuses the string, so the cast
+  // has to be written out. The type is read from the database rather than
+  // guessed, so a column whose type changes cannot quietly stop being filtered.
+  const typeOf = async (t: string, c: string) =>
+    (await db.query<{ udt_name: string }>(
+      `select udt_name from information_schema.columns where table_schema='public' and table_name=$1 and column_name=$2`,
+      [t, c])).rows[0]?.udt_name;
   const orderSqlOf = (o: string | undefined) =>
     o ? o.split(",").map((one) => {
       const [c, d] = one.split(".");
@@ -193,11 +203,37 @@ function postgrest(db: PGlite) {
       // reached through it, then be dropped again if the route did not ask for
       // it, which is what PostgREST does.
       const need = cols.includes(join.child) ? cols : [...cols, join.child];
+      // FILTERS ON THE EMBED ITSELF, which PostgREST sends as `<path>.<column>`
+      // and applies to the embedded rows only, never to the parent: a parent
+      // with no matching child still comes back, carrying an empty array. The
+      // stub has to honour them or an embed the route asked to be filtered
+      // would be answered unfiltered, and a test asserting that a listing with
+      // no live future time carries no row would pass for the wrong reason.
+      const childWhere: string[] = [];
+      // Slot 1 is the join value, rewritten per parent row below.
+      const childArgs: unknown[] = [null];
+      for (const [k, v] of params.entries()) {
+        if (!k.startsWith(`${path}.`)) continue;
+        const col = k.slice(path.length + 1);
+        if (["order", "limit", "offset", "select"].includes(col)) continue;
+        if (col.includes(".")) continue; // belongs to a deeper embed
+        const m = /^(eq|gt|gte|lt|lte)\.(.*)$/.exec(v);
+        if (!m) throw new Error(`stub does not understand embedded filter ${k}=${v}`);
+        // A column may be filtered without being selected, which is what
+        // `viewing_slots(id)` filtered on `removed` and `start_time` does.
+        const udt = await typeOf(e.name, col);
+        if (!udt) throw new Error(`stub cannot filter ${e.name} on ${col}: no such column`);
+        childArgs.push(m[2]);
+        const op = { eq: "=", gt: ">", gte: ">=", lt: "<", lte: "<=" }[m[1] as "eq"];
+        childWhere.push(`"${col}" ${op} ($${childArgs.length}::text)::${udt}`);
+      }
       for (const row of rows) {
+        childArgs[0] = row[join.parent];
         const got = (await db.query<Row>(
           `select ${need.map((c) => `"${c}"`).join(",")} from public.${e.name}
-           where "${join.child}" = $1::uuid order by ${orderSqlOf(e.order)} ${e.limit ? `limit ${e.limit}` : ""}`,
-          [row[join.parent]])).rows;
+           where "${join.child}" = $1::uuid ${childWhere.length ? `and ${childWhere.join(" and ")}` : ""}
+           order by ${orderSqlOf(e.order)} ${e.limit ? `limit ${e.limit}` : ""}`,
+          childArgs)).rows;
         await fill(e.name, got, e.nested, params, path);
         const shaped = got.map((g) => {
           if (need.length === cols.length) return g;

@@ -22,6 +22,13 @@ export interface Property {
   is_demo: boolean;
   created_at: string;
   property_images: { id: string; image_url: string; storage_path?: string }[];
+  // Present only on GET /api/listings, the landlord's own dashboard, and then
+  // holding at most one row: the id of one live viewing time still in the
+  // future, or nothing at all. It answers one question, "can a student book
+  // this today", and carries no time, because the only reader is a warning
+  // that counts the rows. Absent on every other route, which is why it is
+  // optional and why hasBookableTime treats absent as "not asked".
+  viewing_slots?: { id: string }[];
 }
 export interface Profile {
   id: string;

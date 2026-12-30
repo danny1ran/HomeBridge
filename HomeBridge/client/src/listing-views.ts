@@ -68,6 +68,35 @@ export function hasMapPin(home: {
 }
 
 /**
+ * Whether a student could book this home right now. A listing with no live
+ * viewing time in the future opens, reads well, and then offers nothing to
+ * press: book_viewing has no slot to take, so the home is a dead end however
+ * the student arrived at it.
+ *
+ * It lives here beside hasMapPin for the same reason that one does. The
+ * landlord's card warns about a missing map pin with the rule the map itself
+ * applies; this warns about a missing time with the rule the booking itself
+ * applies, and a test can check both without a browser.
+ *
+ * The emptiness is decided by the server, not here. GET /api/listings embeds
+ * `viewing_slots(id)` already filtered to removed=false and start_time in the
+ * future and limited to one row, so an empty array means "no bookable time"
+ * and a one-element array means "at least one". This function deliberately
+ * does not look at start_time: it has no clock it can trust, and duplicating
+ * the filter in the browser would be the second copy of a rule that
+ * 015_one_rule_one_place.sql exists to forbid.
+ *
+ * `undefined` is "not asked for", which is what every other route answers,
+ * and it must not draw a warning. Only an array that is present and empty is
+ * a dead end.
+ */
+export function hasBookableTime(home: {
+  viewing_slots?: { id: string }[];
+}): boolean {
+  return home.viewing_slots === undefined || home.viewing_slots.length > 0;
+}
+
+/**
  * A point on the map, and every home pinned at exactly that point.
  *
  * Fifty of the fifty-four pinned Hamilton listings carry the same

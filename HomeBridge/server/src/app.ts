@@ -474,14 +474,44 @@ export function createApp(config: {
   // 41.82 per cent less, with all 240 photographs still in it. `storage_path`
   // is dropped because no client reads it off a response: DELETE /api/images/:id
   // looks it up server side from the image id, app.ts:580.
+  //
+  // AND ONE THING IS ADDED BACK, DELIBERATELY, AFTER BEING PRICED.
+  //
+  // `viewing_slots(id)`, filtered to a live time still in the future and
+  // limited to one row. It exists so the landlord's card can warn that a
+  // listing has no bookable time, the way it already warns that a listing has
+  // no map pin. Without it the card cannot know: nothing else in this response
+  // mentions a viewing time.
+  //
+  // Adding rows back to a response another round narrowed needs a number, so
+  // here is the number, measured on 30 December 2026 against the real route and
+  // the real local database, with the route's body proved byte-identical to the
+  // same select re-serialised the way res.json re-serialises it. The widest
+  // landlord in that database holds 120 listings: 82,565 bytes narrow and
+  // 84,845 wide, +2,280 bytes, +2.76 per cent. A seeded fixture landlord of
+  // eight listings and thirty photographs: 12,072 to 12,584, +512, +4.24 per
+  // cent. The ceiling is arithmetic rather than hope: one embedded row of one
+  // uuid costs 64 bytes and an empty array costs 19, so the worst this can ever
+  // add is 64 bytes a listing no matter how much data arrives. The narrowing
+  // above saved 53,660 bytes on ten listings; this spends at most 640 on the
+  // same ten, which is 1.2 per cent of it. `limit(1)` is what keeps that true:
+  // a landlord with a hundred published times still carries one id.
   app.get("/api/listings", role("landlord"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(
       result(
         await r.db
           .from("properties")
-          .select("*,property_images(id,image_url)")
+          .select("*,property_images(id,image_url),viewing_slots(id)")
           .eq("landlord_id", r.user.id)
+          // Both filters are on the embedded table, so they narrow the viewing
+          // times and never the listings: a listing with no live future time
+          // still comes back, carrying an empty array, which is the whole
+          // point. Filtering the parent here would hide the dead ends from the
+          // only page that can fix them.
+          .eq("viewing_slots.removed", false)
+          .gt("viewing_slots.start_time", new Date().toISOString())
+          .limit(1, { referencedTable: "viewing_slots" })
           .order("created_at", { ascending: false }),
       ),
     );
