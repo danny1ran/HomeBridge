@@ -61,7 +61,10 @@ test("the card says what happened first, and says it only when it is true", asyn
   await t.test("the cancellation sentence sits beside the status pill", () => {
     assert.match(
       page,
-      /<span className=\{`tag \$\{pillState\(a\)\}`\}>\{pillState\(a\)\}<\/span>\{" "\}\s*\{whatHappened\(a, profile\)\}/,
+      // Whitespace-tolerant for the reason card-truth.test.ts gives at the same
+      // assertion. The shape pinned is unchanged: the pill, then the sentence,
+      // in that order and in the same paragraph.
+      /<span\s+className=\{`tag \$\{pillState\(a\)\}`\}>\s*\{pillState\(a\)\}\s*<\/span>\s*\{" "\}\s*\{whatHappened\(a, profile\)\}/,
     );
   });
 

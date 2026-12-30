@@ -51,12 +51,19 @@ test("the pill reports the state of the world, not a column", async (t) => {
 
   await t.test("it is not the status column any more", () => {
     assert.ok(
-      !/<span className=\{`tag \$\{a\.status\}`\}>/.test(page),
+      !/<span\s+className=\{`tag \$\{\s*a\.status\s*\}`\}>/.test(page),
       "the pill is printing a.status again",
     );
     assert.match(
       page,
-      /<span className=\{`tag \$\{pillState\(a\)\}`\}>\{pillState\(a\)\}<\/span>/,
+      // Whitespace-tolerant on purpose. RN-WEIGH proved by probe that wrapping
+      // this one span onto three lines, which renders identically, turned four
+      // tests red across two files. A guard that fires when the formatter runs
+      // is a tax on whoever runs it, not a guard. What is still pinned is the
+      // thing the defect was: the pill's word comes from pillState(a) and not
+      // from the row, and probe C1 confirms this assertion still fires when
+      // the column is put back.
+      /<span\s+className=\{`tag \$\{pillState\(a\)\}`\}>\s*\{pillState\(a\)\}\s*<\/span>/,
     );
   });
 
