@@ -337,11 +337,36 @@ export function createApp(config: {
       }
     };
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
+  // THE BROWSE LIST SHIPS ONE PHOTOGRAPH A CARD, NOT TWENTY-FOUR ROWS OF THEM.
+  //
+  // Measured on 30 December 2026 against all twenty migrations in a clean
+  // database, 200 active listings with 24 image rows each, fictional data:
+  // `*,property_images(*)` answered 2,566,291 bytes, of which 2,299,800 bytes
+  // (89.6 per cent) were image rows. The browse card reads exactly one of them,
+  // `p.property_images[0]?.image_url`, client/src/components.tsx:332, and there
+  // is no other reader of this route that touches a second. Narrowed to one
+  // ordered row of two columns the same answer is 317,291 bytes, 87.6 per cent
+  // less, with every card still holding its photograph.
+  //
+  // `created_at asc` is what makes it a cover rather than a coin toss. The
+  // unordered embed this replaces had no order at all, so `[0]` was whichever
+  // row the database handed back; the oldest upload is at least the same
+  // photograph on every request. It is NOT a landlord-chosen cover: nothing in
+  // this product lets him pick one, and this route is not the place to invent
+  // that.
+  //
+  // What it does not do: it saves JSON and not photographs. One 5 MiB original
+  // is twice the whole saving, and the listing page below still serves all 24
+  // at full size because a student looking at a room needs all 24. The two
+  // routes that have the same shape, /api/listings and /api/saved, are left
+  // alone here and named in ROUND-EGRESS.md with their own figures.
   app.get("/api/properties", async (req, res) => {
     const f = filtersSchema.parse(req.query);
     let q = client()
       .from("properties")
-      .select("*,property_images(*)")
+      .select("*,property_images(id,image_url)")
+      .order("created_at", { referencedTable: "property_images", ascending: true })
+      .limit(1, { referencedTable: "property_images" })
       .eq("status", "active");
     if (f.city) q = q.ilike("city", `%${f.city.replace(/[%_]/g, "")}%`);
     if (f.university) q = q.eq("university", f.university);
