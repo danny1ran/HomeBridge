@@ -36,6 +36,7 @@ import {
 import { BackToTop, PageMotion } from "./motion";
 import { NoticeBell } from "./notifications";
 import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
+import { rememberPendingSave } from "./pending-save";
 
 export function Logo() {
   return (
@@ -334,7 +335,13 @@ export function PropertyCard({
          What this still does not do is save it for them, and the sign-in page
          still says "Welcome back." to a saver rather than naming the home.
          Both need a word for "saving" in his redirect vocabulary, which is a
-         second proposal in his file and not this one. */
+         second proposal in his file and not this one.
+
+         WHAT IT DOES NOW DO. The room is remembered before they are sent
+         away, and claimed when their account arrives: `pending-save.ts` says
+         why it is a store and not another token on `next`, which the footer
+         route drops. The redirect itself is unchanged. */
+      rememberPendingSave(p.id);
       nav(
         `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
       );

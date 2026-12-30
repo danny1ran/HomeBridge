@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Navigate, useLocation, Link } from "react-router-dom";
 import type { Profile } from "../../shared/types";
+import { takePendingSave } from "./pending-save";
 export const configured = Boolean(
   import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY,
 );
@@ -62,6 +63,35 @@ export async function api<T = unknown>(
     );
   return body as T;
 }
+/* THE ROOM A STUDENT PRESSED SAVE ON WHILE THEY WERE SIGNED OUT.
+ *
+ * `pending-save.ts` records it at the press and says why it is a store rather
+ * than one more token on the owner's `next=` redirect. This is the other end.
+ * It is deliberately ONE place, and it is his: the provider already loads a
+ * student's saved rooms the moment their profile arrives, which is the single
+ * point BOTH routes out of the sign-in form converge on, and the only point
+ * the email-confirmation link converges on as well. The alternative was to
+ * call it beside each `navigate(safeNext)` in the auth form, which is two call
+ * sites that both read a redirect, and the footer route has no redirect to
+ * read. Putting it inside his own arrival means the row exists before
+ * `refreshSaved` asks for the list, so the heart and the saved list are both
+ * right on the first render and nothing flashes empty.
+ *
+ * It claims at most one room, once, for a student who pressed the control
+ * themselves. A refusal is not retried and not re-remembered: the student is
+ * then exactly where the product left them before this change, with a list
+ * they can fill by pressing the heart that is already in front of them.
+ */
+export async function claimPendingSave(): Promise<string | null> {
+  const id = takePendingSave();
+  if (!id) return null;
+  try {
+    await api(`/saved/${id}`, { method: "POST" });
+    return id;
+  } catch {
+    return null;
+  }
+}
 const AuthContext = createContext<{
   session: Session | null;
   recovering: boolean;
@@ -94,7 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => {
     setSavedIds([]);
-    if (profile?.role === "student") refreshSaved().catch(() => {});
+    if (profile?.role !== "student") return;
+    claimPendingSave().then(() => refreshSaved().catch(() => {}));
   }, [profile?.id]);
   async function refresh() {
     try {

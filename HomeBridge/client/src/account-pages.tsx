@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { authMessage, fieldsAtFault, type AuthField } from "./auth-message";
 import { signupEmailIssue } from "./signup-email";
+import { peekPendingSave } from "./pending-save";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -100,6 +101,30 @@ export function AuthPage({ register = false }: { register?: boolean }) {
      own, from the `/bookings` arm he wrote on 29 December; this is one more
      arm beside it, not a different mechanism. */
   const askingForAViewing = safeNext.startsWith("/properties/");
+  /* AND THE OTHER REASON A STUDENT IS SENT HERE. Pressing the save heart
+     signed out lands on this page, and until this it was greeted with
+     "Welcome back." on the first page of the product they had ever seen.
+     Measured in Chromium against the served production build, h2 on
+     /login?next=%2Fbrowse after the press: "Welcome back."
+
+     "Welcome back." is the owner's sentence, from 17 November, and it stays:
+     it is the right thing to say to somebody signing back in, which is what
+     this page is mostly for. What is added is one more arm beside the one the
+     viewing journey already has, in his own chain and his own shape. The page
+     cannot learn this from `safeNext`, because a saver's `next` is the browse
+     or map page they were standing on and is indistinguishable from an
+     ordinary visit, and on the footer route there is no `next` at all. It
+     reads the same pending press the save itself is claimed from, once, at
+     mount, without consuming it: the claim is the provider's job and happens
+     after the account exists.
+
+     It yields to every arm he or we already wrote. A student who chose a
+     viewing time is told about the viewing, and his own /bookings arm keeps
+     its sentence: this one only ever displaces the generic greeting, which is
+     the only case where the page had nothing better to say. */
+  const [pressedSave] = useState(() => peekPendingSave() !== null);
+  const keepingAHome =
+    pressedSave && !askingForAViewing && !safeNext.startsWith("/bookings");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || (register && seconds)) return;
@@ -180,11 +205,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? (askingForAViewing ? "Create an account to ask for this viewing." : "Create your RabbitNest account.") : askingForAViewing ? "Log in to ask for this viewing." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
+          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? (askingForAViewing ? "Create an account to ask for this viewing." : keepingAHome ? "Create an account to keep this home." : "Create your RabbitNest account.") : askingForAViewing ? "Log in to ask for this viewing." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : keepingAHome ? "Log in to keep this home." : "Welcome back."}
         </h2>
         <p className="muted">
           {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : askingForAViewing
             ? "RabbitNest asks who you are before it tells a landlord you are coming. It takes a moment, and then you land back on the viewing times you were reading."
+            : keepingAHome
+            ? "Saved homes live with your account. This one is waiting, and it will be in your saved list the moment you are in."
             : register
             ? "Your housing search starts with a connection."
             : "Log in to your homes, viewings, and next steps."}
