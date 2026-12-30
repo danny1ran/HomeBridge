@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Plus, CalendarDays, Pencil, Trash2, Upload } from "lucide-react";
 import type { Property, Slot } from "../../shared/types";
 import {
@@ -27,6 +27,7 @@ import {
 } from "./image-ceiling";
 import { CAMPUSES } from "./uni/campuses";
 import { PinPicker } from "./pin-picker";
+import { carriedFormError, photographRefusal } from "./photograph-refusal";
 export function Listings() {
   const { data, error, loading } = useLoad(
     () => api<Property[]>("/listings"),
@@ -133,6 +134,15 @@ async function countListingFolder(folder: string): Promise<number | null> {
 export function PropertyForm() {
   const { id } = useParams();
   const nav = useNavigate();
+  // Carried across the navigation below, because that navigation REMOUNTS this
+  // component: /listings/new and /listings/:id/edit are two different <Route>
+  // elements in main.tsx, so React tears the form down and builds a new one,
+  // and a sentence in useState does not survive it. Measured on the served
+  // build on 30 December 2026: a landlord who attached one photograph to a new
+  // listing was moved to "Edit your listing." with the photograph gone and
+  // `document.querySelector(".notice.error")` null. They were told nothing at
+  // all. supply-evidence/report-photograph.json holds the run.
+  const carried = carriedFormError(useLocation().state);
   const { profile } = useAuth();
   const { data, loading, error, reload } = useLoad(
     () =>
@@ -144,11 +154,22 @@ export function PropertyForm() {
     [id],
   );
   const [busy, setBusy] = useState(false),
-    [formError, setFormError] = useState(""),
+    [formError, setFormError] = useState(carried),
     [feedback, setFeedback] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [remove, setRemove] = useState(""),
     [city, setCity] = useState("");
+  // Somewhere for the carried sentence to land, the same way a refused sign-in
+  // is given somewhere to land in account-pages.tsx. The form it arrives on is
+  // long: measured at 390 x 844 on the served build, the notice sits below the
+  // whole listing form and a landlord dropped at the top of "Edit your
+  // listing." never meets it. Focus, not a scroll call, because `Notice`
+  // already takes a landing ref and already sets tabIndex on it, so this adds
+  // no element, no rule and no pixel.
+  const refusal = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (carried && !loading) refusal.current?.focus();
+  }, [carried, loading]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -227,10 +248,10 @@ export function PropertyForm() {
     } catch (e) {
       setFormError(message(e));
       if (!id && savedId) {
-        nav(`/listings/${savedId}/edit`);
-        setFormError(
-          "Listing created, but an image upload failed. Please upload your images again.",
-        );
+        // In the navigation, not in state: see `carried` above.
+        nav(`/listings/${savedId}/edit`, {
+          state: { formError: photographRefusal(message(e)) },
+        });
       }
     } finally {
       setBusy(false);
@@ -504,7 +525,11 @@ export function PropertyForm() {
               ))}
             </div>
           ) : null}
-          {formError && <Notice error>{formError}</Notice>}
+          {formError && (
+            <Notice error landing={refusal}>
+              {formError}
+            </Notice>
+          )}
           {feedback && <Notice>{feedback}</Notice>}
           <div className="form-actions">
             <button className="button" disabled={busy}>
