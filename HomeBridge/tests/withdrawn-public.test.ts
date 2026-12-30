@@ -613,7 +613,11 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
     const present = (
       await readdir(new URL("../supabase/migrations", import.meta.url))
     )
-      .filter((f) => f.endsWith(".sql") && !f.startsWith("019"))
+      // 019 is this round's own file and 020 is RN-SWEEP's. Both are younger
+      // than the manifest, which pins 001 to 018 against silent edits.
+      .filter(
+        (f) => f.endsWith(".sql") && !f.startsWith("019") && !f.startsWith("020"),
+      )
       .sort();
     assert.deepEqual(present, THROUGH_018.slice().sort());
   });

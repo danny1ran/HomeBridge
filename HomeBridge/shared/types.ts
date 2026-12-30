@@ -209,6 +209,14 @@ export interface Withdrawal {
   notices_kept?: number;
   account_events_kept?: number;
   reports_kept?: number;
+  // What the withdraw route did with the photographs, which the function
+  // itself cannot do: no SQL in this project can remove a storage object, so
+  // the route removes them around it, under the person's own token, and counts
+  // both outcomes. See 020_photograph_sweep.sql. Only the files of listings
+  // already off the site are touched, so a kept count of zero does not mean
+  // every photograph is gone. Absent on a server that has not run 020.
+  photographs_removed?: number;
+  photographs_kept?: number;
 }
 // One line of one conversation about one viewing. The sender's name is
 // resolved when the thread is read and never stored, which is why a person who

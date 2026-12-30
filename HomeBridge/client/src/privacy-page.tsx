@@ -202,6 +202,16 @@ export function Privacy() {
                   Taking your name back is not taking your homes off the site.
                 </li>
                 <li>
+                  If you are an owner: the photographs on any listing of yours
+                  that is still on the site. A photograph&rsquo;s file can be
+                  opened by anyone who kept its address, and that address does
+                  not expire. When you take your name back, RabbitNest removes
+                  the photographs of the listings you have already taken off the
+                  site and tells you how many it could not remove. The ones on a
+                  listing that is still up stay there until you remove them
+                  yourself, one at a time, on the listing.
+                </li>
+                <li>
                   If you are an owner and you cancelled a viewing, the notice
                   that told the student names you, and it stays in her notices.
                   RabbitNest does not go back and edit what somebody was told at

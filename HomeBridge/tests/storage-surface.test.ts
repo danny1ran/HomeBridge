@@ -406,8 +406,8 @@ test("C. a withdrawn room's photograph outlives its listing", async (t) => {
       const calls = [...server.matchAll(/\.remove\(/g)].length + [...client.matchAll(/\.remove\(\[/g)].length;
       assert.equal(
         calls,
-        3,
-        "two in the server (the upload rollback and DELETE /api/images/:id) and one in the client (the upload rollback). A fourth means somebody added a remover and this count has to be read again.",
+        4,
+        "three in the server (the upload rollback, DELETE /api/images/:id and, since RN-SWEEP, the withdraw route) and one in the client (the upload rollback). A fifth means somebody added a remover and this count has to be read again.",
       );
       assert.match(
         server,
@@ -415,9 +415,22 @@ test("C. a withdrawn room's photograph outlives its listing", async (t) => {
         "the account withdrawal route exists",
       );
       const withdraw = server.slice(server.indexOf(`app.post("/api/profile/withdraw"`));
+      // RN-SWEEP, 29 December 2026: THIS ASSERTION IS THE OPPOSITE OF THE ONE
+      // IT REPLACED, and the reason is the defect this file reported. It read
+      // `!withdraw.includes(".remove(")` with the message "and it removes no
+      // file", which was the measurement and is no longer the product: the
+      // route now reads 020 part A's list and removes the files of the
+      // listings this person has already taken off the site, under her own
+      // token, before 013's function takes her name back. What it still does
+      // not do is touch an active listing's photographs, and that is asserted
+      // below rather than left to the sentence.
       assert.ok(
-        !withdraw.slice(0, 400).includes(".remove("),
-        "and it removes no file",
+        withdraw.includes(".remove("),
+        "the withdrawal removes the files it can",
+      );
+      assert.ok(
+        withdraw.includes("my_photographs_off_the_site"),
+        "and asks 020 part A which ones, so an active listing keeps its photographs",
       );
     },
   );

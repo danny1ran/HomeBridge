@@ -1056,6 +1056,27 @@ const withdrawalSummary = (r: Withdrawal) =>
   r.already
     ? "Your name and email were already replaced with placeholders."
     : `Your name now reads \u201c${r.after?.full_name}\u201d and your email address is \u201c${r.after?.email}\u201d. Nothing was taken away: ${r.bookings_kept} of your bookings, ${r.properties_kept} of your listings, ${r.notices_kept} of your notices, ${r.account_events_kept} entries in your record and ${r.reports_kept} of your own notes are all still there.`;
+/* THE PHOTOGRAPHS, said separately and only when there were any, because it is
+   the one sentence on this page about something that was really removed rather
+   than kept. A photograph's file can be opened by anyone holding its address
+   and the address does not expire, so a count that was wrong in the
+   comfortable direction would be the worst sentence on the page. The route
+   counts what the storage gave up and what it kept, and both numbers are said.
+   An active listing's photographs are not touched at all: withdrawing a name
+   is not retiring a listing, and /privacy says the same thing in the same
+   words. Nothing is printed on a server that has not run 020. */
+const photographSummary = (r: Withdrawal) => {
+  const gone = r.photographs_removed ?? 0,
+    kept = r.photographs_kept ?? 0;
+  if (!gone && !kept) return "";
+  const one = (n: number) => (n === 1 ? "photograph" : "photographs");
+  return (
+    `${gone ? `${gone} ${one(gone)} from the listings you had already taken off the site ${gone === 1 ? "was" : "were"} removed from storage.` : ""}` +
+    `${gone && kept ? " " : ""}` +
+    `${kept ? `${kept} ${one(kept)} could not be removed and ${kept === 1 ? "is" : "are"} still there, so ${kept === 1 ? "it is" : "they are"} still on the listing with a Remove button.` : ""}` +
+    " Photographs on a listing that is still on the site were not touched."
+  );
+};
 
 export function ProfileSettings() {
   const { profile, refresh } = useAuth();
@@ -1240,7 +1261,12 @@ export function ProfileSettings() {
           )}
           {withdrawError && <Notice error>{withdrawError}</Notice>}
           {withdrawn ? (
-            <Notice>{withdrawalSummary(withdrawn)}</Notice>
+            <>
+              <Notice>{withdrawalSummary(withdrawn)}</Notice>
+              {photographSummary(withdrawn) && (
+                <Notice>{photographSummary(withdrawn)}</Notice>
+              )}
+            </>
           ) : asking ? (
             <>
               <p>Replace your name and email address now?</p>

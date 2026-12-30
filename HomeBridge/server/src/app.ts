@@ -843,7 +843,73 @@ export function createApp(config: {
   // that claims to have run should be able to show what it did.
   app.post("/api/profile/withdraw", async (req, res) => {
     const r = req as unknown as AuthRequest;
-    res.json(result(await r.db.rpc("pseudonymise_my_account")));
+    // THE PHOTOGRAPHS GO FIRST, and until this round nothing in the product
+    // ever removed one on a withdrawal. Measured in tests/storage-sweep.test.ts
+    // part B: a landlord withdrew, every photograph row stayed where it was by
+    // design, and every file stayed in a public bucket whose URLs do not
+    // expire. The row vanished from every reader's view in the same instant,
+    // so the listing was gone from the site and the photograph was still being
+    // served to anyone holding its address.
+    //
+    // WHICH ONES. 020 part A answers with the files of the listings this person
+    // has already taken off the site, and with nothing else. A withdrawal does
+    // not retire a landlord's listings: 013 part D and /privacy both say so,
+    // and emptying an active listing's photographs would leave a live
+    // advertisement for a room nobody can see. The count of what stayed is in
+    // the answer so the profile page can say it rather than imply the rest went.
+    //
+    // THE ORDER IS 018'S, and the file goes before the row for the reason
+    // DELETE /api/images/:id gives at length: a row deleted first leaves a file
+    // nothing in the product can address. Judged on DATA and not on error for
+    // the same reason, with the same list() question after an empty answer,
+    // because a real Supabase reports success for nothing done.
+    //
+    // A REFUSAL DOES NOT BLOCK THE WITHDRAWAL. The person asked for her name to
+    // be taken back and that part needs no bucket. A file the storage kept is
+    // counted as kept, its row stays so that the Remove button still reaches
+    // it, and she is told the number rather than a comfortable total.
+    const off = result(
+      await r.db.rpc("my_photographs_off_the_site"),
+    ) as Array<{ image_id: string; storage_path: string }> | null;
+    let photographs_removed = 0;
+    let photographs_kept = 0;
+    for (const photo of off ?? []) {
+      let gone = false;
+      try {
+        const removed = result(
+          await r.db.storage
+            .from("property-images")
+            .remove([photo.storage_path]),
+        );
+        gone = Boolean(removed?.length);
+        if (!gone) {
+          const cut = photo.storage_path.lastIndexOf("/");
+          const found = result(
+            await r.db.storage
+              .from("property-images")
+              .list(photo.storage_path.slice(0, cut), {
+                search: photo.storage_path.slice(cut + 1),
+                limit: 1,
+              }),
+          );
+          // An absent path answers the same empty list as one row-level
+          // security hid, and an absent path is already the state this route
+          // wants, so let it through and take the row with it.
+          gone = !found?.length;
+        }
+      } catch {
+        gone = false;
+      }
+      if (gone) {
+        result(await r.db.from("property_images").delete().eq("id", photo.image_id));
+        photographs_removed += 1;
+      } else photographs_kept += 1;
+    }
+    res.json({
+      ...result(await r.db.rpc("pseudonymise_my_account")),
+      photographs_removed,
+      photographs_kept,
+    });
   });
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
