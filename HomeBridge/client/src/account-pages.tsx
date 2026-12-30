@@ -50,6 +50,38 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     error && faulty.includes(field)
       ? { "aria-invalid": true as const, "aria-describedby": errorId }
       : {};
+  /* WHERE A REFUSED ATTEMPT LEAVES A KEYBOARD, AND IT WAS NOWHERE.
+     Measured on the served build at 390x844, driven headless over the DevTools
+     protocol: pressing Enter on "Create account" and getting the mail-quota
+     refusal left `document.activeElement` at `<body>`, because the button the
+     student had just pressed is disabled in the same render that starts the
+     cooldown and a browser does not keep focus on a disabled control. The
+     comment above `faulty` says a reader who tabs back into the email box is
+     told that it is the thing that failed; with focus on `<body>` there is no
+     box to tab back into, and the next Tab begins the document again at the
+     skip link.
+
+     So the refusal is given somewhere to land: the box the refusal is about
+     when it names one, and the sentence itself when it does not, which is
+     every quota and service refusal. `Notice` has carried a `landing` ref and
+     a tabIndex of -1 since it was written and one caller already uses it.
+
+     NOTHING IS ANNOUNCED TWICE BY THIS. The sentence is a role="alert" and is
+     spoken once when it arrives; a reader speaks a focused element because
+     focus reached it, not because a live region fired, and the field case
+     speaks the box and its aria-describedby, which is the same sentence
+     attached to the box it is about. */
+  const refusal = useRef<HTMLDivElement>(null);
+  const formEl = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const field =
+      faulty[0] &&
+      formEl.current?.querySelector<HTMLElement>(`[name="${faulty[0]}"]`);
+    (field || refusal.current)?.focus();
+    // `error` alone: `faulty` is set in the same render and read here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
   const [pendingEmail, setPendingEmail] = useState("");
   const [retryAt, setRetryAt] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -235,7 +267,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             }}>Use a different address</button>
           </section>
         ) : (
-        <form className="form-stack" onSubmit={submit}>
+        <form className="form-stack" onSubmit={submit} ref={formEl}>
           {register && (
             <>
               <label>
@@ -286,7 +318,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             />
             {register && <small>Use at least 8 characters.</small>}
           </label>
-          {error && <Notice error id={errorId}>{error}</Notice>}
+          {error && <Notice error id={errorId} landing={refusal}>{error}</Notice>}
           <button className="button full" disabled={busy || !configured || (register && seconds > 0)}>
             {busy ? "Please wait…" : register && seconds ? `Try again in ${seconds}s` : register ? "Create account" : "Log in"}
             <ArrowRight size={17} />

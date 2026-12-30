@@ -326,13 +326,37 @@ describe("D. the form attaches the sentence to the boxes, and only those", () =>
     }
   });
 
-  test("the error notice can be pointed at, and the form points at it", () => {
-    const source = read("account-pages.tsx");
-    assert.match(
-      source,
-      /<Notice error id=\{errorId\}>/,
-      "the error notice carries no id, so no field can describe itself with it",
+  test("the error notice can be pointed at, and the form points at it", async () => {
+    /* THIS ASSERTION WAS A SOURCE MATCH ON `<Notice error id={errorId}>` AND
+       IT WENT RED FOR THE WRONG REASON. Adding one more prop to that element,
+       which changed nothing about the id or about what points at it, broke a
+       pin whose subject is whether a field can describe itself with the
+       sentence. So it is asked of the rendered page instead: refuse the form
+       and read the id off the notice that actually came out. */
+    const view = await render(
+      page("/register", h(account.AuthPage, { register: true })),
     );
+    try {
+      const form = view.root.querySelector("form.form-stack");
+      assert.ok(form, "the sign-up form did not render");
+      const React = await import("react");
+      await React.act(async () => {
+        form.dispatchEvent(
+          new view.window.Event("submit", { bubbles: true, cancelable: true }),
+        );
+      });
+      await React.act(async () => {});
+      const notice = view.root.querySelector(".notice.error");
+      assert.ok(notice, "a refused sign-up produced no notice to point at");
+      assert.equal(
+        notice.id,
+        "auth-error",
+        "the error notice carries no id, so no field can describe itself with it",
+      );
+    } finally {
+      view.cleanup();
+    }
+    const source = read("account-pages.tsx");
     for (const field of ["email", "password"])
       assert.match(
         source,
