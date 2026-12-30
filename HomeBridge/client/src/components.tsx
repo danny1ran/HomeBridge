@@ -243,6 +243,26 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 // Keep image failures from leaving broken image icons or collapsing the layout.
+//
+// THE PLACEHOLDER SAYS ONE THING AND IS NAMED ANOTHER. /room.svg draws the
+// sentence "Property photos coming soon" inside itself, so that is what a
+// sighted reader is told. Two other things were told to a reader using a
+// screen reader, and both were measured on the served build:
+//
+//   * On a browse card the caller passes src={images[0]?.image_url ||
+//     "/room.svg"}, which is a TRUTHY string, so neither branch below fired
+//     and the alt was the caller's: "Private room interior". A card with no
+//     photograph and a card with one carried the SAME alt. The placeholder
+//     was not merely described differently, it was described as a photograph
+//     of a room that nobody has photographed.
+//   * On a listing with no photographs the gallery passes no src, so this read
+//     "Property photo unavailable", which is the sentence for a photograph
+//     that exists and would not load, not for one that was never taken.
+//
+// So: a missing photograph is named with the sentence the placeholder draws,
+// and "unavailable" is kept for what it was written for, a real URL that
+// failed. Nothing moves on the screen; the <img> and the file are unchanged.
+const PLACEHOLDER = "/room.svg";
 export function PropertyImage({
   src,
   alt,
@@ -252,11 +272,18 @@ export function PropertyImage({
   useEffect(() => {
     setFailed(false);
   }, [src]);
+  const never = !src || src === PLACEHOLDER;
   return (
     <img
       {...props}
-      src={failed || !src ? "/room.svg" : src}
-      alt={failed || !src ? "Property photo unavailable" : alt}
+      src={never || failed ? PLACEHOLDER : src}
+      alt={
+        never
+          ? "Property photos coming soon"
+          : failed
+            ? "Property photo unavailable"
+            : alt
+      }
       loading={
         props.loading ?? (props.fetchPriority === "high" ? "eager" : "lazy")
       }

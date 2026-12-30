@@ -125,7 +125,7 @@ export function PropertyGallery({ property }: { property: Property }) {
       <div className="gallery-track" style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}>
         {images.length ? images.map((photo, i) => <div className="gallery-slide" key={photo.id} aria-hidden={i !== index}>
           {reachable(i) ? <PropertyImage src={photo.image_url} alt={`${property.title} — ${property.is_demo ? "illustrative sample " : ""}photo ${i + 1}`} fetchPriority={i === 0 ? "high" : "auto"} /> : null}
-        </div>) : <div className="gallery-slide"><PropertyImage alt="Property photo unavailable" /></div>}
+        </div>) : <div className="gallery-slide"><PropertyImage alt="Property photos coming soon" /></div>}
       </div>
       {total > 1 && <>
         <button type="button" className="gallery-arrow gallery-prev" aria-label="Previous photo" onClick={() => move(-1)}><ChevronLeft size={22} /></button>

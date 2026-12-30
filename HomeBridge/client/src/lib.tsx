@@ -29,14 +29,30 @@ export async function api<T = unknown>(
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const r = await fetch(`${import.meta.env.VITE_API_URL || ""}/api${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
-      ...options.headers,
-    },
-  });
+  /* A fetch that never reaches the API rejects with the BROWSER'S own
+     TypeError, and `message()` hands that straight to a role="alert". On the
+     served build with the API refusing connections, the sentence a student
+     read was "Failed to fetch" - Chrome's wording, and "Load failed" in
+     Safari, and "NetworkError when attempting to fetch resource" in Firefox.
+     Nobody wrote any of them. The product already has a sentence for exactly
+     this condition, four lines below, for the case where a static host answers
+     the API route with the index page; it is the same outage to a reader, so
+     it gets the same sentence. */
+  let r: Response;
+  try {
+    r = await fetch(`${import.meta.env.VITE_API_URL || ""}/api${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error(
+      "RabbitNest could not reach its API. Please try again later.",
+    );
+  }
   if (r.headers.get("content-type")?.includes("text/html"))
     throw new Error("RabbitNest could not reach its API. Please try again later.");
   const body = r.status === 204 ? null : await r.json().catch(() => null);
