@@ -26,7 +26,7 @@ import { sniffImageType } from "../../shared/image-sniff.js";
 import {
   chooseSender,
   deliverAfterResponse,
-  resolveLandlordForBooking,
+  resolveRecipientForBooking,
   type Database,
   type Sender,
 } from "./mail/index.js";
@@ -714,7 +714,7 @@ export function createApp(config: {
     // succeeded would be a poor way to pay for it.
     deliverAfterResponse({
       res,
-      lookup: resolveLandlordForBooking(mailDb, id),
+      lookup: resolveRecipientForBooking(mailDb, id),
       sender,
       site,
     });
@@ -726,6 +726,26 @@ export function createApp(config: {
         p_booking: uuid.parse(req.params.id),
       }),
     );
+    // The notice for the other participant is already in the table:
+    // cancel_booking wrote it in the same transaction as the cancellation, and
+    // worked out which side to address, so nothing here decides who is told.
+    //
+    // This route needs the send more than the booking route does, and that is
+    // the reason it is here. A booking the landlord has not read costs him an
+    // appointment he did not know about. A cancellation the other person has
+    // not read costs them the journey: the body this sends says "Do not travel
+    // to it", and a sentence that only appears once somebody opens the site is
+    // not a sentence that stops a journey. Either participant may cancel, so
+    // either participant may be the one travelling.
+    //
+    // The id is the one the RPC above already parsed. If it were not a uuid,
+    // uuid.parse would have thrown before this line could be reached.
+    deliverAfterResponse({
+      res,
+      lookup: resolveRecipientForBooking(mailDb, req.params.id),
+      sender,
+      site,
+    });
     res.status(204).end();
   });
   app.patch(

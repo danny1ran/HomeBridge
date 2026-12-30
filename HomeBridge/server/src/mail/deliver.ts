@@ -25,7 +25,7 @@ import {
 import type { Sender } from "./transport.js";
 // What a send needs: one notice and one address, the recipient's own. Resolving
 // it is somebody else's job, because resolving it is the part that needs
-// elevated access to the database. See resolveLandlordForBooking below.
+// elevated access to the database. See resolveRecipientForBooking below.
 export type Addressed = { notice: Notice; to: string };
 export type Lookup = () => Promise<Addressed | null>;
 export function deliverAfterResponse(options: {
@@ -102,7 +102,15 @@ export type Database = {
     };
   };
 };
-export function resolveLandlordForBooking(
+// Named for what it resolves and not for who it used to resolve. It reads the
+// newest notice written against one booking and the address of whoever that
+// notice is addressed to, and it does not know or care which side of the
+// viewing that is. A booking tells the landlord; a cancellation tells the other
+// participant, whichever one did not click, because add_notice has already
+// worked that out inside the transaction that made the change. The first
+// version of this was called resolveLandlordForBooking, which was true of the
+// only route that called it and became a lie the moment a second route did.
+export function resolveRecipientForBooking(
   db: Database | null,
   bookingId: string,
 ): Lookup {
