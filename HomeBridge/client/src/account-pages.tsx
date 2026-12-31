@@ -1263,8 +1263,26 @@ export function ProfileSettings() {
             what the word promises. What it can do is overwrite the two things
             it holds about you: your name becomes &ldquo;Withdrawn
             account&rdquo; and your email address becomes a placeholder that can
-            never be written to. Everywhere RabbitNest showed your name, it
-            shows that instead.
+            never be written to. Almost everywhere RabbitNest showed your name,
+            it shows that instead.
+          </p>
+          {/* CORRECTED BY RN-OVERSTATED, 30 December 2026. The sentence above
+              read "Everywhere RabbitNest showed your name, it shows that
+              instead", and 013_pseudonymise.sql names the exception in its own
+              head, under "A HAZARD THIS PROCEDURE DOES NOT CLOSE": "a landlord
+              who pseudonymises his profile still has his real name in the
+              stored body of every cancellation notice he ever sent, in
+              somebody else's inbox [...] This function does not rewrite those
+              bodies". That is deliberate and 009 gives the reason. /privacy
+              says it. This page did not, and this page is the only one with
+              the button on it, so the one person deciding was the one person
+              not told. For a student the old sentence was true; for an owner
+              who has ever cancelled a viewing it was not. */}
+          <p>
+            The exception is a notice already sent. If you are an owner and you
+            cancelled a viewing, the notice that told the student names you, and
+            it stays in her notices: RabbitNest does not go back and rewrite
+            what somebody was told at the time.
           </p>
           <p>Before you do it, six things that are true afterwards.</p>
           <ul>

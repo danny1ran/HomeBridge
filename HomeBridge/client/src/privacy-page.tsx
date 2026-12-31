@@ -233,12 +233,34 @@ export function Privacy() {
           <li>
             <div>
               <h2>Notices are kept, and carry no contact details</h2>
+              {/* CORRECTED BY RN-OVERSTATED, 30 December 2026. This said
+                  "When a viewing is booked, cancelled or completed [...]
+                  RabbitNest writes you a notice", with nothing on it about
+                  whose action it was, and the database is built so that it can
+                  never be true of your own: 006_notifications.sql's
+                  add_notice() opens with "if p_recipient is null or
+                  p_recipient = p_actor then return; end if;" and the comment
+                  above that line says why. So book_viewing() writes to the
+                  landlord and not to the student who booked;
+                  complete_booking() writes to the student and not to the owner
+                  who pressed it; cancel_booking() writes to whichever of them
+                  did not click; and notify_listing_retired() skips the owner
+                  with "b.student_id is distinct from auth.uid()". A student
+                  reading this booked her first viewing, was promised a notice
+                  of it, and found "Nothing to report." notices-page.tsx was
+                  corrected to say "the other person" in both its subtitle and
+                  its empty state by an earlier round; this page was the last
+                  surface still promising more notice than the product sends,
+                  and the wording here is now the wording there. */}
               <p>
-                When a viewing is booked, cancelled or completed, or a home you
-                are due to visit comes off the site, RabbitNest writes you a
-                notice. Notices are kept so that you have a record of what you
-                were told at the time. You can mark one read. There is no way to
-                delete one, for you or for anyone else.
+                When the other person books, cancels or completes a viewing, or
+                a home you are due to visit comes off the site, RabbitNest
+                writes you a notice. What you do yourself is in your record and
+                not in your notices: the one function that writes a notice
+                returns without writing when the person it would tell is the
+                person who acted. Notices are kept so that you have a record of
+                what you were told at the time. You can mark one read. There is
+                no way to delete one, for you or for anyone else.
               </p>
               <p>
                 A notice says what happened and which home it was about. It does
@@ -414,10 +436,12 @@ export function Privacy() {
                   There is no phone and no chat outside a viewing. RabbitNest
                   writes to your email address in two cases. The first is the
                   link that confirms your account or resets your password. The
-                  second is a short note when a viewing you are part of is
-                  booked or cancelled, and that one is sent only if whoever runs
-                  this site has set up sending at all. The note is a copy of the
-                  notice you can read here, so it can carry the home&rsquo;s
+                  second is a short note when the other person books or cancels
+                  a viewing you are part of, and that one is sent only if
+                  whoever runs this site has set up sending at all. It follows
+                  the notice, so it reaches whoever the notice reached and never
+                  you about something you did yourself. The note is a copy of
+                  the notice you can read here, so it can carry the home&rsquo;s
                   address, and the owner&rsquo;s name if the owner is the one
                   who cancelled. It never carries an email address or a
                   telephone number, and it never carries anything either of you

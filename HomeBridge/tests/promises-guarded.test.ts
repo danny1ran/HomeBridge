@@ -859,3 +859,217 @@ test("neither page promises a removal nothing in the product performs", async (t
     );
   });
 });
+
+// =============================================================================
+// RN-OVERSTATED. THE THIRD SHAPE, AND IT IS THE ONE THE LAST TWO ROUNDS FOUND
+// TWICE WITHOUT NAMING IT.
+//
+// RN-UNGUARDED found a sentence that was FLATLY FALSE. RN-TWELVE found one that
+// was OVERSTATED: true when somebody comes back, conditional when nobody does,
+// written as though it always held. Both defects have the same shape and this
+// round went looking for it on purpose. Three more statements have it and all
+// three turn on the same hinge: WHO ACTED.
+//
+// The hinge is one line of SQL. 006_notifications.sql's add_notice() opens
+//
+//     if p_recipient is null or p_recipient = p_actor then return; end if;
+//
+// so the product is built never to tell you about your own action, which is
+// deliberate, good, and the reason notices-page.tsx says "the other person" in
+// both its subtitle and its empty state. Two pages had not caught up:
+// privacy-page.tsx promised a notice "when a viewing is booked, cancelled or
+// completed" with nothing on it about whose action it was, and its mail bullet
+// promised a note "when a viewing you are part of is booked or cancelled" when
+// the mail follows the notice and therefore skips the actor too
+// (resolveRecipientForBooking reads the newest notice on the booking). The
+// third is account-pages.tsx: "Everywhere RabbitNest showed your name, it shows
+// that instead", on the only page with the withdrawal button on it, when
+// 013_pseudonymise.sql names in its own head the one place it does not.
+//
+// Guarded as RELATIONS, each held against the code that makes it true or false,
+// so a reword stays green and a withdrawal reddens. Proved both ways, plus a
+// partial each, in make-it-work/overstated-evidence/results-verify.json.
+// =============================================================================
+
+/** A clause granting YOU a notice about an event. Deliberately loose on the
+    verb: "writes you a notice", "you are sent a notice", "a notice arrives"
+    are the same promise and a reword between them must not matter. */
+const noticeToYou = (c: string) =>
+  /\bnotice\b/i.test(c) &&
+  /\byou\b|\byour\b/i.test(c) &&
+  /\b(?:writes?|written|sends?|sent|gives?|given|arrives?|tells?|told)\b/i.test(
+    c,
+  );
+/** The clause names whose action it was, in any of the ways English offers. */
+const namesTheOther =
+  /\bthe other person\b|\bthe other of you\b|\bsomebody else\b|\bsomeone else\b|\bthe other party\b|\bwhoever did not\b|\bnot the one who\b/i;
+/** The event list the promise is made about. Both verbs, so a clause about one
+    event ("if the owner cancels your viewing, the notice names them") is not
+    read as the general promise. */
+const theEventList = (c: string) =>
+  /\bbook\w*\b/i.test(c) && /\bcancel\w*\b/i.test(c);
+
+// -----------------------------------------------------------------------------
+// 13. THE NOTICE PROMISE, ON THE PAGE AND IN THE FUNCTION THAT DECIDES IT.
+//
+// Ranked first of this round's three by what a student loses: she books her
+// first viewing, has just read that RabbitNest writes her a notice when a
+// viewing is booked, opens her notices and reads "Nothing to report." The page
+// does not tell her that her own booking is in her record instead, so the only
+// thing she has to go on is a feed that looks broken.
+// -----------------------------------------------------------------------------
+test("the pages promise notice for the other person's action and not for your own", async (t) => {
+  const notices = unSqlCommented(await sql("006_notifications.sql"));
+  const log = unSqlCommented(await sql("011_account_log.sql"));
+
+  await t.test("the database refuses to notify an actor, in one place", () => {
+    assert.match(
+      fn(notices, "add_notice"),
+      /if p_recipient is null or p_recipient = p_actor then return; end if;/,
+      "add_notice() no longer returns early for the actor, so a page may now promise notice of your own action; re-read this whole test",
+    );
+    // And the three callers still send it to the other side. If one of them
+    // ever addresses the actor, the early return is the only thing stopping it
+    // and this test should fail loudly rather than the page quietly becoming
+    // true for the wrong reason.
+    assert.match(
+      fn(log, "book_viewing"),
+      /add_notice\(p\.landlord_id,auth\.uid\(\)/,
+      "booking no longer notifies the landlord",
+    );
+    assert.match(
+      fn(log, "complete_booking"),
+      /add_notice\(b\.student_id,auth\.uid\(\)/,
+      "completion no longer notifies the student",
+    );
+    assert.match(
+      log,
+      /b\.student_id is distinct from auth\.uid\(\)/,
+      "a retired listing no longer skips the owner who retired it",
+    );
+  });
+
+  await t.test("so the privacy page says whose action it is", async () => {
+    const section = block(
+      uncommented(await src("privacy-page.tsx")),
+      "<h2>Notices are kept, and carry no contact details</h2>",
+      "<Kept",
+    );
+    const sweeping = clauses(section).filter(
+      (c) => noticeToYou(c) && theEventList(c) && !namesTheOther.test(c),
+    );
+    assert.deepEqual(
+      sweeping,
+      [],
+      "the privacy page has gone back to promising you a notice whoever acted, which add_notice() will not write",
+    );
+    assert.ok(
+      clauses(section).some(
+        (c) =>
+          /\byourself\b/i.test(c) &&
+          (/\brecord\b/i.test(c) || NEGATION.test(c)),
+      ),
+      "the privacy page stopped telling her where her own actions go instead",
+    );
+  });
+
+  await t.test("and the notices page still agrees with it", async () => {
+    // The surface she actually reads when the feed is empty. It was corrected
+    // first; this holds the two pages to one answer, which is the thing that
+    // went wrong: one surface was right for days while the other was not.
+    const page = uncommented(await src("notices-page.tsx"));
+    assert.equal(
+      clauses(page).filter(
+        (c) => noticeToYou(c) && theEventList(c) && !namesTheOther.test(c),
+      ).length,
+      0,
+      "the notices page has gone back to promising a feed of your own actions",
+    );
+  });
+
+  await t.test("and the mail bullet says it too", async () => {
+    const page = uncommented(await src("privacy-page.tsx"));
+    const mails = /resolveRecipientForBooking/.test(
+      await server("mail/deliver.ts"),
+    );
+    assert.ok(mails, "the mail recipient lookup is gone; re-read this test");
+    // The mail is a copy of the notice and is addressed from the notice, so it
+    // inherits the actor rule. A clause promising mail about an event must not
+    // promise it to whoever caused the event.
+    // NO `!NEGATION` HERE, and the probe is why. The first version of this
+    // filter excluded any clause carrying a denial, and NEGATION includes
+    // "only": the withdrawn sentence reads "that one is sent only if whoever
+    // runs this site has set up sending at all", so probe WD2 put the
+    // overstatement back and went green. What makes the clause safe is naming
+    // whose action it was, not denying something somewhere in it.
+    const promised = clauses(page).filter(
+      (c) =>
+        /\b(?:note|mail|email|writes to your email)\b/i.test(c) &&
+        theEventList(c) &&
+        !namesTheOther.test(c),
+    );
+    assert.deepEqual(
+      promised,
+      [],
+      "the privacy page has gone back to promising mail whoever booked or cancelled, when the mail follows the notice and skips the actor",
+    );
+  });
+});
+
+// -----------------------------------------------------------------------------
+// 14. WITHDRAWAL, AND THE ONE PLACE THE NAME STAYS.
+//
+// Third by what a student loses, because the person who loses here is an owner,
+// and first by when he loses it: this is the page with the button, so the
+// sweeping version of the sentence is read in the moment the decision is made.
+// 013 does not rewrite a notice body, on purpose, and 009 gives the reason. The
+// page may say so or the procedure may change; it may not say neither.
+// -----------------------------------------------------------------------------
+test("the withdrawal page does not promise a replacement everywhere", async (t) => {
+  const file = unSqlCommented(await sql("013_pseudonymise.sql"));
+  const at = file.indexOf(
+    "create or replace function public.pseudonymise_my_account()",
+  );
+  assert.ok(at > 0, "pseudonymise_my_account() is gone from 013");
+  const body = file.slice(at, file.indexOf("$$;", at));
+
+  await t.test("the procedure still leaves notice bodies alone", () => {
+    assert.ok(
+      !/update\s+public\.notifications/i.test(body),
+      "pseudonymise_my_account() now rewrites notice bodies; if it rewrites the cancellation name too, the page may go back to the sweeping sentence, so re-read this whole test",
+    );
+    assert.match(
+      body,
+      /update public\.profiles/,
+      "the procedure no longer replaces the profile at all; re-read this test",
+    );
+  });
+
+  await t.test("so the page does not claim every place", async () => {
+    const page = uncommented(await src("account-pages.tsx"));
+    const sweeping = clauses(page).filter(
+      (c) =>
+        /\b(?:everywhere|every place|wherever|anywhere)\b/i.test(c) &&
+        /\bname\b/i.test(c) &&
+        !/\balmost\b|\bnearly\b|\bexcept\b|\bapart from\b|\bother than\b/i.test(
+          c,
+        ),
+    );
+    assert.deepEqual(
+      sweeping,
+      [],
+      "the withdrawal page has gone back to promising the placeholder shows everywhere, and 013 says in its own head that it does not",
+    );
+  });
+
+  await t.test("and it names the notice that keeps the name", async () => {
+    const page = uncommented(await src("account-pages.tsx"));
+    assert.ok(
+      clauses(page).some(
+        (c) =>
+          /\bnotice\b/i.test(c) && /\bcancel\w*/i.test(c) && /\bname/i.test(c),
+      ),
+      "the withdrawal page stopped naming the one place an owner's real name stays after he withdraws",
+    );
+  });
+});
