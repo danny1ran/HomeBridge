@@ -1014,6 +1014,54 @@ test("the pages promise notice for the other person's action and not for your ow
       "the privacy page has gone back to promising mail whoever booked or cancelled, when the mail follows the notice and skips the actor",
     );
   });
+
+  /* AND THE SAME BULLET, ASKED THE CLAIM INSTEAD OF THE PHRASE. The two
+     assertions above are satisfied by the words "the other person" appearing
+     anywhere in the clause, which is exactly what let the bullet stand while
+     promising a student mail "when the other person books": naming an actor
+     is not the same as naming one who exists. Only a student can book. 011's
+     book_viewing() raises 'Student account required' for any other role and
+     refuses a landlord his own property besides, so "the other person books"
+     is addressed to an owner and to nobody else, and the student reading it
+     is promised mail for an event that cannot be addressed to her by anyone.
+     Held against that refusal rather than against a wording: while the
+     database refuses a non-student a booking, a clause that promises mail
+     about a booking must say who does the booking. */
+  await t.test("and the mail bullet names who can book", async () => {
+    assert.match(
+      fn(log, "book_viewing"),
+      /public\.my_role\(\)<>'student' then raise exception 'Student account required'/,
+      "book_viewing() no longer refuses a non-student, so a page may now promise either role mail about the other one booking; re-read this whole test",
+    );
+    const page = uncommented(await src("privacy-page.tsx"));
+    // A clause that promises mail, and not one that merely says the word
+    // "email" about what somebody can SEE: the first version of this filter
+    // asked only for the noun and caught three clauses about the two names on
+    // the appointments page, which are not promises of mail at all. A sending
+    // verb is what makes it a promise. Unlike the assertion above this one
+    // does NOT require both verbs of theEventList, deliberately: a clause that
+    // promised mail about a booking alone is the exact thing being guarded
+    // against and must not be able to pass by dropping the word "cancels".
+    // AND THE ATTRIBUTION IS READ NEXT TO THE VERB, not anywhere in the
+    // clause: probe PW2 put the booking back on "the other person" and moved
+    // "a student" onto the cancellation half, which the first version of this
+    // filter accepted because it only asked whether the words "a student"
+    // occurred somewhere. The clause must name a student WITHIN forty
+    // characters of the booking verb. That is still a proximity test and not a
+    // parse, and it is written down as the limit it is.
+    const unattributed = clauses(page).filter(
+      (c) =>
+        /\b(?:note|mail|email)\b/i.test(c) &&
+        /\b(?:writes?|written|sends?|sent|arrives?|goes out)\b/i.test(c) &&
+        /\bbook\w*\b/i.test(c) &&
+        !/\ba student\b[^.]{0,40}\bbook\w*\b/i.test(c),
+    );
+    assert.deepEqual(
+      unattributed,
+      [],
+      "the privacy page promises mail about a booking without saying a student is the one who books, so a student is promised mail for an event the database cannot address to her",
+    );
+  });
 });
 
 // -----------------------------------------------------------------------------
@@ -1585,4 +1633,106 @@ test("the appointment card tells both roles what happened to their own details",
       );
     },
   );
+});
+
+// -----------------------------------------------------------------------------
+// 20. WHAT A RECORD CAN HOLD, AGAINST WHAT ITS EMPTY STATE PROMISES. Added by
+// RN-RESIDUES for the residue RN-BOTHROLES named: /record's intro was widened
+// to all six kinds last round and its EMPTY STATE, a different sentence on the
+// same page, still named four on the owner's arm and three on the student's.
+//
+// Held against the writers rather than against the wording. Every one of the
+// six kinds is written to BOTH roles: book_viewing() logs the student as
+// 'subject' and the landlord as 'counterparty', cancel_booking() logs both and
+// then logs contact_withdrawn for both, complete_booking() logs the landlord as
+// 'subject' and the student as 'counterparty', the properties trigger logs the
+// retirement to new.landlord_id and to every student with a live booking, and
+// 013 logs the pseudonymisation to whoever ran it, which either role may do. So
+// neither arm may be short, and an arm being short is exactly the fault that
+// has now been found on this page three rounds running.
+//
+// THE LIMIT, STATED: each kind is located in the arm by its own subject word
+// (book, cancel, complet, off RabbitNest, contact details, placeholder) and not
+// by a relation, because an enumeration in prose has nothing else to be keyed
+// on. A reword that keeps the kind named stays green; a reword that renames the
+// kind itself reddens, which is the cost of guarding a list at all and is
+// cheaper than the list going short again.
+// -----------------------------------------------------------------------------
+test("the record's empty state names every kind that record can hold", async (t) => {
+  const log = unSqlCommented(await sql("011_account_log.sql"));
+  const thirteen = unSqlCommented(await sql("013_pseudonymise.sql"));
+
+  await t.test("the log still writes all six kinds to both roles", () => {
+    for (const [what, re] of [
+      [
+        "a booking, to the owner",
+        /log_account_event\(p\.landlord_id,'booking_created','counterparty'/,
+      ],
+      [
+        "a booking, to the student",
+        /log_account_event\(auth\.uid\(\),'booking_created','subject'/,
+      ],
+      [
+        "a cancellation, to both",
+        /log_account_event\(other,'booking_cancelled','counterparty'/,
+      ],
+      [
+        "contact withdrawal, to both",
+        /log_account_event\(p\.landlord_id,'contact_withdrawn','rabbitnest'/,
+      ],
+      [
+        "a completion, to the student",
+        /log_account_event\(b\.student_id,'booking_completed','counterparty'/,
+      ],
+      [
+        "a completion, to the owner",
+        /log_account_event\(auth\.uid\(\),'booking_completed','subject'/,
+      ],
+      [
+        "a retirement, to the owner",
+        /log_account_event\(new\.landlord_id,'listing_retired'/,
+      ],
+      [
+        "a retirement, to the student",
+        /log_account_event\(b\.student_id,'listing_retired','counterparty'/,
+      ],
+    ] as [string, RegExp][])
+      assert.match(
+        log,
+        re,
+        `the log no longer records ${what}; re-read this whole test`,
+      );
+    assert.match(
+      thirteen,
+      /log_account_event\([^)]*'account_pseudonymised'/,
+      "013 no longer records a withdrawal in the record, so the arms may stop naming it; re-read this whole test",
+    );
+  });
+
+  await t.test("and both arms of the empty state name all six", async () => {
+    const page = uncommented(await src("record-page.tsx"));
+    const at = page.indexOf('title="Nothing has happened yet."');
+    assert.ok(at > 0, "the record's empty state moved or was renamed");
+    const empty = page.slice(at, page.indexOf("</Empty>", at));
+    const arms = empty.match(/"[^"]{80,}"/g) ?? [];
+    assert.equal(
+      arms.length,
+      2,
+      "the record's empty state no longer has one arm per role, so one role is reading the other's sentence",
+    );
+    for (const arm of arms)
+      for (const [kind, re] of [
+        ["a booking", /\bbook\w*\b/i],
+        ["a cancellation", /\bcancel\w*\b/i],
+        ["a completion", /\bcomplet\w*\b/i],
+        ["a home coming off RabbitNest", /\boff RabbitNest\b/i],
+        ["contact details stopping", /\bcontact details\b/i],
+        ["a withdrawal", /\bplaceholder/i],
+      ] as [string, RegExp][])
+        assert.match(
+          arm,
+          re,
+          `an arm of the record's empty state stopped naming ${kind}, which the log writes to both roles`,
+        );
+  });
 });

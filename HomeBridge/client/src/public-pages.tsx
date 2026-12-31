@@ -849,12 +849,43 @@ function PropertyDetailPage({
                       cancels. `.muted` works inside `.confirmation`, which
                       sets only a size, so the quieter tier costs no new rule:
                       it is the no-op in `.appointment-card` that was the
-                      exception, not the rule. */}
+                      exception, not the rule.
+
+                      THE OTHER HALF OF THE MUTUAL CLAIM, corrected by
+                      RN-RESIDUES in the same breath as the notice it mirrors.
+                      card-truth.test.ts holds these two sentences as one
+                      promise, "each side is told what the other can see", and
+                      RN-BOTHROLES named the owner's copy as false on both
+                      halves after a withdrawal. The student's copy is the same
+                      sentence with the parties swapped and was false in the
+                      same two ways, and it is reachable: 013 does not stop a
+                      student withdrawing and then carrying on, and
+                      card-truth.test.ts already proves a withdrawn owner's
+                      listing is still bookable.
+
+                      "Confirming shows the owner your full name and email
+                      address" is about HER profile, which this page holds, so
+                      it is branched on profile?.withdrawn_at, the same field
+                      the appointment card's stillSeesYou() and the withdrawal
+                      panel read. "and shows you theirs" is about HIS, and this
+                      page holds nothing about it: Property carries
+                      landlord_id, a title and an address and no profile at
+                      all, and putting his withdrawal state on a public listing
+                      route would be a new field, a new grant and a disclosure
+                      about him to somebody who has not booked anything. So
+                      that half stops being asserted and points at the card
+                      that does hold it, which is also the surface she reads it
+                      on. Fixing one side of a mirrored pair and leaving the
+                      other is the fault this project keeps finding; this is
+                      both sides. */}
                   <p className="muted">
-                    Confirming shows the owner your full name and email
-                    address, and shows you theirs. RabbitNest shows both until
-                    30 days after the viewing ends, and stops sooner if either
-                    of you cancels.
+                    {profile?.withdrawn_at
+                      ? "Confirming shows the owner the placeholders that stand in place of your full name and email address, because you took yours off RabbitNest."
+                      : "Confirming shows the owner your full name and email address."}{" "}
+                    What you can see of theirs is on your appointments page once
+                    the viewing is booked. RabbitNest shows a name and an email
+                    address until 30 days after the viewing ends, and stops
+                    sooner if either of you cancels.
                   </p>
                   <button
                     className="button full"

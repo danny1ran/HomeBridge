@@ -174,6 +174,31 @@ test("each side is told what the other can see, when it becomes true", async (t)
   const listing = flat(uncommented(await src("public-pages.tsx")));
   const notices = flat(uncommented(await src("notices-page.tsx")));
 
+  /* RE-ANCHORED TO THE CLAIM BY RN-RESIDUES, and it is the FOURTH
+     word-for-word pin in four rounds caught holding a false sentence in
+     place. Both halves of this test asserted their sentence as a string, so
+     both went green while the sentence claimed that each party can see the
+     other's real name and address whatever either of them has done. 013 lets
+     either of them replace their own two fields, and this very file proves a
+     withdrawn owner's listing is still bookable, so both sentences were false
+     on the reader's own half whenever the reader had withdrawn, and false on
+     the other half whenever the other party had. A pin cannot notice that,
+     because the sentence it pins is the defect.
+
+     Asked as relations instead. What must stay true: the disclosure is still
+     made at the moment that causes it; the arm for a reader who has NOT
+     withdrawn still names the two things the other side is shown; there is an
+     arm for a reader who HAS, chosen by the reader's own withdrawn_at and not
+     by a word; and the 30 day span and the cancellation clause are still
+     there. A reword of any of them stays green and a withdrawal of any of
+     them reddens, which is what sections 18 and 19 of
+     promises-guarded.test.ts were built on and what the probes in
+     make-it-work/residues-evidence measure. */
+  /** The reader's own half: somebody is shown their full name and email
+      address. Loose on the verb and on the subject, tight on the pair. */
+  const showsTheirDetails = (s: string) =>
+    /\b(?:full name)\b/.test(s) && /\bemail address\b/.test(s);
+
   await t.test("the student is told at the step that does it", () => {
     const block = listing.slice(
       listing.indexOf('<div className="confirmation">'),
@@ -181,14 +206,23 @@ test("each side is told what the other can see, when it becomes true", async (t)
     );
     assert.ok(block.length > 0, "the confirmation step moved");
     assert.ok(
-      block.includes(
-        "Confirming shows the owner your full name and email address, and shows you theirs.",
-      ),
+      /Confirming shows the owner[^"]*/.test(block) && showsTheirDetails(block),
+      "the confirmation step stopped telling her what confirming shows the owner",
+    );
+    assert.match(
+      block,
+      /profile\?\.withdrawn_at/,
+      "the confirmation step tells a student who withdrew that the owner is shown her real name and email, which 013 replaced",
+    );
+    assert.match(
+      block,
+      /placeholder/i,
+      "the arm for a student who withdrew stopped naming the placeholders she is shown as",
     );
     assert.ok(
-      block.includes(
-        "RabbitNest shows both until 30 days after the viewing ends, and stops sooner if either of you cancels.",
-      ),
+      /30 days after the viewing ends/.test(block) &&
+        /if either of you cancels/.test(block),
+      "the confirmation step stopped saying how long the exchange lasts",
     );
   });
 
@@ -196,15 +230,33 @@ test("each side is told what the other can see, when it becomes true", async (t)
     // He presses nothing when a viewing is booked, so the booking notice is
     // the event, and this sentence is beside it.
     assert.match(notices, /n\.kind === "booking_confirmed" && \(/);
+    const at = notices.indexOf('n.kind === "booking_confirmed"');
+    const block = notices.slice(at, notices.indexOf("notice-item-actions", at));
     assert.ok(
-      notices.includes(
-        "They can see your full name and email address on their appointments page, as you can see theirs.",
-      ),
+      showsTheirDetails(block),
+      "the booking notice stopped telling the owner which two things of his she is shown",
+    );
+    assert.match(
+      block,
+      /profile\?\.withdrawn_at/,
+      "the booking notice tells an owner who withdrew that the student can see his real name and email, which 013 replaced",
+    );
+    assert.match(
+      block,
+      /placeholder/i,
+      "the arm for an owner who withdrew stopped naming the placeholders he is shown as",
     );
     assert.ok(
-      notices.includes(
-        "RabbitNest shows both until 30 days after the viewing ends, and stops sooner if either of you cancels.",
-      ),
+      /30 days after the viewing ends/.test(block) &&
+        /if either of you cancels/.test(block),
+      "the booking notice stopped saying how long the exchange lasts",
+    );
+    // And neither sentence may go back to asserting the OTHER party's half,
+    // which is the half no surface here can check: the Notice row carries no
+    // profile and Property carries no landlord profile either.
+    assert.ok(
+      !/as you can see theirs|and shows you theirs/.test(notices + listing),
+      "a surface went back to claiming the other party's details are visible, which neither page holds the field to know",
     );
   });
 

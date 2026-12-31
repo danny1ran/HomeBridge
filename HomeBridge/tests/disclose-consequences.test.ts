@@ -300,12 +300,36 @@ test("an earlier change altered nothing that was settled", async (t) => {
   // in it is present and that one of them carries the sentence. That is the
   // fact. Removed here.
 
-  await t.test("the booking step's own disclosure is unchanged", async () => {
+  // THE SECOND REPAIR, BY RN-RESIDUES, AND IT IS THE SAME FAULT AS THE ONE
+  // ABOVE. This asserted the booking step's disclosure BYTE FOR BYTE, to say
+  // that an earlier round had modelled its own wording on it and must not have
+  // edited it. What it actually did was hold a false sentence in place: it
+  // read "and shows you theirs", which is a claim about the owner's name and
+  // address, and the confirmation step holds no field that could know whether
+  // 013 has replaced them, and "shows the owner your full name and email
+  // address", which 013 makes false about the reader herself. The pin went
+  // green for as long as the sentence stayed wrong and would have reddened the
+  // moment it was put right, which is the opposite of a guard.
+  //
+  // What this test is FOR is that the step still carries a disclosure at all,
+  // so that is what it asks. WHICH disclosure, on both arms and against 013,
+  // is card-truth.test.ts's "each side is told what the other can see", which
+  // is where the claim belongs: that file already holds the owner's half of
+  // the same sentence.
+  await t.test("the booking step still makes its own disclosure", async () => {
     const page = await src("public-pages.tsx");
+    const at = page.indexOf('<div className="confirmation">');
+    assert.ok(at > 0, "the confirmation step moved");
+    const block = page.slice(at, page.indexOf("Confirm reservation", at));
     assert.match(
-      page,
-      /Confirming shows the owner your full name and email\s*\n?\s*address, and shows you theirs\. RabbitNest shows both until\s*\n?\s*30 days after the viewing ends, and stops sooner if either\s*\n?\s*of you cancels\./,
-      "this round modelled its disclosure on this one and must not have edited it",
+      block,
+      /Confirming shows the owner/,
+      "the confirmation step stopped saying what confirming does",
+    );
+    assert.ok(
+      /\bemail address\b/.test(block) &&
+        /30 days after the viewing ends/.test(block),
+      "the confirmation step stopped naming what is shown or for how long",
     );
   });
 });

@@ -111,7 +111,32 @@ function line(event: AccountEvent) {
     events are the same four the intro above already lists; what
     changes is whose hand is on them. The link and the label are not
     new words either: they are the pair this same Empty already shows
-    an owner on the dashboard and on the appointments page. */
+    an owner on the dashboard and on the appointments page.
+
+    AND BOTH ARMS WERE SHORT, corrected by RN-RESIDUES, which is the residue
+    RN-BOTHROLES named after correcting the intro two paragraphs down and
+    which is a different sentence from it. Counted against the six kinds
+    AccountEvent carries and against line() above, rather than against either
+    report: THE OWNER'S ARM NAMED FOUR (a booking at his listing, a
+    cancellation, a completion, contact details stopping) and THE STUDENT'S
+    NAMED THREE (her booking, her cancellation, contact details stopping).
+    The brief says three each; it is four and three. What each was missing,
+    read off 011 part D and 013 part B:
+
+      * listing_retired reaches BOTH. The properties trigger logs it to
+        new.landlord_id on every retirement and to b.student_id for every
+        live future booking at it.
+      * account_pseudonymised reaches both, because 013 logs it to whoever
+        ran it and either role may run it.
+      * booking_completed was missing from HER arm only. complete_booking()
+        logs the landlord as 'subject' and the student as 'counterparty', so
+        it is in her record too, and the owner's arm already said it.
+
+    A correction of two sentences that enumerate, in line()'s own words for
+    the same kinds and in the grammar the intro already uses. The link and the
+    labels are untouched. This page has now been changed in three consecutive
+    rounds, so both arms were read off the file as it stands rather than off
+    what any report says they say. */
 export function RecordPage() {
   const { profile } = useAuth();
   const { data, error, loading } = useLoad(
@@ -227,8 +252,8 @@ export function RecordPage() {
           label={landlord ? "Manage listings" : "Explore homes"}
         >
           {landlord
-            ? "When a student books a viewing at one of your listings, when one is cancelled or completed, or when contact details stop being shown, it will be listed here."
-            : "When you book a viewing, cancel one, or contact details stop being shown, it will be listed here."}
+            ? "When a student books a viewing at one of your listings, when one is cancelled or completed, when a home of yours comes off RabbitNest, when contact details stop being shown, or the day you replace your name and email address with placeholders, it will be listed here."
+            : "When you book a viewing, cancel one, when the owner marks one completed, when a home you are due to visit comes off RabbitNest, when contact details stop being shown, or the day you replace your name and email address with placeholders, it will be listed here."}
         </Empty>
       )}
     </div>

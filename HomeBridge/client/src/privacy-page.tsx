@@ -449,23 +449,48 @@ export function Privacy() {
                     body holding an email address or a telephone number, and
                     against cancel_booking(), whose body carries the home's
                     address and the owner's name when the owner is the one who
-                    cancelled. */}
+                    cancelled.
+
+                    CORRECTED AGAIN BY RN-RESIDUES, and it is the residue
+                    RN-BOTHROLES named and declined. The bullet said "a short
+                    note when the other person books or cancels a viewing you
+                    are part of". The mail follows the notice, the notice for a
+                    booking is addressed to the landlord alone, and 011's
+                    book_viewing() raises "Student account required" for any
+                    other role, so THE OTHER PERSON CANNOT BOOK unless the
+                    reader is an owner. A student was promised mail for an
+                    event no one can address to her, which is the same shape as
+                    the four-event sentence two sections up and was left
+                    standing by the same reading. This page has no useAuth and
+                    is read signed out, so the booking half names the role that
+                    does the booking rather than branching, exactly as the
+                    notices section on this page does. The cancellation half is
+                    unchanged and still says "the other person", because
+                    cancel_booking() does take either party.
+
+                    It was declined last round because section 13's guard
+                    turned on that phrase, so changing the sentence risked
+                    reddening a guard for a reason unrelated to its claim. The
+                    guard was changed FIRST, to ask whether a clause promising
+                    mail about a booking says who books, and was proved red
+                    against this sentence before a word of it moved. */}
                 <li>
                   There is no phone and no chat outside a viewing. RabbitNest
                   writes to your email address in two cases. The first is the
                   link that confirms your account or resets your password. The
-                  second is a short note when the other person books or cancels
-                  a viewing you are part of, and that one is sent only if
-                  whoever runs this site has set up sending at all. It follows
-                  the notice, so it reaches whoever the notice reached and never
-                  you about something you did yourself. The note is a copy of
-                  the notice you can read here, so it can carry the home&rsquo;s
-                  address, and the owner&rsquo;s name if the owner is the one
-                  who cancelled. It never carries an email address or a
-                  telephone number, and it never carries anything either of you
-                  wrote to the other. Once you and the owner have each
-                  other&rsquo;s email, anything you send each other that way is
-                  outside this site, where none of the rules on this page apply.
+                  second is a short note when a student books a viewing at one
+                  of your listings, or when the other person cancels a viewing
+                  you are part of, and that one is sent only if whoever runs
+                  this site has set up sending at all. It follows the notice, so
+                  it reaches whoever the notice reached and never you about
+                  something you did yourself. The note is a copy of the notice
+                  you can read here, so it can carry the home&rsquo;s address,
+                  and the owner&rsquo;s name if the owner is the one who
+                  cancelled. It never carries an email address or a telephone
+                  number, and it never carries anything either of you wrote to
+                  the other. Once you and the owner have each other&rsquo;s
+                  email, anything you send each other that way is outside this
+                  site, where none of the rules on this page apply.
                 </li>
                 <li>
                   Nothing limits how many viewings one person can book. An owner

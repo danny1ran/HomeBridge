@@ -142,13 +142,67 @@ export function NoticesPage() {
                       role test: book_viewing() addresses this kind to the
                       landlord and to nobody else, and a test asserts that, so
                       a role test here would be a second opinion about a fact
-                      the migration already settles. */}
+                      the migration already settles.
+
+                      FALSE ON BOTH HALVES AFTER A WITHDRAWAL, corrected by
+                      RN-RESIDUES, and it is the mutual case a third time. The
+                      sentence was "They can see your full name and email
+                      address on their appointments page, as you can see
+                      theirs." It is one claim about TWO people's visibility,
+                      so each half breaks on a different person's withdrawal,
+                      and neither half is weakened by the other being true:
+
+                        * "They can see your full name and email address" is
+                          about the READER's own profile. 013 replaces his name
+                          and his address with placeholders and 001's update
+                          grant is column-scoped to (full_name,
+                          preferred_timezone), so the address cannot be typed
+                          back. After he withdraws she sees the placeholders,
+                          and the thread page resolves sender names at read
+                          time out of profiles, so that is what she sees there
+                          too.
+                        * "as you can see theirs" is about HERS. 013 does not
+                          stop the second party running it either, which is the
+                          same fact RN-WHOACTED keyed the appointment card on.
+
+                      WHY stillSeesYou(profile) DOES NOT SERVE HERE, asked
+                      because the helper was built for this exact shape one
+                      round ago. It answers the first half and cannot answer
+                      the second: it is keyed on profile.withdrawn_at, and the
+                      only thing this page holds about the other party is the
+                      Notice row, which carries id, kind, title, body,
+                      booking_id, property_id, actor_id, read_at and
+                      created_at, and no profile of anybody. There is no field
+                      here to key her half on, and adding one would be a new
+                      request. Its words do not fit either: it is a trailing
+                      clause of a row that is already about the other person's
+                      withdrawal ("and they still see your name and email
+                      address."), while this is the whole disclosure and
+                      carries "on their appointments page". And moving it would
+                      redden section 16 of promises-guarded.test.ts, which
+                      slices account-pages.tsx from stillSeesYou to
+                      contactRows and asserts both arms live in that slice, for
+                      a reason that has nothing to do with this page.
+
+                      So the CONDITION is shared and the sentence is not. The
+                      first half is branched on profile?.withdrawn_at, the same
+                      field, the same meaning and the same absence behaviour
+                      the helper and the withdrawal panel already read: on a
+                      server that has not run 012 the field is absent, the
+                      condition is false, and the reader is told what he was
+                      told before. The second half stops being asserted at all
+                      and points at the appointments card, which is the one
+                      surface holding her withdrawn_at and which already says
+                      which of the two she is showing him. */}
                   {n.kind === "booking_confirmed" && (
                     <p>
-                      They can see your full name and email address on their
-                      appointments page, as you can see theirs. RabbitNest shows
-                      both until 30 days after the viewing ends, and stops
-                      sooner if either of you cancels.
+                      {profile?.withdrawn_at
+                        ? "They see the placeholders that stand in place of your full name and email address, because you took yours off RabbitNest."
+                        : "They can see your full name and email address on their appointments page."}{" "}
+                      What you can see of theirs is on your own appointments
+                      page. RabbitNest shows a name and an email address until
+                      30 days after the viewing ends, and stops sooner if either
+                      of you cancels.
                     </p>
                   )}
                   <p className="muted">{dateTime(n.created_at, zone)}</p>
