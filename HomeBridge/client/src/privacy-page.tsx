@@ -373,12 +373,36 @@ export function Privacy() {
                     is no way to report a person" stopped being true when 011
                     existed. The half of it that is still true, and is the
                     reason the section above exists, is kept and sharpened. */}
+                {/* CORRECTED BY RN-UNGUARDED, 30 December 2026, because it
+                    had become false and nothing was watching it. This bullet
+                    said "RabbitNest sends nothing to your email address". Two
+                    things in the shipped product send to it: the sign-in
+                    system's confirmation and password-reset links, which have
+                    always done so and which account-pages.tsx offers a Resend
+                    button for, and server/src/mail, which posts a copy of the
+                    booking and cancellation notice once a transport is
+                    configured. A reader was told the one thing the product
+                    could not do. What is written here is what the two paths
+                    actually carry, checked against compose.ts, which refuses a
+                    body holding an email address or a telephone number, and
+                    against cancel_booking(), whose body carries the home's
+                    address and the owner's name when the owner is the one who
+                    cancelled. */}
                 <li>
-                  There is no mail, no phone and no chat outside a viewing.
-                  RabbitNest sends nothing to your email address. Once you and
-                  the owner have each other&rsquo;s email, anything you send
-                  each other that way is outside this site, where none of the
-                  rules on this page apply.
+                  There is no phone and no chat outside a viewing. RabbitNest
+                  writes to your email address in two cases. The first is the
+                  link that confirms your account or resets your password. The
+                  second is a short note when a viewing you are part of is
+                  booked or cancelled, and that one is sent only if whoever
+                  runs this site has set up sending at all. The note is a copy
+                  of the notice you can read here, so it can carry the
+                  home&rsquo;s address, and the owner&rsquo;s name if the owner
+                  is the one who cancelled. It never carries an email address
+                  or a telephone number, and it never carries anything either
+                  of you wrote to the other. Once you and the owner have each
+                  other&rsquo;s email, anything you send each other that way is
+                  outside this site, where none of the rules on this page
+                  apply.
                 </li>
                 <li>
                   Nothing limits how many viewings one person can book. An owner
