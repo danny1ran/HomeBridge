@@ -30,11 +30,20 @@ type Notifications = {
   NoticesProvider: (p: { children?: ReactNode }) => ReactElement | null;
 };
 
-/** The product's own providers, so a page renders the way main.tsx renders it. */
+/** The product's own providers, so a page renders the way main.tsx renders it.
+ *
+ *  `pattern` is the route path main.tsx registers the page under, and it
+ *  matters for any page that reads a route parameter: a page mounted under
+ *  "*" gets `useParams()` with nothing in it, so a listing page renders its
+ *  own not-found arm and a test asserting on that page is asserting on the
+ *  wrong one while passing. Pass "/properties/:id" with a path of
+ *  "/properties/<some id>" to render the page a reader actually reaches.
+ */
 export async function renderPage(
   file: string,
   exportName: string,
   path = "/",
+  pattern = "*",
 ): Promise<Rendered> {
   const lib = await client<Lib>("lib.tsx");
   const components = await client<Components>("components.tsx");
@@ -59,7 +68,7 @@ export async function renderPage(
             h(
               router.Routes,
               null,
-              h(router.Route, { path: "*", element: h(Page) }),
+              h(router.Route, { path: pattern, element: h(Page) }),
             ),
           ),
         ),

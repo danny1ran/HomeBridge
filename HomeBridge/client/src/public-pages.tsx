@@ -50,7 +50,7 @@ import { EditorialHero, roomTypes } from "./v7-pages";
 import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
-import { mapLink } from "./listing-views";
+import { mapLink, hasMapPin } from "./listing-views";
 import { CAMPUSES } from "./uni/campuses";
 
 export function Home() {
@@ -621,11 +621,31 @@ function PropertyDetailPage({
           <PropertyGallery key={p.id} property={p} />
             <section className="rental-location-section" aria-labelledby="rental-location-title">
               <h2 id="rental-location-title">Location</h2>
-              <p className="muted">{p.is_demo ? "Explore the surrounding area. This sample pin is approximate." : "Location provided by the property owner."}</p>
+              {/* The map draws THIS listing, and the sentence above it says
+                  only what this listing's own row holds.
+
+                  It used to draw `demoProperties` whenever the row was
+                  is_demo. That is a constant in `shared/demo.ts`, not the
+                  catalogue: it holds twenty-five homes where the owner's own
+                  seed script inserts fifteen, so ten of the pins a student
+                  could click were listings no database has ever held, and
+                  "Show home details" on any of them navigated to a 404. It
+                  also carries a coordinate for every row, so a listing the
+                  database records with `latitude` null was drawn at a point
+                  on the map regardless, and `007_pin_required.sql` exists to
+                  say that an active listing without a pin is not finished.
+                  Measured against the owner's fifteen rows in
+                  `ROUND-FOREIGN.md`.
+
+                  So pass the row, as every non-demo listing already did. When
+                  it carries no pin the map says so in its own words, the same
+                  way /map and /u/:uni/housing already do, instead of showing
+                  a place nobody gave. */}
+              <p className="muted">{!hasMapPin(p) ? "No pin yet. The owner has not placed this home on the map." : p.is_demo ? "This sample pin is approximate, not a real rental address." : "Location provided by the property owner."}</p>
               <PropertyMap
                 key={p.id}
                 listingId={p.id}
-                properties={p.is_demo ? demoProperties : [p]}
+                properties={[p]}
                 initialCity={p.is_demo ? p.city : undefined}
                 selectedId={mapSelection?.pageId === p.id ? mapSelection.homeId : p.id}
                 onSelect={(homeId) => setMapSelection({ pageId: p.id, homeId })}
