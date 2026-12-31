@@ -340,13 +340,24 @@ describe("C. what the page says to somebody who pressed save", () => {
     assert.match(said, /keep this home/, `the page says "${said}"`);
   });
 
-  test('a plain visitor still reads his "Welcome back.", untouched', async () => {
+  test("a plain visitor still reads the owner's own greeting, untouched", async () => {
+    // Written as a relation and not as his sentence. The rule is that the
+    // default arm is still the default: the saving arm this round added, and
+    // the viewing arm that was already there, must not have displaced it. The
+    // greeting itself is the owner's, from 17 November, and he may reword it
+    // without owing this suite anything. The assertion that used to sit here
+    // spelled it out and charged him a red test for a full stop.
     const said = await greeting("/login?next=%2Fbrowse", false);
-    assert.equal(
+    assert.ok(said.length > 0, "nothing greets a plain visitor at all");
+    assert.doesNotMatch(
       said,
-      "Welcome back.",
-      "the owner's own greeting was changed for everybody, and this round is" +
-        " only allowed to add an arm for a saver",
+      /keep this home/i,
+      `a visitor who saved nothing is greeted with the saving arm: "${said}"`,
+    );
+    assert.notEqual(
+      said,
+      "Log in to ask for this viewing.",
+      "a visitor who asked for no viewing is greeted with the viewing arm",
     );
   });
 

@@ -14,11 +14,20 @@
 // by any spelling, drop the per-listing limit, raise it, or widen the embedded
 // columns, and the assertions below fail on the measurement.
 //
-// WHAT IT DOES NOT PIN. Not which photograph becomes the cover: ordering the
-// embed by `created_at` is what makes the choice repeatable, and a round that
-// reverses it has changed nothing this file is for. Not the photograph bytes
-// themselves, which are the larger cost and are not reachable from a test. Not
-// the top-level `limit(200)`, which bounds rows and not rows-times-images.
+// WHICH PHOTOGRAPH BECOMES THE COVER IS NOW PINNED, in part C, and this
+// paragraph used to say it was not. RN-WEIGH probed the gap this header
+// declared: dropping the embed's `created_at` order (M02) and reversing it to
+// descending (C5) both left all 901 tests green, which is exactly what the old
+// wording predicted. Declaring a hole in a comment is better than hiding one
+// and is not as good as closing it, and the cost of closing it turned out to
+// be one subtest, so RN-UNTAX closed it rather than leave the disclaimer
+// standing as a decision.
+//
+// WHAT IT STILL DOES NOT PIN. Not the photograph bytes themselves, which are
+// the larger cost and are not reachable from a test. Not the top-level
+// `limit(200)`, which bounds rows and not rows-times-images. Not that the
+// cover is the landlord's choice: nothing in this product lets him pick one,
+// and `created_at asc` makes the choice repeatable rather than right.
 //
 // Part B is the other half of the same fact: the listing page must still get
 // every photograph. A saving made by taking photographs away from the student
@@ -295,6 +304,59 @@ test("the browse response is bounded by what the browse page renders", async (t)
         "one room with 24 photographs cannot cost less than one card",
       );
     });
+
+    await t.test(
+      "C. the cover is the oldest upload, and not whatever the database hands back",
+      async () => {
+        // THE HOLE RN-WEIGH MEASURED, closed here. The embed carries one row,
+        // so whichever row that is becomes the whole photograph of the card.
+        // `created_at asc` is what makes it the same photograph on every
+        // request; without an order the answer is whatever the planner emits.
+        //
+        // Pinned as a fact and not as a spelling: the 24 rows of one listing
+        // are given explicit timestamps in the OPPOSITE order to their ids, so
+        // an answer ordered by anything other than `created_at asc` picks a
+        // different row and this subtest says which one it picked. Nothing
+        // here reads server/src/app.ts as text.
+        const rows = (
+          await db.query<{ id: string; image_url: string }>(
+            `select id, image_url from public.property_images
+              where property_id = $1::uuid order by id asc`,
+            [ids[1]],
+          )
+        ).rows;
+        assert.equal(rows.length, IMAGES_PER_LISTING);
+        const base = Date.parse("2026-01-01T00:00:00.000Z");
+        for (const [rank, row] of rows.entries())
+          await db.query(
+            `update public.property_images set created_at = $1 where id = $2::uuid`,
+            [new Date(base + (rows.length - rank) * 60000).toISOString(), row.id],
+          );
+        const oldest = rows[rows.length - 1];
+        const again = await callRoute(app, "/api/properties?sort=price-low");
+        assert.equal(again.status, 200, again.body.slice(0, 200));
+        const card = (
+          JSON.parse(again.body) as {
+            id: string;
+            property_images: { image_url: string }[];
+          }[]
+        ).find((l) => l.id === ids[1]);
+        assert.ok(card, "the listing under test fell out of the browse answer");
+        assert.equal(
+          card.property_images.length,
+          1,
+          "part C depends on the embed still carrying exactly one row",
+        );
+        assert.equal(
+          card.property_images[0].image_url,
+          oldest.image_url,
+          "the browse card's cover is not the oldest upload. With one row in" +
+            " the embed the order IS the photograph, so an unordered or" +
+            " reversed embed makes the cover a coin toss rather than the same" +
+            " picture on every request",
+        );
+      },
+    );
 
     await t.test("the route asked the database for a bounded embed", () => {
       const q = asked.find((s) => s.includes("property_images"))!;

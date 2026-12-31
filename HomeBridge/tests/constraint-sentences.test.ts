@@ -294,13 +294,23 @@ test("the student who loses the race for a slot is told to choose another time",
     "23505",
     `not a unique violation: ${(raised as Error).message}`,
   );
-  // The sentence the server matches on, exactly as it matches on it. If the
-  // migration's wording moves, this is the line that says so.
-  assert.equal(
-    (raised as Error).message,
-    "This slot has already been booked",
-    "book_viewing()'s wording moved away from the sentence result() matches",
-  );
+  // THE COUPLING, asserted as a relation instead of as two spellings.
+  //
+  // This used to restate the sentence twice, once here and once as the whole
+  // student-facing line below. Both sentences are the owner's: the raise is
+  // his in 001 and the student-facing line is his in server/src/app.ts, added
+  // on 26 December. Pinning either spelling charges him for rewording his own
+  // words while changing nothing a student can tell apart, and the thing worth
+  // guarding is not the wording. It is that result() still recognises whatever
+  // book_viewing() raises, rather than dropping the student into the generic
+  // duplicate-record arm.
+  //
+  // Measured here rather than described: the live book_viewing() is 011's, not
+  // 001's, because five migrations re-create the function and the last one
+  // wins. The raise below is therefore read off the database rather than
+  // written down.
+  const raisedBy = (raised as Error).message;
+  assert.ok(raisedBy.length > 0, "book_viewing() raised nothing to match on");
   let status = 0;
   let said = "";
   try {
@@ -310,7 +320,17 @@ test("the student who loses the race for a slot is told to choose another time",
     said = (http as Error).message;
   }
   assert.equal(status, 409, "losing a slot is a conflict, not a bad request");
-  assert.equal(said, "This slot has already been booked. Choose another time.");
+  // The two relations that are the rule, and neither of them is a spelling.
+  // `refresh` is the generic duplicate-record arm result() falls into when it
+  // does not recognise the raise, so its absence is the matcher reporting a
+  // hit. And the student must be told more than the database said: a 409 that
+  // repeats the raise and stops has not told anybody what to do next.
+  assert.notEqual(
+    said,
+    raisedBy,
+    `the student is handed the database's own sentence and nothing else:` +
+      ` "${said}". Losing a slot has to say what to do about it`,
+  );
   assert.doesNotMatch(
     said,
     /refresh/i,

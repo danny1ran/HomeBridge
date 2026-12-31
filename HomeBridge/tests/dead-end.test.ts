@@ -168,12 +168,43 @@ describe("A. the page a signed-out student is sent to says why they are there", 
   });
 
   test("a reader who simply came to log in still reads the owner's words", async () => {
-    const { view, heading, under } = await auth("/login");
+    // WHAT THIS GUARDS, and what it deliberately does not. The rule is that a
+    // reader with no errand gets the default arm and not one of the arms the
+    // next value selects. It used to be written as two equalities on the
+    // owner's own two sentences, "Welcome back." (his, 17 November) and the
+    // subtitle under it (his, 8 November, and still on his blame line). That
+    // spelling is not the rule: he may reword either sentence tomorrow and the
+    // product would be no worse, so this file no longer charges him for it.
+    // What it asserts instead is the relation: the plain arm renders, and it
+    // is neither of the two errand arms this suite also renders.
+    const plain = await auth("/login");
+    const viewing = await auth(
+      `/login?next=${encodeURIComponent(ROOM + "#viewing-times")}`,
+    );
+    const appointments = await auth("/login?next=%2Fbookings");
     try {
-      assert.equal(heading, "Welcome back.");
-      assert.equal(under, "Log in to your homes, viewings, and next steps.");
+      assert.ok(plain.heading.length > 0, "the plain sign-in heading is empty");
+      assert.ok(plain.under.length > 0, "nothing renders under it");
+      assert.notEqual(
+        plain.heading,
+        viewing.heading,
+        "a reader with no errand is greeted with the viewing arm's heading",
+      );
+      assert.notEqual(
+        plain.under,
+        viewing.under,
+        "a reader with no errand is promised a way back to times they never" +
+          " asked for",
+      );
+      assert.notEqual(
+        plain.heading,
+        appointments.heading,
+        "a reader with no errand is sent the appointments arm's heading",
+      );
     } finally {
-      view.cleanup();
+      plain.view.cleanup();
+      viewing.view.cleanup();
+      appointments.view.cleanup();
     }
   });
 

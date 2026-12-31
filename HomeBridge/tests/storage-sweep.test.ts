@@ -448,7 +448,17 @@ const OFF = [
   { image_id: "90000000-0000-4000-8000-0000000000a2", property_id: PROP, storage_path: `${USER}/${PROP}/a2.png`, listing_status: "unavailable" },
 ];
 
-function fakeSupabase(options: { canRemove?: boolean; off?: typeof OFF }) {
+// `absent` is the third answer a real bucket gives and the only one part D had
+// no fixture for until now: remove() answers 200 with an empty list, exactly as
+// it does when row-level security hid the object, AND list() then reports the
+// object is not there. 018 part B measured that pair on the local stack. It is
+// what a retry after an earlier refusal looks like, and the route must let it
+// through rather than keep the row for ever.
+function fakeSupabase(options: {
+  canRemove?: boolean;
+  absent?: boolean;
+  off?: typeof OFF;
+}) {
   const removed: string[] = [];
   const deletedRows: string[] = [];
   const order: string[] = [];
@@ -487,7 +497,7 @@ function fakeSupabase(options: { canRemove?: boolean; off?: typeof OFF }) {
         req.on("data", (c) => (s += c));
         req.on("end", () => r(JSON.parse(s || "{}").prefixes ?? []));
       });
-      if (options.canRemove === false) return send(200, []);
+      if (options.canRemove === false || options.absent) return send(200, []);
       removed.push(...prefixes);
       return send(200, prefixes.map((name) => ({ name })));
     }
@@ -496,7 +506,9 @@ function fakeSupabase(options: { canRemove?: boolean; off?: typeof OFF }) {
   return { server, removed, deletedRows, order };
 }
 
-async function withdraw(options: { canRemove?: boolean; off?: typeof OFF } = {}) {
+async function withdraw(
+  options: { canRemove?: boolean; absent?: boolean; off?: typeof OFF } = {},
+) {
   const fake = fakeSupabase(options);
   await new Promise<void>((r) => fake.server.listen(0, "127.0.0.1", r));
   const app = createApp({
@@ -555,6 +567,46 @@ test("D. withdrawing removes the photographs of the listings already off the sit
       "Withdrawn account",
     );
   });
+
+  await t.test(
+    "a file that is already gone takes its row with it, and is not counted kept",
+    async () => {
+      // THE BRANCH server/src/app.ts's withdrawal fallback exists for, and the
+      // one part D had no fixture for. remove() answers 200 with an empty list
+      // and list() then reports the object absent, which is what a retry after
+      // an earlier refusal looks like. `gone = !found?.length` is the line
+      // under test: flip it to a constant false and this is the only test in
+      // the suite that notices, which is why it is here.
+      const out = await withdraw({ absent: true });
+      assert.equal(out.status, 200);
+      assert.deepEqual(
+        out.removed,
+        [],
+        "the bucket removed nothing, because there was nothing there to remove",
+      );
+      assert.equal(
+        out.body.photographs_removed,
+        2,
+        "a file that is not there is off the site, and must be answered as" +
+          " removed rather than kept for ever",
+      );
+      assert.equal(
+        out.body.photographs_kept,
+        0,
+        "/privacy promises the landlord how many could not be removed. Two" +
+          " that are already gone is not two that were kept",
+      );
+      assert.equal(
+        out.deletedRows.length,
+        2,
+        "the rows must go with the files. A row whose file is absent is a row" +
+          " with a Remove button that can never do anything",
+      );
+      assert.deepEqual(out.order, [
+        "ask", "remove", "row", "remove", "row", "withdraw",
+      ]);
+    },
+  );
 
   await t.test("a withdrawal with nothing off the site removes nothing", async () => {
     const out = await withdraw({ off: [] });

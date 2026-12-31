@@ -313,11 +313,30 @@ test("result() keeps a P0001's detail, which PostgREST does carry", () => {
     }),
     "This conversation is closed. It ended 30 days ago.",
   );
-  // Nothing else gains a detail: a 42501 still says one thing and says it in
-  // our words.
+  // Nothing else gains a detail: a 42501 still says one thing, and it is the
+  // product's own sentence rather than anything the database said.
+  //
+  // Written as two relations and not as the sentence itself. The sentence is
+  // the owner's, on his blame line in server/src/app.ts since 8 November, and
+  // the rule here is about DETAIL and pass-through, not about its wording.
+  const deniedWithDetail = thrown({
+    code: "42501",
+    message: "whatever",
+    details: "and more",
+  });
   assert.equal(
-    thrown({ code: "42501", message: "whatever", details: "and more" }),
-    "You do not have permission for this action.",
+    deniedWithDetail,
+    thrown({ code: "42501", message: "whatever" }),
+    "a 42501 gained something from DETAIL. Only P0001 may carry one",
+  );
+  assert.ok(
+    deniedWithDetail !== null && deniedWithDetail.length > 0,
+    "a 42501 was not refused at all, or left the reader with nothing",
+  );
+  assert.doesNotMatch(
+    deniedWithDetail,
+    /whatever|and more/,
+    `the database's own words reached the reader: "${deniedWithDetail}"`,
   );
 });
 

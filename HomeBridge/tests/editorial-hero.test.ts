@@ -76,12 +76,23 @@ test("the four heroes are all of them, and all four are still there", async () =
   // then reads as a hero having been removed rather than rewritten, so read
   // the labels in the failure before concluding anything.
   assert.equal(found.length, 4, `labels found: ${JSON.stringify(found)}`);
-  assert.deepEqual(found.sort(), [
-    "About RabbitNest",
-    "For landlords",
-    "Rental safety · Ontario",
-    "Your details",
-  ]);
+  // The four labels used to be restated here in full. One of them is the
+  // owner's, on his blame line in client/src/public-pages.tsx since 17
+  // November, and restating it charged him for rewording a label while leaving
+  // all four heroes exactly where they are. The count above is the guard that
+  // caught the self-closing shape described in the comment; what the list adds
+  // over the count is that the four are four distinct labelled heroes and not
+  // one hero counted four times or an unlabelled one slipping through.
+  for (const label of found)
+    assert.ok(
+      label.length > 0,
+      `an EditorialHero caller carries no label: ${JSON.stringify(found)}`,
+    );
+  assert.equal(
+    new Set(found).size,
+    4,
+    `two heroes carry the same label: ${JSON.stringify(found.slice().sort())}`,
+  );
 });
 
 test("no caller hands EditorialHero a paragraph", async () => {
