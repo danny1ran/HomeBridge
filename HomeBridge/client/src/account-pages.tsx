@@ -573,6 +573,31 @@ const canComplete = (a: Appointment, profile: Profile | null) =>
    evidence under it. On a server that has not run 018 the field is absent,
    the condition is false, and the card reads exactly what it read before. */
 const placeholderContact = (withdrawnAt?: string | null) => !!withdrawnAt;
+/* THE LAST CLAUSE OF THE PLACEHOLDER ROW, WHICH WAS WRITTEN AS THOUGH THE
+   READER HAD NOT WITHDRAWN TOO. The row's job is to say what the OTHER
+   person's withdrawal did and did not do, and its closing reassurance,
+   "they still see your name and email address", is a statement about the
+   READER's own profile. It is true of a reader who has not run the procedure
+   and false of one who has, and nothing in the condition asked which.
+
+   Reachable, and reachable on both branches at once, because the row is
+   mirrored: both people on one booking can withdraw, 013 does not stop the
+   second from running it, and `a.student_name` stays truthy afterwards
+   because the procedure writes a placeholder name into full_name rather than
+   emptying it. So each of the two was told, on their own card, that the other
+   still sees a name and an address that both of them had replaced. The thread
+   page resolves sender names AT READ TIME out of profiles, so what they
+   actually see of each other is the placeholder.
+
+   Keyed on withdrawn_at on the reader's own profile, which is the same field
+   and the same meaning the withdrawal panel at line 1226 already reads, and
+   which 012 sets. On a server that has not run 012 the field is absent, the
+   condition is false, and the row reads exactly what it read before. No new
+   field, no new grant, no new request. */
+const stillSeesYou = (profile: Profile | null) =>
+  placeholderContact(profile?.withdrawn_at)
+    ? "and they see the placeholders that stand in place of your own name and email address."
+    : "and they still see your name and email address.";
 function contactRows(
   a: Appointment,
   profile: Profile | null,
@@ -587,7 +612,7 @@ function contactRows(
       if (placeholderContact(a.student_withdrawn_at))
         rows.push([
           "The student’s email address",
-          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, ${stillSeesYou(profile)}`,
         ]);
     } else if (a.student_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([
@@ -615,7 +640,7 @@ function contactRows(
       if (placeholderContact(a.landlord_withdrawn_at))
         rows.push([
           "The owner’s email address",
-          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, ${stillSeesYou(profile)}`,
         ]);
     } else if (a.landlord_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([

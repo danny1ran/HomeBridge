@@ -85,12 +85,33 @@ function line(event: AccountEvent) {
   }
 }
 
+/* THE SAME HALF-ROLE BRANCH THE APPOINTMENTS PAGE ALREADY FIXED, on
+    the one other page DashboardNav shows to both roles. /record is
+    <Protected> with no role and the strip carries "Your record" on
+    both branches, so an owner reaches this state, and until now all
+    three parts of it were written for a student: "Explore homes" to
+    /map, and a sentence beginning "When you book a viewing", which
+    book_viewing() in 011 refuses him outright with "Student account
+    required", errcode 42501. account-pages.tsx says this in its own
+    words about its own Empty: half a role branch is how a slice
+    leaves a contradiction behind.
+
+    The owner's sentence names what actually fills HIS record, read off
+    011 part D rather than guessed: a booking at one of his listings is
+    logged to him as 'counterparty' by book_viewing(), a cancellation
+    by either party reaches both rows, complete_booking() logs him as
+    'subject', and the properties trigger logs listing_retired. The
+    events are the same four the intro above already lists; what
+    changes is whose hand is on them. The link and the label are not
+    new words either: they are the pair this same Empty already shows
+    an owner on the dashboard and on the appointments page. */
 export function RecordPage() {
   const { profile } = useAuth();
   const { data, error, loading } = useLoad(
     () => api<AccountEvent[]>("/account-events"),
     [],
   );
+  const landlord = profile?.role === "landlord";
   const zone = profile?.preferred_timezone || "America/Toronto";
   const events = data ?? [];
   return (
@@ -179,11 +200,12 @@ export function RecordPage() {
       ) : (
         <Empty
           title="Nothing has happened yet."
-          link="/map"
-          label="Explore homes"
+          link={landlord ? "/listings" : "/map"}
+          label={landlord ? "Manage listings" : "Explore homes"}
         >
-          When you book a viewing, cancel one, or contact details stop being
-          shown, it will be listed here.
+          {landlord
+            ? "When a student books a viewing at one of your listings, when one is cancelled or completed, or when contact details stop being shown, it will be listed here."
+            : "When you book a viewing, cancel one, or contact details stop being shown, it will be listed here."}
         </Empty>
       )}
     </div>

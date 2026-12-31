@@ -499,11 +499,21 @@ test("C. 018 changes evidence and not behaviour or words", async (t) => {
   await t.test("the two card rows read what an earlier change shipped", async () => {
     // A change of evidence, not of words. Both sentences, byte for byte, and
     // the count, so neither side can be edited alone.
+    //
+    // THE CLOSING CLAUSE IS NO LONGER PART OF THE PIN, because it is no longer
+    // one sentence. RN-WHOACTED found that "they still see your name and email
+    // address" is a statement about the READER's profile and not about the
+    // withdrawal the row is reporting, false for a reader who has withdrawn
+    // too, so it moved into stillSeesYou(profile) and the row now ends with an
+    // interpolation. What is pinned here is everything up to that point, which
+    // is the part that is the same for both readers. The clause's two arms and
+    // the relation that chooses between them are asserted in
+    // promises-guarded.test.ts section 15, by the claim rather than the words.
     const page = await src("account-pages.tsx");
     for (const who of ["owner", "student"])
       assert.ok(
         page.includes(
-          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This ${who} took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.`,
+          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This ${who} took their name and email address off RabbitNest. The messages on this viewing still reach them, \${stillSeesYou(profile)}`,
         ),
         `the ${who} row's wording moved`,
       );

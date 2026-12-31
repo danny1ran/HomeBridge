@@ -1073,3 +1073,289 @@ test("the withdrawal page does not promise a replacement everywhere", async (t) 
     );
   });
 });
+
+// =============================================================================
+// RN-WHOACTED. THE SAME QUESTION, ASKED OF THE TWO SURFACES RN-OVERSTATED RAN
+// OUT OF TIME FOR: /record and the appointments page. Is this sentence true for
+// the person who clicked, or only for the other one?
+//
+// Two of the three answers it produced are guarded below. The third is not a
+// product change and cannot be guarded by a page: it is the sweeping access
+// denial that four surfaces carry, which is false of exactly one person, and
+// what section 17 holds is the fact the denial rests on rather than the words.
+//
+// Same shape as 13 and 14: each claim is held against the code that decides it,
+// so a reword stays green and a withdrawal reddens. Proved both ways, with a
+// partial for each and two comment-only controls, in
+// make-it-work/whoacted-evidence/results-verify.json.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 15. THE RECORD'S EMPTY STATE, AND THE ROLE book_viewing() REFUSES.
+//
+// /record is <Protected> with no role and DashboardNav carries "Your record" on
+// both branches, so an owner reaches an empty record and reads what is there.
+// All three parts of that state were written for a student. The appointments
+// page had the identical defect, found by measurement and fixed, and said so in
+// its own comment: half a role branch is how a slice leaves a contradiction
+// behind. This holds both pages to the fact underneath rather than to a wording:
+// while book_viewing() refuses a non-student, no empty state may tell an owner
+// that his own booking is what fills it.
+// -----------------------------------------------------------------------------
+test("no empty state tells an owner to do the one thing the database refuses him", async (t) => {
+  const log = unSqlCommented(await sql("011_account_log.sql"));
+
+  await t.test("the database still refuses a non-student a booking", () => {
+    assert.match(
+      fn(log, "book_viewing"),
+      /public\.my_role\(\)<>'student' then raise exception 'Student account required'/,
+      "book_viewing() no longer refuses an owner, so an empty state may now address him as somebody who books; re-read this whole test",
+    );
+    // And the rows an owner DOES get, which is what his sentence has to name.
+    assert.match(
+      fn(log, "book_viewing"),
+      /log_account_event\(p\.landlord_id,'booking_created','counterparty'/,
+      "a booking is no longer logged to the owner, so his record fills from somewhere else",
+    );
+  });
+
+  /** A clause telling the reader that their own booking is what fills a page.
+      Loose on the verb and on the tense, so a reword stays green. */
+  const youBook = (c: string) =>
+    /\byou\b|\byour\b/i.test(c) &&
+    /\bbook\w*\b/i.test(c) &&
+    !/\ba student\b|\bstudents\b|\bthe other person\b/i.test(c);
+
+  for (const file of ["record-page.tsx", "account-pages.tsx"])
+    await t.test(`${file} branches that sentence on the role`, async () => {
+      const page = uncommented(await src(file));
+      const unbranched = clauses(page).filter(
+        (c) =>
+          youBook(c) && /\blisted here\b|\bappear here\b|\bschedule\b/i.test(c),
+      );
+      // The student's arm says exactly this and must stay. What this asks is
+      // that the owner's arm exists at all: a page carrying the student's
+      // sentence and no role branch around it is the defect.
+      if (unbranched.length)
+        assert.match(
+          page,
+          /role === "landlord"|landlord \?/,
+          `${file} tells the reader their own booking fills the page and has no owner's arm`,
+        );
+    });
+
+  await t.test("and the owner's arm names whose action it is", async () => {
+    const page = uncommented(await src("record-page.tsx"));
+    assert.ok(
+      clauses(page).some(
+        (c) =>
+          /\ba student\b/i.test(c) &&
+          /\bbook\w*\b/i.test(c) &&
+          /\blisted here\b/i.test(c),
+      ),
+      "the record's empty state stopped telling an owner that it is a student's booking that fills it",
+    );
+  });
+});
+
+// -----------------------------------------------------------------------------
+// 16. THE PLACEHOLDER ROW'S CLOSING CLAUSE, WHICH IS ABOUT THE READER.
+//
+// The row reports the OTHER person's withdrawal and then closes with a sentence
+// about the reader's own profile: "they still see your name and email address".
+// True of a reader who has not run the procedure, false of one who has, and the
+// condition asked neither. Both people on one booking can withdraw, and the row
+// is mirrored, so each of the two was told the other still sees what both of
+// them had replaced.
+//
+// The relation: while the procedure replaces the caller's OWN name and address,
+// a row shown to that caller may not tell them the other person still sees the
+// real ones. If the procedure ever stops replacing them, this test should fail
+// rather than the page quietly becoming true again.
+// -----------------------------------------------------------------------------
+test("the card does not tell a withdrawn reader that their real name is still shown", async (t) => {
+  const file = unSqlCommented(await sql("013_pseudonymise.sql"));
+  const at = file.indexOf(
+    "create or replace function public.pseudonymise_my_account()",
+  );
+  assert.ok(at > 0, "pseudonymise_my_account() is gone from 013");
+  const body = file.slice(at, file.indexOf("$$;", at));
+
+  await t.test(
+    "the procedure still replaces the caller's own two fields",
+    () => {
+      assert.match(
+        body,
+        /update public\.profiles/,
+        "the procedure no longer replaces the profile at all; re-read this whole test",
+      );
+      assert.match(
+        body,
+        /full_name\s*=/,
+        "the procedure no longer replaces the name, so the row's closing clause may go back to one arm",
+      );
+    },
+  );
+
+  await t.test(
+    "so the clause has an arm for a reader who withdrew",
+    async () => {
+      const page = uncommented(await src("account-pages.tsx"));
+      // By the relation and not by the words: whatever the two arms say, the
+      // thing that chooses between them must be the READER's own withdrawal,
+      // read off the profile, and not the other person's field on the booking.
+      const at2 = page.indexOf("stillSeesYou");
+      assert.ok(
+        at2 > 0,
+        "the closing clause is one sentence again, so a reader who withdrew is told the other person still sees their real name",
+      );
+      const helper = page.slice(at2, page.indexOf("function contactRows"));
+      assert.match(
+        helper,
+        /profile\?\.withdrawn_at/,
+        "the clause no longer asks whether the reader withdrew",
+      );
+      assert.ok(
+        !/student_withdrawn_at|landlord_withdrawn_at/.test(helper),
+        "the clause is keyed on the other person's withdrawal, which is the thing the row already reports",
+      );
+      // Both arms exist, and the one for a withdrawn reader does not promise the
+      // other person sees a name.
+      // Both arms, by what each of them claims and not by where the "?" falls:
+      // the helper's own condition carries a "?" of its own, from the optional
+      // chain, which is how the first version of this assertion split the string
+      // in the wrong place and failed for a reason that had nothing to do with
+      // the page.
+      assert.ok(
+        /placeholder/i.test(helper),
+        "the arm for a reader who withdrew stopped naming the placeholder",
+      );
+      assert.ok(
+        /\bstill see\b/i.test(helper),
+        "the arm for a reader who did not withdraw stopped saying the other person sees their name",
+      );
+    },
+  );
+
+  await t.test("and both mirrored rows use it", async () => {
+    const page = uncommented(await src("account-pages.tsx"));
+    assert.equal(
+      (page.match(/\$\{stillSeesYou\(profile\)\}/g) || []).length,
+      2,
+      "one side of the mirror was edited alone",
+    );
+  });
+});
+
+// -----------------------------------------------------------------------------
+// 17. THE SWEEPING DENIAL, AND THE ONLY TWO KEYS IN THE REPOSITORY.
+//
+// Four surfaces carry a denial of the form "not anybody running RabbitNest":
+// report-page.tsx, thread-page.tsx, privacy-page.tsx and record-page.tsx. It is
+// true of every client and every policy and false of whoever holds the
+// deployment's service key, which 012 says in its own head is in the owner's
+// hand and 011 says in writing cannot honestly be denied. That is the owner's
+// sentence to settle and it is in make-it-work/FOR-THE-OWNER.md, not in a
+// commit, because every honest version of it is a disclosure about him.
+//
+// WHAT CAN BE GUARDED WITHOUT HIM is the half that is about the software rather
+// than the person: today the denial is false only of a human being with a key,
+// because the two service-key paths in the repository read a notice and its
+// recipient's own address, and ad prices. If a third path appears, or either of
+// these two starts reading the conversation, the safety note or the record, the
+// denial becomes false of the product itself and every one of those four pages
+// is wrong in a way no owner's decision excuses. This fails at that moment and
+// names the page that has to change.
+// -----------------------------------------------------------------------------
+test("nothing holding the service key reads the conversation, the note or the record", async (t) => {
+  const repo = async (f: string) =>
+    readFile(new URL(`../${f}`, import.meta.url), "utf8");
+  const SEALED = [
+    "booking_messages",
+    "safety_reports",
+    "account_events",
+    "booking_thread",
+    "my_account_events",
+  ];
+
+  await t.test("there are still exactly two of them", async () => {
+    const { readdir } = await import("node:fs/promises");
+    const roots = ["server/src", "api", "client/src"];
+    const found: string[] = [];
+    for (const root of roots) {
+      let names: string[] = [];
+      try {
+        names = await readdir(new URL(`../${root}`, import.meta.url));
+      } catch {
+        continue;
+      }
+      for (const name of names) {
+        if (!/\.(ts|tsx|mjs|js)$/.test(name)) continue;
+        const body = await repo(`${root}/${name}`);
+        if (/SUPABASE_SERVICE_ROLE_KEY/.test(body))
+          found.push(`${root}/${name}`);
+      }
+    }
+    assert.deepEqual(
+      found.sort(),
+      ["api/ad-monitor.mjs", "server/src/app.ts"],
+      "a new service-key path exists; four pages deny that anybody running RabbitNest can read a conversation, a safety note or a record, and this is the fact that denial rests on",
+    );
+  });
+
+  // A FILE IS NOT A PATH, and the first version of this test confused the two.
+  // server/src/app.ts names safety_reports twice, at the two routes that read
+  // and write a person's own notes, and both of those use req.db, which is a
+  // client built from the CALLER'S OWN TOKEN and governed by 012's policy. The
+  // service key in that file lives in one const and leaves it by one argument.
+  // So the question is not which tables the file names; it is where the key
+  // goes.
+  await t.test("the key leaves app.ts by exactly one door", async () => {
+    const body = await repo("server/src/app.ts");
+    const uses = body
+      .split("\n")
+      .map((l, i) => [l, i + 1] as const)
+      .filter(([l]) => /\bmailDb\b/.test(l))
+      .filter(([l]) => !/mailDb\?:|const mailDb|config\.mailDb/.test(l));
+    assert.ok(uses.length > 0, "mailDb is gone; re-read this whole test");
+    for (const [line, at] of uses)
+      assert.match(
+        line,
+        /resolveRecipientForBooking\(mailDb/,
+        `server/src/app.ts:${at} hands the service key to something other than the mail recipient lookup`,
+      );
+  });
+
+  for (const file of ["server/src/mail/deliver.ts", "api/ad-monitor.mjs"])
+    await t.test(`${file} touches none of the sealed tables`, async () => {
+      const body = await repo(file);
+      for (const table of SEALED)
+        assert.ok(
+          !new RegExp(`\\b${table}\\b`).test(body),
+          `${file} runs under the service key and now names ${table}; /report, the thread page, /privacy and /record all deny that anybody running RabbitNest can read it`,
+        );
+    });
+
+  await t.test("and the four pages still make the denial", async () => {
+    // Not a pin: what is asserted is that the denial is still MADE somewhere on
+    // each page, so that when the owner answers, whoever applies his answer has
+    // to come through this test rather than past it.
+    for (const file of [
+      "report-page.tsx",
+      "thread-page.tsx",
+      "privacy-page.tsx",
+      "record-page.tsx",
+    ]) {
+      const page = uncommented(await src(file));
+      assert.ok(
+        clauses(page).some(
+          (c) =>
+            /\bread\b|\bsee\b|\bchange\b|\bremove\b|\bdelete\b/i.test(c) &&
+            NEGATION.test(c) &&
+            /\bRabbitNest\b|\bnobody\b|\bonly you\b|\bonly the two\b/i.test(c),
+        ),
+        `${file} no longer tells the reader who cannot read or change what is theirs`,
+      );
+    }
+  });
+});
