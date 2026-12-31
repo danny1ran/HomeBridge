@@ -335,19 +335,41 @@ export function Privacy() {
                 RabbitNest saying a message exists, and{" "}
                 <strong>the notice does not contain the message.</strong>
               </p>
+              {/* CORRECTED BY RN-TWELVE, 30 December 2026. This paragraph
+                  said "After that it is removed, and so is everything either
+                  of you wrote in it", with no condition on it, and
+                  014_booking_messages.sql says in its own head that the
+                  promise is weaker than that and must be stated rather than
+                  implied: "NOTHING IN THIS PRODUCT EXECUTES AT THAT INSTANT
+                  ... A quiet account's closed threads sit in the table,
+                  readable by nobody, until somebody comes back." The removal
+                  is sweep_my_closed_threads(), and grep finds exactly one
+                  caller of it in the product, booking_thread(), so nothing
+                  removes a thread until one of the two people opens a
+                  conversation after the window has shut. There is no pg_cron
+                  line in this project; 014 part G hands the owner the
+                  statement that would make the clock exact and does not run
+                  it. A student who found a flat and never came back has her
+                  messages, with whatever she typed in them, still in the
+                  table. The clause below says what shuts at 30 days, what
+                  removes the rows, and what happens if nobody returns. */}
               <p>
                 The conversation is kept while the viewing stands and for 30
                 days after it ends, which is the same clock as the two names
                 above, read from the same rule.{" "}
                 <strong>
-                  After that it is removed, and so is everything either of you
-                  wrote in it.
+                  After that neither of you can read it any more, and it is
+                  removed the next time either of you opens a conversation.
                 </strong>{" "}
-                If the viewing is cancelled it is removed straight away. If you
-                take your name back, your messages still read as you wrote them
-                until that clock runs out, with &ldquo;Withdrawn account&rdquo;
-                where your name was; RabbitNest does not go back and rewrite
-                what somebody was told at the time.
+                Nothing in RabbitNest runs at the 30 day mark itself, so if
+                neither of you comes back the messages stay in the database,
+                where nobody using this site can read them, until one of you
+                does. If the viewing is cancelled it is removed straight away,
+                in the same moment as the two names, and nothing waits on either
+                of you. If you take your name back, your messages still read as
+                you wrote them until that clock runs out, with &ldquo;Withdrawn
+                account&rdquo; where your name was; RabbitNest does not go back
+                and rewrite what somebody was told at the time.
               </p>
               <Kept file="014_booking_messages.sql">
                 One clause decides who may read a conversation and when it ends,
@@ -393,16 +415,15 @@ export function Privacy() {
                   writes to your email address in two cases. The first is the
                   link that confirms your account or resets your password. The
                   second is a short note when a viewing you are part of is
-                  booked or cancelled, and that one is sent only if whoever
-                  runs this site has set up sending at all. The note is a copy
-                  of the notice you can read here, so it can carry the
-                  home&rsquo;s address, and the owner&rsquo;s name if the owner
-                  is the one who cancelled. It never carries an email address
-                  or a telephone number, and it never carries anything either
-                  of you wrote to the other. Once you and the owner have each
+                  booked or cancelled, and that one is sent only if whoever runs
+                  this site has set up sending at all. The note is a copy of the
+                  notice you can read here, so it can carry the home&rsquo;s
+                  address, and the owner&rsquo;s name if the owner is the one
+                  who cancelled. It never carries an email address or a
+                  telephone number, and it never carries anything either of you
+                  wrote to the other. Once you and the owner have each
                   other&rsquo;s email, anything you send each other that way is
-                  outside this site, where none of the rules on this page
-                  apply.
+                  outside this site, where none of the rules on this page apply.
                 </li>
                 <li>
                   Nothing limits how many viewings one person can book. An owner

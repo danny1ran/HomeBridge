@@ -154,15 +154,30 @@ export function ThreadPage() {
               Not your own, and not the other person&rsquo;s. Nobody can,
               including RabbitNest.
             </li>
+            {/* CORRECTED BY RN-TWELVE, 30 December 2026, with the privacy
+                page's copy of the same claim. This bullet said "Then they are
+                removed", flatly. 014_booking_messages.sql's own head says the
+                promise is weaker and asks for it to be stated: nothing in the
+                product runs at the 30 day mark, and the removal is
+                sweep_my_closed_threads(), whose only caller in the product is
+                booking_thread(). So the rows stop being readable on the
+                instant and go when one of the two people next opens a
+                conversation; a thread neither of them returns to stays in the
+                table. Cancellation is the half that was already exact, and it
+                is kept apart from the other half here so that the difference
+                is readable. */}
             <li>
               These messages are kept while the viewing stands and for 30 days
               after it ends.{" "}
               <strong>
-                Then they are removed, and so is everything either of you wrote
-                in them.
+                After that neither of you can read them any more, and they are
+                removed the next time either of you opens a conversation.
               </strong>{" "}
               If the viewing is cancelled they are removed straight away, by
-              whichever of you cancels.
+              whichever of you cancels. Nothing in RabbitNest runs at the 30 day
+              mark itself, so a conversation neither of you comes back to stays
+              in the database after that, where nobody using this site can read
+              it, until one of you does.
             </li>
           </ul>
           <p className="muted">
