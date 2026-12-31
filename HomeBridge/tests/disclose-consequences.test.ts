@@ -182,15 +182,35 @@ test("the notifications page says whose actions arrive there", async (t) => {
   const said = visibleText(view);
   t.after(() => view.cleanup());
 
+  // RE-ANCHORED BY RN-BOTHROLES, and the reason is the reason RN-WHOACTED
+  // wrote down about a different pin: a word-for-word pin guards a string and
+  // a string can be false. `said.includes("When the other person books,
+  // cancels or completes")` was GREEN for as long as that sentence promised a
+  // student a notice of a booking she can never be sent, because
+  // book_viewing() addresses booking_confirmed to the landlord alone. The pin
+  // did not see it and could not: it asserted the wording the defect was
+  // written in. What is asserted now is the claim, per role, against the
+  // migrations that decide it. This is the THIRD pin in three rounds to hold a
+  // false sentence in place, and it is the strongest argument this project has
+  // for assertion by relation.
   await t.test("it no longer promises a feed of your own actions", () => {
     assert.equal(
       said.includes("When a viewing is booked, cancelled, completed"),
       false,
       "add_notice() never records an actor's own action for the actor",
     );
+    // The rendered arm is the student's, because AuthProvider has no profile
+    // in this harness and the page defaults to her the way the dashboard, the
+    // record and the appointments page all default to her.
     assert.ok(
-      said.includes("When the other person books, cancels or completes"),
+      /the owner (?:cancels|takes|marks)/.test(said),
       said.slice(0, 400),
+    );
+    // And it must not promise HER the two kinds that are addressed to him.
+    assert.equal(
+      /\b(?:somebody|someone|a student|the other person) books\b/i.test(said),
+      false,
+      "a student is told nothing when a viewing is booked: book_viewing() addresses that notice to the landlord and add_notice() drops the actor's own copy",
     );
   });
 
@@ -198,7 +218,7 @@ test("the notifications page says whose actions arrive there", async (t) => {
     assert.ok(said.includes("What you do yourself is in your record, not here."));
   });
 
-  await t.test("the empty state names the same events as the subtitle", () => {
+  await t.test("the empty state names the same events as the subtitle", async () => {
     // Both halves are taken from the rendered page and split on the empty
     // state's own first words, so neither boundary is a tag.
     const split = said.indexOf("You will be told here");
@@ -209,12 +229,37 @@ test("the notifications page says whose actions arrive there", async (t) => {
     // sentence and three in the other, forty pixels apart. Both must name all
     // of them. Whitespace is already flattened, so this is the fact and not
     // the layout of the file.
+    // The three a STUDENT can actually be sent, which is what this harness
+    // renders. Each is the event and not the sentence it sits in, so a reword
+    // that keeps the fact stays green and a dropped event goes red.
     for (const event of [
-      "books, cancels or completes",
-      "comes off the site",
+      "cancels your viewing",
+      "marks one completed",
+      "off the site",
     ]) {
       assert.ok(subtitle.includes(event), `the subtitle dropped: ${event}`);
       assert.ok(empty.includes(event), `the empty state dropped: ${event}`);
+    }
+    // The owner's arm is in the file and not on this screen, so it is checked
+    // where it lives. Both of his sentences must name a booking, and neither
+    // may promise him a completion or a home coming off the site: the first is
+    // addressed to the student by complete_booking() and the second skips him
+    // by "b.student_id is distinct from auth.uid()".
+    const page = await src("notices-page.tsx");
+    const ownerArms = page
+      .split("\n")
+      .filter((l) => /books a viewing at one of your listings/.test(l));
+    assert.equal(
+      ownerArms.length,
+      2,
+      "the owner has an arm in the subtitle and one in the empty state, or he is being shown the student's",
+    );
+    for (const arm of ownerArms) {
+      assert.equal(
+        /completed|off the site|due to visit/.test(arm),
+        false,
+        `an owner is promised something addressed to the student: ${arm.trim()}`,
+      );
     }
   });
 

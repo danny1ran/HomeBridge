@@ -666,6 +666,35 @@ function contactRows(
         "RabbitNest stopped showing the owner your name and email 30 days after this viewing ended.",
       ]);
   }
+  /* THE ARM THAT WAS NEVER WRITTEN, and the asymmetry is in the data and not
+     in the product's behaviour. 019's my_appointments() builds the two sides
+     out of one expression: student_contact_withdrawn_reason and
+     landlord_contact_withdrawn_reason are the same CASE with the same inputs,
+     both sent to both readers, and 008's contact_open() withdraws the two
+     names together. So when a viewing is cancelled or its 30 days run out,
+     the student was told on her own card what had happened to HER details and
+     the owner was told only what had happened to HERS. One role left less
+     informed than the other about the same event, on the same page, with the
+     answer already in the payload.
+
+     No new field, no new grant, no new request, and no new voice: the two
+     sentences are the student's own two sentences four lines above with the
+     other party's noun put in, which is the same way 019 built the landlord
+     half of my_appointments() out of the student half. On a server that has
+     not run 008 the reason is absent, neither arm fires, and the card reads
+     exactly what it read before. */
+  if (profile?.role === "landlord") {
+    if (a.status === "cancelled")
+      rows.push([
+        "Your details",
+        "No longer shown to the student who booked this viewing.",
+      ]);
+    else if (a.landlord_contact_withdrawn_reason === "retention_elapsed")
+      rows.push([
+        "Your details",
+        "RabbitNest stopped showing the student your name and email 30 days after this viewing ended.",
+      ]);
+  }
   return rows;
 }
 export function Bookings() {
@@ -1334,7 +1363,8 @@ export function ProfileSettings() {
               For a viewing that still stands, the messages on it are the only
               way they can reach you, and you still get a notice for every one.
               You also still see their name and email address, because the
-              viewing is still theirs as well as yours.
+              viewing is still theirs as well as yours, unless they have
+              replaced theirs too.
             </li>
             <li>
               If you own listings, every one of them stays on RabbitNest

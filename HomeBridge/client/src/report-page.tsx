@@ -174,11 +174,27 @@ export function ReportPage() {
             <Link to="/safety">The rental safety guide</Link> has all three.{" "}
             <strong>If you are in danger now, call 911.</strong>
           </p>
+          {/* THE THIRD HALF-ROLE BRANCH, found by enumerating the surfaces
+              both roles reach rather than by reading this page. /report is
+              <Protected> with no role, and the link to it is on every
+              appointment card and in the thread page's own aside, neither of
+              which is branched, so an owner arrives here from his own viewing.
+              This sentence told him RabbitNest stops showing him "the owner's
+              name and email", which is his own name, and named the one party
+              whose details he is not shown. 019's my_appointments() withdraws
+              the two sides under one gate, so for him the sentence is about
+              the student. Branched on the role the page already reads for the
+              time zone four lines up; the student's wording is unchanged, and
+              the owner's is the appointments card's own noun for the same
+              person. */}
           <p className="muted">
             Write the person&rsquo;s name and the address in the box yourself if
-            you want to keep them. RabbitNest stops showing you the
-            owner&rsquo;s name and email 30 days after the viewing ends, and
-            your note is not changed when that happens.{" "}
+            you want to keep them. RabbitNest stops showing you{" "}
+            {profile?.role === "landlord"
+              ? "the student’s name and email"
+              : "the owner’s name and email"}{" "}
+            30 days after the viewing ends, and your note is not changed when
+            that happens.{" "}
             <Link to="/privacy">What RabbitNest shows about you</Link>
           </p>
         </section>

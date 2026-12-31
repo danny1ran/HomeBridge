@@ -1359,3 +1359,230 @@ test("nothing holding the service key reads the conversation, the note or the re
     }
   });
 });
+
+// -----------------------------------------------------------------------------
+// 18. WHICH EVENTS REACH WHICH ROLE, AND THE GENERALISATION OF TWO ROUNDS'
+// ACCIDENTS. Added by RN-BOTHROLES.
+//
+// Two rounds found the same half-role fault twice by accident while looking
+// for something else, on /bookings and then on /record. This round enumerated
+// the surfaces both roles reach, from the route table and from DashboardNav
+// rather than from memory: a <Protected> with no `role` prop is a page both
+// roles reach, and there are seven of them. Section 13 above already guards
+// WHOSE action produces a notice. It does not guard WHICH events reach WHICH
+// role, and that is where the fault was: the notices page and the privacy page
+// each promised both roles four kinds of notice, and only one of the four
+// reaches both of them.
+//
+// Asserted against the four writers, because the writers decide it:
+//
+//   booking_confirmed  book_viewing()           -> the landlord, only
+//   booking_completed  complete_booking()       -> the student, only
+//   listing_retired    notify_listing_retired() -> the student, only
+//   booking_cancelled  cancel_booking()         -> whichever did not click
+//
+// NOT A COPY PIN. Nothing below asserts a sentence. It asserts that the four
+// addresses in the migrations are unchanged, and that no sentence on either
+// surface offers a role an event its address excludes. A reword that keeps the
+// division stays green; moving one event to the wrong arm reddens.
+// -----------------------------------------------------------------------------
+test("neither page offers a role a notice the database cannot address to it", async (t) => {
+  const log = unSqlCommented(await sql("011_account_log.sql"));
+  const six = unSqlCommented(await sql("006_notifications.sql"));
+
+  await t.test("the four addresses are still what they were", () => {
+    assert.match(
+      fn(log, "book_viewing"),
+      /add_notice\(p\.landlord_id,/,
+      "a booking no longer goes to the landlord alone, so the owner's arm below may be wrong",
+    );
+    assert.match(
+      fn(log, "complete_booking"),
+      /add_notice\(b\.student_id,/,
+      "a completion no longer goes to the student alone",
+    );
+    assert.match(
+      fn(log, "complete_booking"),
+      /Only the landlord can complete an ended viewing/,
+      "somebody other than the landlord can now complete a viewing, so he could receive a completion notice",
+    );
+    assert.match(
+      log,
+      /select b\.student_id, auth\.uid\(\), b\.id, new\.id, 'listing_retired'/,
+      "a retirement notice no longer goes to the student alone",
+    );
+    assert.match(
+      fn(six, "cancel_booking"),
+      /other := case when auth\.uid\(\)=b\.student_id then p\.landlord_id else b\.student_id end;|if auth\.uid\(\)=b\.student_id then/,
+      "a cancellation no longer goes to whichever of the two did not click",
+    );
+  });
+
+  await t.test(
+    "the notices page gives each role only its own three",
+    async () => {
+      const page = uncommented(await src("notices-page.tsx"));
+      // Found by the arm's own fact and not by its wording: the owner's arm is
+      // the one naming a booking at his listings, the student's the one naming
+      // the owner acting. Both appear twice, in the subtitle and in the empty
+      // state, and a page that lost one of the four has lost a branch.
+      const owner = page
+        .split("\n")
+        .filter((l) => /books a viewing at one of your listings/.test(l));
+      const student = page
+        .split("\n")
+        .filter((l) => /the owner (?:cancels|takes|marks)/.test(l));
+      assert.equal(owner.length, 2, "the owner's arm is not on both sentences");
+      assert.equal(
+        student.length,
+        2,
+        "the student's arm is not on both sentences",
+      );
+      for (const arm of owner)
+        assert.equal(
+          /completed|off the site|due to visit/.test(arm),
+          false,
+          `the owner is offered an event addressed to the student: ${arm.trim()}`,
+        );
+      for (const arm of student)
+        assert.equal(
+          /\bbooks\b/.test(arm),
+          false,
+          `the student is offered a booking notice she is never sent: ${arm.trim()}`,
+        );
+    },
+  );
+
+  await t.test(
+    "and the privacy page, which cannot branch, says both",
+    async () => {
+      // This page has no useAuth and is read signed out, so the division has to
+      // be stated rather than selected. Both halves must be present: a page that
+      // names one role's events and not the other's is back where it started,
+      // with one of them reading a list that is not theirs.
+      const section = block(
+        uncommented(await src("privacy-page.tsx")),
+        "<h2>Notices are kept, and carry no contact details</h2>",
+        "<Kept",
+      );
+      const said = text(section);
+      assert.match(
+        said,
+        /A student is told when the owner/,
+        "the privacy page stopped saying which events reach a student",
+      );
+      assert.match(
+        said,
+        /An owner is told when a student books/,
+        "the privacy page stopped saying which events reach an owner",
+      );
+      // And the flattened list must not come back beside them.
+      assert.equal(
+        /the other person books, cancels or completes/.test(said),
+        false,
+        "the privacy page has gone back to one list of four events for both roles",
+      );
+    },
+  );
+});
+
+// -----------------------------------------------------------------------------
+// 19. THE OWNER'S OWN DETAILS, WHICH THE CARD NEVER MENTIONED. Added by
+// RN-BOTHROLES, and it is RN-WHOACTED's first declined residue.
+//
+// contactRows() had a "Your details" arm for a student and none for an owner,
+// so on a cancelled viewing she was told what had happened to her name and
+// email and he was told only what had happened to hers. The asymmetry was in
+// the page and not in the product: 019's my_appointments() derives
+// landlord_contact_withdrawn_reason from the same CASE as the student's, sends
+// both to both readers, and 008's contact_open() withdraws the two names
+// together.
+//
+// Guarded by the relation and not by the sentence: whatever the two arms say,
+// there must be one for each role, and the field each reads must be its own.
+// -----------------------------------------------------------------------------
+test("the appointment card tells both roles what happened to their own details", async (t) => {
+  await t.test("both arms exist and read their own role's field", async () => {
+    const page = uncommented(await src("account-pages.tsx"));
+    const rows = block(
+      page,
+      "function contactRows(",
+      "export function Bookings",
+    );
+    const yours = rows.split("\n").filter((l) => /"Your details"/.test(l));
+    assert.equal(
+      yours.length,
+      4,
+      "a 'Your details' arm has been added or lost: there are two states, cancelled and elapsed, for each of the two roles",
+    );
+    /* REPAIRED BEFORE IT SHIPPED, BY PROBE PW2, and the fault is the one
+       RN-WHOACTED's section 17 made in another form. The first version asked
+       the WHOLE FUNCTION whether `role === "landlord"` appeared before
+       `a.landlord_contact_withdrawn_reason`, and it does, because the
+       student's view of the OWNER'S details reads that same field 40 lines
+       up. So the owner's own arm could be re-keyed on the student's field and
+       the assertion still matched, across two arms that have nothing to do
+       with each other. PW2 put exactly that defect in and went green.
+
+       The claim is about which field ONE ARM reads, so one arm is what is
+       read. Each own-details arm is the LAST block for its role, because the
+       counterparty arms come first in both cases, and each is asserted to
+       read its own reason and not the other's. */
+    const ownArm = (role: string) => {
+      const at = rows.lastIndexOf(`if (profile?.role === "${role}") {`);
+      assert.ok(
+        at > 0,
+        `the ${role}'s own-details arm is gone from contactRows()`,
+      );
+      const end = rows.indexOf("\n  }", at);
+      return rows.slice(at, end > at ? end : undefined);
+    };
+    for (const [role, mine, theirs] of [
+      ["landlord", "landlord", "student"],
+      ["student", "student", "landlord"],
+    ] as const) {
+      const arm = ownArm(role);
+      assert.equal(
+        arm.split("\n").filter((l) => /"Your details"/.test(l)).length,
+        2,
+        `the ${role}'s own-details arm no longer covers both a cancellation and an elapsed window`,
+      );
+      assert.ok(
+        arm.includes(
+          `a.${mine}_contact_withdrawn_reason === "retention_elapsed"`,
+        ),
+        `the ${role}'s own-details arm no longer reads their own withdrawal reason`,
+      );
+      assert.equal(
+        arm.includes(`a.${theirs}_contact_withdrawn_reason`),
+        false,
+        `the ${role}'s own-details arm is keyed on the other party's withdrawal reason, which is a different fact about a different person`,
+      );
+    }
+  });
+
+  await t.test("the database still sends an owner his own answer", async () => {
+    const nineteen = unSqlCommented(await sql("019_withdrawn_public.sql"));
+    assert.match(
+      nineteen,
+      /'landlord_contact_withdrawn_reason',case when b\.status='cancelled' then 'cancelled'/,
+      "my_appointments() no longer tells an owner why his own details stopped being shown, so the arm above has nothing to read",
+    );
+  });
+
+  await t.test(
+    "and /report no longer names the owner to the owner",
+    async () => {
+      // The third half-role branch this round found. /report is <Protected> with
+      // no role and is linked from every appointment card and from the thread
+      // page, both unbranched, so an owner arrives here. The assertion is that
+      // the page chooses by role, not that it chooses any particular noun.
+      const page = uncommented(await src("report-page.tsx"));
+      assert.match(
+        page,
+        /role === "landlord"[\s\S]{0,200}student[^\n]*name and email/,
+        "the report page has gone back to telling an owner that RabbitNest stops showing him the owner's name and email, which is his own",
+      );
+    },
+  );
+});

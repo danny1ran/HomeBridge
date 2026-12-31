@@ -21,6 +21,7 @@ const icons = {
 
 export function NoticesPage() {
   const { profile } = useAuth();
+  const landlord = profile?.role === "landlord";
   const { notices, error, loading, markRead, markAllRead } = useNotices();
   const [busy, setBusy] = useState("");
   const [actionError, setActionError] = useState("");
@@ -60,9 +61,36 @@ export function NoticesPage() {
               the four-then-three mismatch between this sentence and the empty
               state goes with it. "your record" is the name /record already
               carries in main.tsx and in the sidebar. */}
+          {/* THE SECOND HALF OF THE SAME QUESTION, and the comment at
+              privacy-page.tsx:230 had already written the answer out four
+              lines above the sentence that flattened it. The round before
+              this one corrected WHOSE action arrives here and left WHICH
+              events unbranched, and the four it names do not all reach
+              either role. Read off 006 and 011 rather than guessed:
+              book_viewing() addresses booking_confirmed to the landlord and
+              to nobody else, so a student is never told that somebody
+              booked; complete_booking() addresses booking_completed to the
+              student and only the landlord may call it, so an owner is never
+              told that a viewing was completed; notify_listing_retired()
+              selects b.student_id and skips the owner who retired the home,
+              and an owner is not due to visit anything. Only a cancellation
+              reaches both, because cancel_booking() takes either party and
+              addresses whichever of them did not click.
+
+              So each role was promised two kinds of notice the database
+              cannot address to it, in the subtitle and again in the empty
+              state. Branched on the same `profile?.role === "landlord"` the
+              dashboard, the record and the appointments page already use,
+              which defaults to the student arm when the profile has not
+              loaded. No new words: the owner's arm is book_viewing()'s own
+              notice body, "A student booked a viewing of ...", and the
+              student's arm is complete_booking()'s "The owner marked your
+              viewing ... as completed" and the retirement notice's own
+              title. */}
           <p className="subtitle">
-            When the other person books, cancels or completes a viewing, or a
-            home you are due to visit comes off the site, it is recorded here.
+            {landlord
+              ? "When a student books a viewing at one of your listings, or cancels one, it is recorded here."
+              : "When the owner cancels your viewing, marks one completed, or takes a home you are due to visit off the site, it is recorded here."}{" "}
             What you do yourself is in your record, not here.
           </p>
         </div>
@@ -151,9 +179,10 @@ export function NoticesPage() {
           link="/bookings"
           label="Your appointments"
         >
-          You will be told here when the other person books, cancels or
-          completes a viewing, or a home you are due to visit comes off the
-          site. What you do yourself is in your record, not here.
+          {landlord
+            ? "You will be told here when a student books a viewing at one of your listings, or cancels one."
+            : "You will be told here when the owner cancels your viewing, marks one completed, or takes a home you are due to visit off the site."}{" "}
+          What you do yourself is in your record, not here.
         </Empty>
       )}
     </div>

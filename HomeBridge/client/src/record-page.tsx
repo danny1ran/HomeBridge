@@ -86,7 +86,14 @@ function line(event: AccountEvent) {
 }
 
 /* THE SAME HALF-ROLE BRANCH THE APPOINTMENTS PAGE ALREADY FIXED, on
-    the one other page DashboardNav shows to both roles. /record is
+    another page DashboardNav shows to both roles. THIS COMMENT SAID
+    "the one other page" AND THAT WAS WRONG, corrected by RN-BOTHROLES
+    after enumerating them: the strip carries Overview, Appointments,
+    Notifications, Your record and Profile settings on both branches,
+    and the route table has seven <Protected> pages with no role prop.
+    /record was one of five in the strip, not the second of two, and
+    believing otherwise is why two of the others were still carrying
+    the same fault. /record is
     <Protected> with no role and the strip carries "Your record" on
     both branches, so an owner reaches this state, and until now all
     three parts of it were written for a student: "Explore homes" to
@@ -121,11 +128,27 @@ export function RecordPage() {
         <div>
           <p className="eyebrow">YOUR RECORD</p>
           <h1>What happened on your account.</h1>
+          {/* THE LIST WAS SHORT BY TWO, not by one. RN-WHOACTED found that
+              this sentence does not name listing_retired and left it as a
+              residue; counted against the six kinds AccountEvent actually
+              carries and against line() below, it also does not name
+              account_pseudonymised, which is the one entry this page calls
+              the strongest word it uses. Both reach both roles: 011's
+              properties trigger logs the retirement to the owner and to every
+              student with a live booking at it, and 013 part B logs the
+              withdrawal to the person who ran it.
+
+              This is a correction of a sentence and not a new one. The two
+              items are line()'s own words for the same two kinds, "A home came
+              off RabbitNest." and "Your name and email address were replaced
+              with placeholders.", turned into the list's grammar; nothing is
+              said here that the rows below do not already say. */}
           <p className="subtitle">
-            Bookings, cancellations, completed viewings and the moments contact
-            details stopped being shown. Only you can read this, and nobody,
-            including you, can change or remove an entry. It holds no names and
-            no email addresses.
+            Bookings, cancellations, completed viewings, homes coming off
+            RabbitNest, the moments contact details stopped being shown, and the
+            day a name and email address were replaced with placeholders. Only
+            you can read this, and nobody, including you, can change or remove
+            an entry. It holds no names and no email addresses.
           </p>
           {/* The link used to sit at the end of the sentence above, with one
               space before it, so it read as a continuation of "It holds no

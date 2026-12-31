@@ -251,12 +251,30 @@ export function Privacy() {
                   corrected to say "the other person" in both its subtitle and
                   its empty state by an earlier round; this page was the last
                   surface still promising more notice than the product sends,
-                  and the wording here is now the wording there. */}
+                  and the wording here was made the wording there.
+
+                  AND THE LIST ITSELF WAS STILL WRONG FOR BOTH OF THEM, which
+                  the four clauses above this paragraph had already proved and
+                  nobody read back. Only a cancellation reaches both parties.
+                  A student is never told that somebody booked, because
+                  book_viewing() addresses that notice to the landlord alone.
+                  An owner is never told that a viewing was completed, because
+                  complete_booking() addresses that one to the student and only
+                  he may call it, and he is never told that a home came off the
+                  site, because the trigger selects b.student_id and he is not
+                  due to visit anything. So the one sentence promised each of
+                  them two kinds the database cannot address to them. This page
+                  has no useAuth and is read signed out as well, so it says
+                  both roles rather than branching; notices-page.tsx, which is
+                  behind Protected, branches. */}
               <p>
-                When the other person books, cancels or completes a viewing, or
-                a home you are due to visit comes off the site, RabbitNest
-                writes you a notice. What you do yourself is in your record and
-                not in your notices: the one function that writes a notice
+                RabbitNest writes you a notice when the other person acts, and
+                which events those are depends on which of you is reading. A
+                student is told when the owner cancels her viewing, marks one
+                completed, or takes a home she is due to visit off the site. An
+                owner is told when a student books a viewing at one of his
+                listings, or cancels one. What you do yourself is in your record
+                and not in your notices: the one function that writes a notice
                 returns without writing when the person it would tell is the
                 person who acted. Notices are kept so that you have a record of
                 what you were told at the time. You can mark one read. There is
