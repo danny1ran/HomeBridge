@@ -11,8 +11,12 @@ import { PropertyMap } from "./lazy-property-map";
 import { rentalMapAreas } from "./rental-areas";
 import { PlanReturnLink } from "./plan-return";
 import { hasMapPin, listLink } from "./listing-views";
+import { canonicalCity, cityKey, cityMatches, SERVED_CITIES } from "../../shared/cities";
 
-const mapCities = ["North York", "Toronto", "Mississauga", "Hamilton", "Waterloo"];
+// The cities the product searches by, read from shared/cities.ts so the chips
+// here, the homepage city cards, the rentals map areas and the server's own
+// filter cannot drift apart again.
+const mapCities = SERVED_CITIES;
 export const roomTypes = ["Private room", "Shared room", "Studio", "Entire apartment"];
 
 export function RentalsMap() {
@@ -29,7 +33,15 @@ export function RentalsMap() {
   const { savedIds } = useAuth();
   const localFavorites = useLocalFavorites();
   const favorites = configured ? savedIds : localFavorites;
-  const city = mapCities.find(name => name === params.get("city")) ?? "";
+  /* THE CITY IN THE URL, not just the ones this page has a chip for. It used
+     to be read through mapCities.find, so ?city=York was dropped and the map
+     listed EVERY city while GET /api/properties answered the same query with
+     nothing. That is the two-surfaces disagreement in its other direction, so
+     the city is taken as written and canonicalised when it is one the product
+     searches by, which is what makes the chip below show as pressed for
+     ?city=toronto as well as ?city=Toronto. */
+  const requestedCity = params.get("city")?.trim() ?? "";
+  const city = canonicalCity(requestedCity) ?? requestedCity;
   const savedOnly = params.get("tab") === "saved";
   const searchOpen = params.get("search") === "1";
   const max = params.get("max")?.trim();
@@ -62,7 +74,11 @@ export function RentalsMap() {
       return (move && personalized ? Number(a.available_from > move) - Number(b.available_from > move) : 0)
         || a.monthly_rent - b.monthly_rent;
     });
-  const cityHomes = homes.filter(home => !city || home.city.trim().toLowerCase() === city.toLowerCase());
+  /* cityMatches, not an inline comparison: the API asked a substring question
+     here while this line asked an equality one, so a listing typed "Toronto,
+     ON" was in the API's answer and off the map. Both call the same predicate
+     now. */
+  const cityHomes = homes.filter(home => cityMatches(home.city, city));
   /* The list said "105 homes" beside a map drawing 54 and neither
      number explained the other. 64 of the 119 active listings carry no map pin
      at all, so the surface the site leads with cannot show them. The count now
@@ -76,10 +92,10 @@ export function RentalsMap() {
   const pinnedByCity = new Map<string, number>();
   for (const home of homes) {
     if (!hasMapPin(home)) continue;
-    const key = home.city.trim().toLowerCase();
+    const key = cityKey(home.city);
     pinnedByCity.set(key, (pinnedByCity.get(key) ?? 0) + 1);
   }
-  const pinnedIn = (name: string) => pinnedByCity.get(name.trim().toLowerCase()) ?? 0;
+  const pinnedIn = (name: string) => pinnedByCity.get(cityKey(name)) ?? 0;
 
   useEffect(() => {
     if (searchOpen) filterPanel.current?.querySelector("select")?.focus({ preventScroll: true });

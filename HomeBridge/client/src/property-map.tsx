@@ -298,7 +298,19 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     if (!instance || !areas) return;
     const areaPoints = areas.filter(area => !activeCity || area.city === activeCity).map(area => area.point);
     const rentalPoints = cityHomes.map(home => L.latLng(home.latitude!, home.longitude!));
-    const bounds = L.latLngBounds(rentalPoints.length ? rentalPoints : areaPoints);
+    /* A city with no pinned home AND no area of its own leaves both lists empty,
+       and leaflet throws "Bounds are not valid." out of an effect rather than
+       drawing anything. It became reachable the moment /map started honouring a
+       city in the URL that it has no chip for (?city=Guelph), so the fall back
+       is every area: the whole region the product covers, which is what the map
+       shows before a city is chosen. */
+    const points = rentalPoints.length
+      ? rentalPoints
+      : areaPoints.length
+        ? areaPoints
+        : areas.map(area => area.point);
+    const bounds = L.latLngBounds(points);
+    if (!bounds.isValid()) return;
     const options = {
       /* an earlier change: 55, not 45, now that a stacked pin is 104px wide. Half of
          it is 52, and 45 of padding clipped the pin at the edge of the fitted

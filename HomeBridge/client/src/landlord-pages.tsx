@@ -26,6 +26,7 @@ import {
   UPLOAD_REFUSED_UNEXPLAINED,
 } from "./image-ceiling";
 import { CAMPUSES } from "./uni/campuses";
+import { isServedCity, SERVED_CITIES, servedCityList } from "../../shared/cities";
 import { PinPicker } from "./pin-picker";
 import { carriedFormError, photographRefusal } from "./photograph-refusal";
 export function Listings() {
@@ -175,6 +176,15 @@ export function PropertyForm() {
     [files, setFiles] = useState<File[]>([]),
     [remove, setRemove] = useState(""),
     [city, setCity] = useState("");
+  /* What the landlord typed when it is not a city the product searches by, and
+     "" when it is one or when the field is empty. Nothing was told to him
+     before: the column is free text validated against nothing, so one typo put
+     a listing where no city chip, city card or city filter could reach it. */
+  const typedCity = city || data?.city || "";
+  const unservedCity =
+    typedCity.trim().length >= 2 && !isServedCity(typedCity)
+      ? typedCity.trim()
+      : "";
   // Somewhere for the carried sentence to land, the same way a refused sign-in
   // is given somewhere to land in account-pages.tsx. The form it arrives on is
   // long: measured at 390 x 844 on the served build, the notice sits below the
@@ -339,12 +349,40 @@ export function PropertyForm() {
           <div className="form-grid">
             <label>
               City
+              {/* NO DEFAULT. It was "North York", which was harmless while the
+                  product named two cities and the other one was Hamilton, and
+                  is a trap at five: a Toronto landlord who did not change it
+                  published a Toronto home in North York, with the pin map
+                  opened over North York, and nothing told him. An empty
+                  required field asks the question instead of answering it
+                  wrongly, and the list below makes typing one of the five
+                  cities one keystroke rather than a guess at its spelling. The
+                  field stays free text: a landlord in a city RabbitNest does
+                  not search by can still publish, which is what campuses.ts
+                  says the column is for. */}
               <input
                 name="city"
                 required
-                defaultValue={data?.city || "North York"}
+                list="served-cities"
+                defaultValue={data?.city || ""}
                 onChange={(e) => setCity(e.target.value)}
               />
+              <datalist id="served-cities">
+                {SERVED_CITIES.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+              <small>
+                Students browse by {servedCityList()}.
+              </small>
+              {unservedCity && (
+                <small role="status">
+                  RabbitNest does not search by &ldquo;{unservedCity}&rdquo;.
+                  You can still publish here, but a student browsing by city
+                  will not find this home. Check the spelling, or pick the
+                  nearest of {servedCityList()}.
+                </small>
+              )}
             </label>
             <label>
               Province
@@ -458,8 +496,11 @@ export function PropertyForm() {
           </fieldset>
           <fieldset className="form-fieldset">
             <legend>Map pin</legend>
+            {/* Whatever the city field shows, including nothing. It used to be
+                handed "North York" when the field was empty, so the map opened
+                over a city the landlord had not typed. */}
             <PinPicker
-              city={city || data?.city || "North York"}
+              city={city || data?.city || ""}
               latitude={data?.latitude}
               longitude={data?.longitude}
             />

@@ -23,6 +23,7 @@ import {
   uuid,
 } from "../../shared/validation.js";
 import { sniffImageType } from "../../shared/image-sniff.js";
+import { canonicalCity } from "../../shared/cities.js";
 import {
   chooseSender,
   deliverAfterResponse,
@@ -368,7 +369,19 @@ export function createApp(config: {
       .order("created_at", { referencedTable: "property_images", ascending: true })
       .limit(1, { referencedTable: "property_images" })
       .eq("status", "active");
-    if (f.city) q = q.ilike("city", `%${f.city.replace(/[%_]/g, "")}%`);
+    // ONE QUESTION, ASKED HERE AND ON THE MAP, and this line used to ask a
+    // different one. It was `%city%`, a substring, which found a listing saved
+    // as "Toronto, ON" that the map could not draw and matched "North York" and
+    // "York University" for a query of "York"; the map and the homepage city
+    // cards compared the trimmed, lower-cased value exactly. An `ilike` with no
+    // wildcard in the pattern IS that same case-insensitive equality, so both
+    // surfaces now answer "is this listing in this city?" the same way, against
+    // a value shared/validation.ts normalises when it is written. The wildcards
+    // are still stripped from the query so no student can inject one.
+    if (f.city) {
+      const wanted = canonicalCity(f.city) ?? f.city.trim();
+      q = q.ilike("city", wanted.replace(/[%_]/g, ""));
+    }
     if (f.university) q = q.eq("university", f.university);
     if (f.min !== undefined) q = q.gte("monthly_rent", f.min);
     if (f.max !== undefined) q = q.lte("monthly_rent", f.max);
