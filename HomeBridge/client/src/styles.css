@@ -2799,6 +2799,7 @@ select option {
    press, which is the same judgement the two lines above already made. */
 .appointment-actions > p[tabindex="-1"]:focus,
 .confirmation > h4[tabindex="-1"]:focus,
+.asked-in-place:focus,
 .notice[tabindex="-1"]:focus {
   outline: none;
 }

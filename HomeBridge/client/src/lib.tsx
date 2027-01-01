@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
   type RefObject,
@@ -349,6 +350,28 @@ export function Notice({
       {children}
     </div>
   );
+}
+/* A question asked in place of the button that opened it unmounts that button,
+   and focus falls to <body>. This puts focus on the question, and on "no" puts
+   it back on the button, which carries id={`ask-${asking}`}. */
+export function useAskedInPlace<T extends HTMLElement>(asking: string) {
+  const question = useRef<T>(null);
+  const last = useRef("");
+  useEffect(() => {
+    if (asking) question.current?.focus();
+    else if (last.current) document.getElementById(`ask-${last.current}`)?.focus();
+    last.current = asking;
+  }, [asking]);
+  return question;
+}
+/* The other half: when the answer was "yes", the sentence saying it happened
+   takes focus. Call it after useAskedInPlace, so that it has the last word. */
+export function useLanding(done: boolean) {
+  const landing = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (done) landing.current?.focus();
+  }, [done]);
+  return landing;
 }
 export function Loading() {
   return (

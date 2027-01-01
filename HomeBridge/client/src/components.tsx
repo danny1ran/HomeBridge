@@ -144,7 +144,6 @@ export function Layout({ children }: { children: ReactNode }) {
               onClick={toggle}
               aria-label={dark ? "Use light mode" : "Use dark mode"}
               title={dark ? "Switch to light theme" : "Switch to dark theme"}
-              aria-pressed={dark}
             >
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>

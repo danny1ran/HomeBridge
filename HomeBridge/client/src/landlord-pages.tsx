@@ -10,7 +10,9 @@ import {
   money,
   Notice,
   supabase,
+  useAskedInPlace,
   useAuth,
+  useLanding,
   useLoad,
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
@@ -175,7 +177,11 @@ export function PropertyForm() {
     [feedback, setFeedback] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [remove, setRemove] = useState(""),
+    [photoGone, setPhotoGone] = useState(false),
+    [sent, setSent] = useState(0),
     [city, setCity] = useState("");
+  const photoQuestion = useAskedInPlace<HTMLSpanElement>(remove);
+  const photoLanding = useLanding(photoGone);
   /* What the landlord typed when it is not a city the product searches by, and
      "" when it is one or when the field is empty. Nothing was told to him
      before: the column is free text validated against nothing, so one typo put
@@ -202,6 +208,7 @@ export function PropertyForm() {
     setBusy(true);
     setFormError("");
     setFeedback("");
+    setPhotoGone(false);
     let savedId = id;
     try {
       const values = propertySchema.parse({
@@ -266,6 +273,7 @@ export function PropertyForm() {
         }
       }
       setFiles([]);
+      setSent((n) => n + 1);
       if (!id) nav(`/listings/${p.id}/availability`);
       else {
         setFeedback("Listing saved.");
@@ -285,8 +293,10 @@ export function PropertyForm() {
   }
   async function deleteImage(imageId: string) {
     setBusy(true);
+    setPhotoGone(false);
     try {
       await api(`/images/${imageId}`, { method: "DELETE" });
+      setPhotoGone(true);
     } catch (e) {
       setFormError(message(e));
     } finally {
@@ -301,8 +311,12 @@ export function PropertyForm() {
       setBusy(false);
     }
   }
-  if (loading) return <Loading />;
-  if (error) return <Notice error>{error}</Notice>;
+  /* Only while there is no form for THIS listing yet. Removing a photograph
+     reloads the listing, and replacing the form during that reload threw away
+     everything the owner had typed and not saved. */
+  const noFormYet = !data || data.id !== id;
+  if (loading && noFormYet) return <Loading />;
+  if (error && noFormYet) return <Notice error>{error}</Notice>;
   if (id && !data)
     return (
       <div className="page">
@@ -522,6 +536,9 @@ export function PropertyForm() {
             <Upload size={22} />
             Property photos
             <input
+              // A new input once the files are sent: the form now survives the
+              // reload, and an old one would go on naming files already saved.
+              key={sent}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
@@ -551,7 +568,9 @@ export function PropertyForm() {
                   <img src={i.image_url} alt="Uploaded property photo" />
                   {remove === i.id ? (
                     <>
-                      <span>Remove photo?</span>
+                      <span ref={photoQuestion} tabIndex={-1} className="asked-in-place">
+                        Remove photo?
+                      </span>
                       <button
                         type="button"
                         className="text-button"
@@ -571,6 +590,7 @@ export function PropertyForm() {
                   ) : (
                     <button
                       type="button"
+                      id={`ask-${i.id}`}
                       className="text-button"
                       onClick={() => setRemove(i.id)}
                     >
@@ -582,6 +602,8 @@ export function PropertyForm() {
               ))}
             </div>
           ) : null}
+          {photoGone && <Notice landing={photoLanding}>That photo is removed.</Notice>}
+          {error && <Notice error>{error}</Notice>}
           {formError && (
             <Notice error landing={refusal}>
               {formError}
@@ -622,7 +644,10 @@ export function Availability() {
     [pending, setPending] = useState(""),
     [busy, setBusy] = useState(false),
     [actionError, setActionError] = useState(""),
-    [success, setSuccess] = useState("");
+    [success, setSuccess] = useState(""),
+    [timeGone, setTimeGone] = useState(false);
+  const timeQuestion = useAskedInPlace<HTMLSpanElement>(pending);
+  const timeLanding = useLanding(timeGone);
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -631,6 +656,7 @@ export function Availability() {
     setBusy(true);
     setActionError("");
     setSuccess("");
+    setTimeGone(false);
     try {
       await api(editing ? `/slots/${editing.id}` : "/slots", {
         method: editing ? "PATCH" : "POST",
@@ -655,9 +681,11 @@ export function Availability() {
   async function remove() {
     setBusy(true);
     setActionError("");
+    setTimeGone(false);
     try {
       await api(`/slots/${pending}`, { method: "DELETE" });
       setPending("");
+      setTimeGone(true);
       reload();
     } catch (e) {
       setActionError(message(e));
@@ -748,6 +776,7 @@ export function Availability() {
             Displayed in {profile?.preferred_timezone}. Reserved or past times
             cannot be edited.
           </p>
+          {timeGone && <Notice landing={timeLanding}>That viewing time is removed.</Notice>}
           {loading ? (
             <Loading />
           ) : error ? (
@@ -776,7 +805,9 @@ export function Availability() {
                       </button>
                       {pending === s.id ? (
                         <>
-                          <span>Remove this time?</span>
+                          <span ref={timeQuestion} tabIndex={-1} className="asked-in-place">
+                            Remove this time?
+                          </span>
                           <button
                             className="text-button"
                             disabled={busy}
@@ -793,6 +824,7 @@ export function Availability() {
                         </>
                       ) : (
                         <button
+                          id={`ask-${s.id}`}
                           className="text-button"
                           onClick={() => setPending(s.id)}
                         >

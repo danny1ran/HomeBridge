@@ -23,7 +23,9 @@ import {
   Notice,
   supabase,
   timeRange,
+  useAskedInPlace,
   useAuth,
+  useLanding,
   useLoad,
 } from "./lib";
 import { DashboardNav, Empty, PropertyCard } from "./components";
@@ -1199,6 +1201,8 @@ export function ProfileSettings() {
   const [asking, setAsking] = useState(false),
     [withdrawError, setWithdrawError] = useState(""),
     [withdrawn, setWithdrawn] = useState<Withdrawal | null>(null);
+  const question = useAskedInPlace<HTMLParagraphElement>(asking ? "withdraw" : "");
+  const landing = useLanding(Boolean(withdrawn));
   async function withdraw() {
     setBusy(true);
     setWithdrawError("");
@@ -1394,14 +1398,16 @@ export function ProfileSettings() {
           {withdrawError && <Notice error>{withdrawError}</Notice>}
           {withdrawn ? (
             <>
-              <Notice>{withdrawalSummary(withdrawn)}</Notice>
+              <Notice landing={landing}>{withdrawalSummary(withdrawn)}</Notice>
               {photographSummary(withdrawn) && (
                 <Notice>{photographSummary(withdrawn)}</Notice>
               )}
             </>
           ) : asking ? (
             <>
-              <p>Replace your name and email address now?</p>
+              <p ref={question} tabIndex={-1} className="asked-in-place">
+                Replace your name and email address now?
+              </p>
               <button
                 className="button danger"
                 disabled={busy}
@@ -1419,6 +1425,7 @@ export function ProfileSettings() {
             </>
           ) : (
             <button
+              id="ask-withdraw"
               className="text-button"
               onClick={() => setAsking(true)}
               disabled={busy}
