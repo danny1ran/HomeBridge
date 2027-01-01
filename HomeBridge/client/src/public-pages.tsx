@@ -948,6 +948,11 @@ function PropertyDetailPage({
                   Book a viewing <ArrowRight size={17} />
                 </button>
               ))}
+            {configured && profile?.role === "landlord" && (
+              <p className="empty-small">
+                You are signed in as an owner. Only student accounts can book a viewing.
+              </p>
+            )}
             <p className="booking-footnote">
               No payment required. Just a new possibility.
             </p>

@@ -645,9 +645,16 @@ export function Availability() {
     [busy, setBusy] = useState(false),
     [actionError, setActionError] = useState(""),
     [success, setSuccess] = useState(""),
-    [timeGone, setTimeGone] = useState(false);
+    [timeGone, setTimeGone] = useState(false),
+    [removeError, setRemoveError] = useState(""),
+    [editSaved, setEditSaved] = useState(false);
+  /* On a phone the form sits above the list, so Edit has to take the owner to
+     it, and Cancel edit has to bring them back to the time they came from. */
+  const editHeading = useAskedInPlace<HTMLHeadingElement>(editing ? `edit-${editing.id}` : "");
   const timeQuestion = useAskedInPlace<HTMLSpanElement>(pending);
   const timeLanding = useLanding(timeGone);
+  const removeRefusal = useLanding(Boolean(removeError));
+  const savedLanding = useLanding(editSaved);
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -657,6 +664,7 @@ export function Availability() {
     setActionError("");
     setSuccess("");
     setTimeGone(false);
+    setEditSaved(false);
     try {
       await api(editing ? `/slots/${editing.id}` : "/slots", {
         method: editing ? "PATCH" : "POST",
@@ -668,6 +676,7 @@ export function Availability() {
           meeting_url: f.get("url"),
         }),
       });
+      setEditSaved(Boolean(editing));
       setEditing(null);
       form.reset();
       setSuccess("Viewing availability saved.");
@@ -680,15 +689,18 @@ export function Availability() {
   }
   async function remove() {
     setBusy(true);
-    setActionError("");
+    setRemoveError("");
+    setSuccess("");
     setTimeGone(false);
     try {
       await api(`/slots/${pending}`, { method: "DELETE" });
+      // The form must not go on editing a time that no longer exists.
+      if (editing?.id === pending) setEditing(null);
       setPending("");
       setTimeGone(true);
       reload();
     } catch (e) {
-      setActionError(message(e));
+      setRemoveError(message(e));
     } finally {
       setBusy(false);
     }
@@ -707,7 +719,9 @@ export function Availability() {
           key={editing?.id || "new"}
           onSubmit={submit}
         >
-          <h2>{editing ? "Edit viewing time" : "Add a viewing time"}</h2>
+          <h2 ref={editHeading} tabIndex={-1} className="asked-in-place">
+            {editing ? "Edit viewing time" : "Add a viewing time"}
+          </h2>
           <Notice>
             Enter times in your device’s time zone:{" "}
             <strong>{browserZone}</strong>. They are saved as UTC instants and
@@ -756,7 +770,7 @@ export function Availability() {
             </small>
           </label>
           {actionError && <Notice error>{actionError}</Notice>}
-          {success && <Notice>{success}</Notice>}
+          {success && <Notice landing={savedLanding}>{success}</Notice>}
           <button className="button" disabled={busy}>
             {busy ? "Saving…" : editing ? "Update time" : "Add available time"}
           </button>
@@ -777,6 +791,7 @@ export function Availability() {
             cannot be edited.
           </p>
           {timeGone && <Notice landing={timeLanding}>That viewing time is removed.</Notice>}
+          {removeError && <Notice error landing={removeRefusal}>{removeError}</Notice>}
           {loading ? (
             <Loading />
           ) : error ? (
@@ -795,10 +810,12 @@ export function Availability() {
                   {Date.parse(s.start_time) > Date.now() && (
                     <div className="form-actions">
                       <button
+                        id={`ask-edit-${s.id}`}
                         className="text-button"
                         onClick={() => {
                           setEditing(s);
                           setActionError("");
+                          setSuccess("");
                         }}
                       >
                         Edit
@@ -817,7 +834,10 @@ export function Availability() {
                           </button>
                           <button
                             className="text-button"
-                            onClick={() => setPending("")}
+                            onClick={() => {
+                              setPending("");
+                              setRemoveError("");
+                            }}
                           >
                             Keep
                           </button>

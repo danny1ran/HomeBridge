@@ -80,6 +80,11 @@ const ANSWERS: [RegExp, () => unknown][] = [
   })],
   [/\/bookings$/, () => [booking(BOOKING, 3, "confirmed"), booking(BOOKING.replace(/b$/, "e"), 5, "confirmed")]],
   [/\/listings\/[^/]+\/slots$/, () => [{ id: "s1", start_time: at(4), end_time: at(4.02), viewing_type: "virtual" }]],
+  [/\/properties\/[^/]+\/slots$/, () => [
+    { id: "s1", start_time: at(4), end_time: at(4.02), viewing_type: "virtual" },
+    { id: "s2", start_time: at(5), end_time: at(5.02), viewing_type: "virtual" }]],
+  [/\/properties\/[^/]+\/owner$/, () => ({ given_name: "Ola", member_since: "2026-01-01", active_listings: 1 })],
+  [/\/properties\/[^/]+$/, () => property],
   [/\/listings$/, () => [property]],
   [/\/saved$/, () => [{ property_id: HOME, properties: property }]],
   [/\/profile$/, () => ({
@@ -105,10 +110,16 @@ const ANSWERS: [RegExp, () => unknown][] = [
 export const unstubbed: string[] = [];
 /** Every write a page made, so a test can tell a click that did something. */
 export const sent: string[] = [];
+/** Writes the server turns down, as "METHOD /path": the sentence it gives. */
+export const refused = new Map<string, string>();
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const path = new URL(String((input as Request).url ?? input), "http://127.0.0.1").pathname;
   const method = init?.method ?? "GET";
   if (method !== "GET") sent.push(`${method} ${path}`);
+  const no = refused.get(`${method} ${path}`);
+  if (no) return new Response(JSON.stringify({ error: no }), {
+    status: 409, headers: { "content-type": "application/json" },
+  });
   const hit = ANSWERS.find(([re]) => re.test(path));
   if (!hit) unstubbed.push(path);
   return new Response(JSON.stringify(hit ? hit[1]() : { error: `no stub for ${path}` }), {
@@ -138,6 +149,10 @@ export const PAGES: Page[] = [
   ["landlord-pages.tsx", "Availability", "landlord", `/listings/${HOME}/availability`, "/listings/:id/availability", "Until "],
 ];
 
+/** The public listing page, which a signed-in student books from. */
+export const listingPage = (as: "student" | "landlord"): Page =>
+  ["public-pages.tsx", "PropertyDetails", as, `/properties/${HOME}`, "/properties/:id", "Book a viewing"];
+
 let React: typeof import("react");
 let router: typeof import("react-router-dom");
 let lib: { AuthProvider: Wrap; Protected: Wrap };
@@ -149,7 +164,11 @@ before(async () => {
   /* The document has to exist before lib.tsx does: supabase-js decides at
      createClient() whether it is in a browser, and outside one it ignores
      localStorage and every page here would redirect to /login. */
-  (await render(h("div"))).cleanup();
+  const first = await render(h("div"));
+  /* Node's FormData does not know this document's forms; the window's does. */
+  const own = first.document.defaultView as unknown as { FormData: typeof FormData };
+  globalThis.FormData = own.FormData;
+  first.cleanup();
   lib = await client("lib.tsx");
   notices = await client("notifications.tsx");
   layout = await client("components.tsx");
