@@ -1756,7 +1756,20 @@ footer {
   border-radius: 12px;
   padding: 25px;
 }
-.appointment-card h3 {
+/* A card's title directly under the page's <h1> is an <h2>, so that the outline
+   a screen reader walks has no hole in it, drawn exactly as the <h3> it
+   replaced. Two classes, because `.v7-page h2` would otherwise win. */
+.appointment-card h2.card-title,
+.listing-card h2.card-title {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: inherit;
+  margin: 13px 0 10px;
+}
+.appointment-card h3,
+.appointment-card h2.card-title {
   font-size: 17px;
   margin: 10px 0;
 }
@@ -1950,9 +1963,6 @@ footer {
 }
 .listing-card > div {
   padding: 22px;
-}
-.listing-card h3 {
-  margin-top: 13px;
 }
 .listing-card p {
   font-size: 13px;

@@ -849,9 +849,9 @@ export function Bookings() {
                   <span className={`tag ${pillState(a)}`}>{pillState(a)}</span>{" "}
                   {whatHappened(a, profile)}
                 </p>
-                <h3 id={`appointment-${a.id}-home`}>
+                <h2 className="card-title" id={`appointment-${a.id}-home`}>
                   <Link to={`/properties/${a.property_id}`}>{a.title}</Link>
-                </h3>
+                </h2>
                 <p id={`appointment-${a.id}-when`}>
                   {timeRange(
                     a.start_time,
@@ -966,7 +966,7 @@ export function Bookings() {
                     reader listing the links on a page with three viewings hears
                     "Messages about this viewing" three times and cannot tell
                     which viewing any of them is. Named by pointing at the link's
-                    own text and then at the card's own <h3>, the same <h3> the
+                    own text and then at the card's own <h2>, the same <h2> the
                     card's own name already borrows. Measured in Chrome at
                     375px on the real card: 449.49px with these attributes and
                     449.49px with them stripped out of the live DOM, so the cost

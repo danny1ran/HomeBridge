@@ -152,7 +152,7 @@ test("an appointment card says which viewing it is", async () => {
     page,
     /aria-labelledby=\{`appointment-\$\{a\.id\}-home appointment-\$\{a\.id\}-when`\}/,
   );
-  assert.match(page, /<h3 id=\{`appointment-\$\{a\.id\}-home`\}>/);
+  assert.match(page, /<h2 className="card-title" id=\{`appointment-\$\{a\.id\}-home`\}>/);
   assert.match(page, /<p id=\{`appointment-\$\{a\.id\}-when`\}>/);
   assert.ok(
     !/aria-label="[^"]*viewing/i.test(page),

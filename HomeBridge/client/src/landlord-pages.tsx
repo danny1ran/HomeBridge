@@ -74,7 +74,7 @@ export function Listings() {
                 {p.status !== "active" || hasBookableTime(p) ? null : (
                   <span className="tag">No viewing times</span>
                 )}
-                <h3>{p.title}</h3>
+                <h2 className="card-title">{p.title}</h2>
                 <p>
                   {money(p.monthly_rent)} / month · {p.city}
                 </p>

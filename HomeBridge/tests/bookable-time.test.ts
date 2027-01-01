@@ -395,7 +395,7 @@ describe("C. what the landlord's own card says", () => {
 
       const warned = new Set<string>();
       for (const card of cards) {
-        const title = card.querySelector("h3")?.textContent?.trim() ?? "";
+        const title = card.querySelector("h2")?.textContent?.trim() ?? "";
         const tags = Array.from(card.querySelectorAll(".tag")).map((t) => t.textContent?.trim());
         if (tags.includes("No viewing times")) warned.add(title);
       }
@@ -410,7 +410,7 @@ describe("C. what the landlord's own card says", () => {
       // sentence is pinned too, and pinned as "there is a sentence that names
       // the thing to do", not as an exact string a round may reword.
       for (const card of cards) {
-        const title = card.querySelector("h3")?.textContent?.trim() ?? "";
+        const title = card.querySelector("h2")?.textContent?.trim() ?? "";
         const text = card.textContent ?? "";
         if (warned.has(title))
           assert.match(text, /viewing time/i,
