@@ -133,3 +133,7 @@ export function groupByPin<
   }
   return [...groups.values()];
 }
+
+/** What a city's pin says to a screen reader: everything the badge shows. */
+export const cityPinName = (city: string, count: number, lowestRent: string) =>
+  `${city}, ${count} ${count === 1 ? "home" : "homes"}, from ${lowestRent} per month`;

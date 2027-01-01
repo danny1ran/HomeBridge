@@ -1,0 +1,15 @@
+User-agent: *
+Disallow: /api/
+Disallow: /bookings
+Disallow: /listings
+Disallow: /profile
+Disallow: /notifications
+Disallow: /dashboard
+Disallow: /record
+Disallow: /report
+Disallow: /saved
+Disallow: /settings
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password

@@ -713,7 +713,10 @@ footer.v7-footer {
 @media (prefers-reduced-motion: reduce) {
   .v7-hero-images img, .v7-campus-track, .v7-phone-content { animation: none; }
   .v7-hero-images img:not(:first-child), .v7-motion-toggle, .v7-campus-track ul[aria-hidden="true"] { display: none; }
-  .v7-campus-band { overflow-x: auto; }
+  /* Standing still, the names wrap. A strip that scrolls sideways cannot be reached with a keyboard. */
+  .v7-campus-track { width: auto; padding-inline: clamp(18px, 4vw, 64px); }
+  .v7-campus-track ul { flex-wrap: wrap; row-gap: 8px; }
+  .v7-campus-track li { white-space: normal; font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem); }
   .v7-city-card { position: relative; top: auto; }
   .v7-city-card img { transition: none; }
   .v7-city-card:is(:hover,:focus-visible) img { transform: none; }

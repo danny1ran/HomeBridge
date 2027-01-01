@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Property } from "../../shared/types";
 import { money } from "./lib";
-import { groupByPin, hasMapPin } from "./listing-views";
+import { cityPinName, groupByPin, hasMapPin } from "./listing-views";
 
 type CityExplorer = {
   areas: { city: string; point: L.LatLngTuple }[];
@@ -116,7 +116,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       const selectCity = () => callbacks.current.onSelectCity?.(area.city);
       marker.on("click", selectCity);
       marker.on("add", () => {
-        marker.getElement()?.setAttribute("aria-label", showCitySummaries ? `${area.city}, ${homes.length} rentals` : area.city);
+        marker.getElement()?.setAttribute("aria-label", showCitySummaries ? cityPinName(area.city, homes.length, money(Math.min(...homes.map(home => home.monthly_rent)))) : area.city);
         marker.getElement()?.setAttribute("aria-controls", showCitySummaries ? "v7-map-list" : "area-rental-map area-rental-results");
         bindMarkerKeys(marker, selectCity);
       });
