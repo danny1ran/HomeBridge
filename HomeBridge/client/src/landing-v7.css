@@ -413,7 +413,7 @@ footer.v7-footer {
   align-items: flex-start;
 }
 .v7-footer .footer-location svg { flex-shrink: 0; margin-top: .15em; }
-.v7-footer .footer-grid h3 { font-size: .9375rem; line-height: 1.4; margin: 0 0 4px; }
+.v7-footer .footer-grid :where(h2, h3) { font-size: .9375rem; line-height: 1.4; margin: 0 0 4px; }
 .v7-footer .footer-grid > div:not(:first-child) > a {
   display: flex;
   align-items: center;

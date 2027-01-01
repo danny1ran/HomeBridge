@@ -199,7 +199,12 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div>
-            <h3>Explore</h3>
+            {/* h2, not h3. Every page renders this footer under its own
+                single h1, so an h3 here left a screen reader's outline
+                jumping h1 to h3 on every route in the site. The accessible
+                name and the look are unchanged: the stylesheet rule that
+                sized this heading now names h2 as well. */}
+            <h2>Explore</h2>
             <Link to="/map">Explore rentals</Link>
             <Link to="/browse">All homes as a list</Link>
             {/* "Saved homes" was one label on two routes: this
@@ -226,7 +231,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/privacy">What RabbitNest shows about you</Link>
           </div>
           <div>
-            <h3>RabbitNest</h3>
+            <h2>RabbitNest</h2>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
             <Link to="/bookings">Appointments</Link>
