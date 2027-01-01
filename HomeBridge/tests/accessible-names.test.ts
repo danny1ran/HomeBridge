@@ -19,22 +19,46 @@
  *      from its own text, its aria-label, or an aria-labelledby.
  *   2. Heading levels descend by one. An <h4> under an <h2> leaves a screen
  *      reader's outline with a hole in it.
+ *   3. Every form field has a label, which a placeholder is not.
  *
  * WHAT IT CANNOT DO. This is jsdom: no layout, no colour, no focus ring, no
  * contrast. It cannot tell whether a name is a GOOD name, only that one
- * exists, so "button" would pass. It does not walk every page, only the four
- * public pages a student meets before signing in. A real audit needs a browser and a person.
+ * exists, so "button" would pass. It walks the eighteen pages that render
+ * signed out, not the ones behind a profile or a live thread. A real audit
+ * needs a browser and a person.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderPage } from "./rendered-text";
 
 const PAGES: [file: string, exportName: string, path: string, pattern: string][] = [
-  ["public-pages.tsx", "Browse", "/browse", "*"],
   ["public-pages.tsx", "Home", "/", "*"],
+  ["public-pages.tsx", "Browse", "/browse", "*"],
+  ["public-pages.tsx", "PropertyDetails", "/properties/00000000-0000-4000-8000-000000000025", "/properties/:id"],
   ["public-pages.tsx", "About", "/about", "*"],
   ["public-pages.tsx", "Safety", "/safety", "*"],
+  ["public-pages.tsx", "NotFound", "/nope", "*"],
+  ["v7-pages.tsx", "RentalsMap", "/map", "*"],
+  ["v7-pages.tsx", "Landlords", "/landlords", "*"],
+  ["start-page.tsx", "StartPage", "/start", "*"],
+  ["plan-page.tsx", "PlanPage", "/u/mcmaster", "/u/:uni"],
+  ["privacy-page.tsx", "Privacy", "/privacy", "*"],
+  ["account-pages.tsx", "AuthPage", "/login", "*"],
+  ["password-recovery-page.tsx", "PasswordRecoveryPage", "/forgot-password", "*"],
+  ["workspace-pages.tsx", "SettingsPage", "/settings", "*"],
+  ["messages-page.tsx", "MessagesPage", "/messages", "*"],
+  ["landlord-pages.tsx", "PropertyForm", "/landlord/new", "*"],
+  ["landlord-pages.tsx", "Availability", "/landlord/x/availability", "/landlord/:id/availability"],
+  ["report-page.tsx", "ReportPage", "/report/x", "/report/:id"],
 ];
+
+// jsdom has no ResizeObserver and the two pages that draw a map construct one.
+// Nothing here measures layout, so an observer that never fires is enough.
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 /** The name a screen reader would announce, or "" when there is none. */
 function accessibleName(el: Element): string {
@@ -114,5 +138,26 @@ for (const [file, exportName, path, pattern] of PAGES) {
         skips.push(`h${levels[i - 1]} is followed by h${levels[i]}`);
 
     assert.deepEqual(skips, [], `${exportName} skips a heading level: ${skips.join("; ")}`);
+  });
+
+  test(`${exportName}: every form field has a label`, async (t) => {
+    const view = await renderPage(file, exportName, path, pattern);
+    t.after(() => view.cleanup());
+
+    // A placeholder is not a label: it goes away as soon as somebody types.
+    const unlabelled = Array.from(
+      view.root.querySelectorAll<Element>("input, select, textarea"),
+    )
+      .filter((el) => el.getAttribute("type") !== "hidden" && reachable(el))
+      .filter(
+        (el) =>
+          !el.getAttribute("aria-label")?.trim() &&
+          !el.getAttribute("aria-labelledby") &&
+          !el.closest("label") &&
+          !(el.id && view.root.querySelector(`label[for="${el.id}"]`)),
+      )
+      .map((el) => el.outerHTML.slice(0, 120));
+
+    assert.deepEqual(unlabelled, [], `${exportName} has unlabelled form fields`);
   });
 }
