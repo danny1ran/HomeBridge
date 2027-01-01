@@ -6,6 +6,7 @@ import { PropertyCard, PropertyImage } from "./components";
 import { money } from "./lib";
 import { PropertyMap } from "./lazy-property-map";
 import { campusLine } from "./uni/campuses";
+import { cityMatches } from "../../shared/cities";
 
 // The points are this file's own; the campus line comes from uni/campuses.ts so the
 // map, the homepage and the plan quiz name the same campuses.
@@ -32,7 +33,9 @@ export function RentalAreas({ properties, demo }: { properties: Property[]; demo
     setShowCityHomes(true);
     setSelectedHomeId("");
   }
-  const homesIn = (city: string) => properties.filter(home => home.city.trim().toLowerCase() === city.toLowerCase());
+  // The same predicate the /map chips and GET /api/properties use. These city
+  // cards and the API disagreed about what a city is until shared/cities.ts.
+  const homesIn = (city: string) => properties.filter(home => cityMatches(home.city, city));
   const homes = homesIn(selected);
   const previewHome = homes.find(home => home.id === selectedHomeId) ?? homes[0];
   const countLabel = (count: number) => `${count} ${demo ? "sample " : ""}${count === 1 ? "home" : "homes"}`;

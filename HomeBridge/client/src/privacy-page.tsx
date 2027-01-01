@@ -202,6 +202,16 @@ export function Privacy() {
                   Taking your name back is not taking your homes off the site.
                 </li>
                 <li>
+                  If you are an owner: the photographs on any listing of yours
+                  that is still on the site. A photograph&rsquo;s file can be
+                  opened by anyone who kept its address, and that address does
+                  not expire. When you take your name back, RabbitNest removes
+                  the photographs of the listings you have already taken off the
+                  site and tells you how many it could not remove. The ones on a
+                  listing that is still up stay there until you remove them
+                  yourself, one at a time, on the listing.
+                </li>
+                <li>
                   If you are an owner and you cancelled a viewing, the notice
                   that told the student names you, and it stays in her notices.
                   RabbitNest does not go back and edit what somebody was told at
@@ -223,12 +233,52 @@ export function Privacy() {
           <li>
             <div>
               <h2>Notices are kept, and carry no contact details</h2>
+              {/* CORRECTED BY RN-OVERSTATED, 30 December 2026. This said
+                  "When a viewing is booked, cancelled or completed [...]
+                  RabbitNest writes you a notice", with nothing on it about
+                  whose action it was, and the database is built so that it can
+                  never be true of your own: 006_notifications.sql's
+                  add_notice() opens with "if p_recipient is null or
+                  p_recipient = p_actor then return; end if;" and the comment
+                  above that line says why. So book_viewing() writes to the
+                  landlord and not to the student who booked;
+                  complete_booking() writes to the student and not to the owner
+                  who pressed it; cancel_booking() writes to whichever of them
+                  did not click; and notify_listing_retired() skips the owner
+                  with "b.student_id is distinct from auth.uid()". A student
+                  reading this booked her first viewing, was promised a notice
+                  of it, and found "Nothing to report." notices-page.tsx was
+                  corrected to say "the other person" in both its subtitle and
+                  its empty state by an earlier round; this page was the last
+                  surface still promising more notice than the product sends,
+                  and the wording here was made the wording there.
+
+                  AND THE LIST ITSELF WAS STILL WRONG FOR BOTH OF THEM, which
+                  the four clauses above this paragraph had already proved and
+                  nobody read back. Only a cancellation reaches both parties.
+                  A student is never told that somebody booked, because
+                  book_viewing() addresses that notice to the landlord alone.
+                  An owner is never told that a viewing was completed, because
+                  complete_booking() addresses that one to the student and only
+                  he may call it, and he is never told that a home came off the
+                  site, because the trigger selects b.student_id and he is not
+                  due to visit anything. So the one sentence promised each of
+                  them two kinds the database cannot address to them. This page
+                  has no useAuth and is read signed out as well, so it says
+                  both roles rather than branching; notices-page.tsx, which is
+                  behind Protected, branches. */}
               <p>
-                When a viewing is booked, cancelled or completed, or a home you
-                are due to visit comes off the site, RabbitNest writes you a
-                notice. Notices are kept so that you have a record of what you
-                were told at the time. You can mark one read. There is no way to
-                delete one, for you or for anyone else.
+                RabbitNest writes you a notice when the other person acts, and
+                which events those are depends on which of you is reading. A
+                student is told when the owner cancels her viewing, marks one
+                completed, or takes a home she is due to visit off the site. An
+                owner is told when a student books a viewing at one of his
+                listings, or cancels one. What you do yourself is in your record
+                and not in your notices: the one function that writes a notice
+                returns without writing when the person it would tell is the
+                person who acted. Notices are kept so that you have a record of
+                what you were told at the time. You can mark one read. There is
+                no way to delete one, for you or for anyone else.
               </p>
               <p>
                 A notice says what happened and which home it was about. It does
@@ -325,19 +375,41 @@ export function Privacy() {
                 RabbitNest saying a message exists, and{" "}
                 <strong>the notice does not contain the message.</strong>
               </p>
+              {/* CORRECTED BY RN-TWELVE, 30 December 2026. This paragraph
+                  said "After that it is removed, and so is everything either
+                  of you wrote in it", with no condition on it, and
+                  014_booking_messages.sql says in its own head that the
+                  promise is weaker than that and must be stated rather than
+                  implied: "NOTHING IN THIS PRODUCT EXECUTES AT THAT INSTANT
+                  ... A quiet account's closed threads sit in the table,
+                  readable by nobody, until somebody comes back." The removal
+                  is sweep_my_closed_threads(), and grep finds exactly one
+                  caller of it in the product, booking_thread(), so nothing
+                  removes a thread until one of the two people opens a
+                  conversation after the window has shut. There is no pg_cron
+                  line in this project; 014 part G hands the owner the
+                  statement that would make the clock exact and does not run
+                  it. A student who found a flat and never came back has her
+                  messages, with whatever she typed in them, still in the
+                  table. The clause below says what shuts at 30 days, what
+                  removes the rows, and what happens if nobody returns. */}
               <p>
                 The conversation is kept while the viewing stands and for 30
                 days after it ends, which is the same clock as the two names
                 above, read from the same rule.{" "}
                 <strong>
-                  After that it is removed, and so is everything either of you
-                  wrote in it.
+                  After that neither of you can read it any more, and it is
+                  removed the next time either of you opens a conversation.
                 </strong>{" "}
-                If the viewing is cancelled it is removed straight away. If you
-                take your name back, your messages still read as you wrote them
-                until that clock runs out, with &ldquo;Withdrawn account&rdquo;
-                where your name was; RabbitNest does not go back and rewrite
-                what somebody was told at the time.
+                Nothing in RabbitNest runs at the 30 day mark itself, so if
+                neither of you comes back the messages stay in the database,
+                where nobody using this site can read them, until one of you
+                does. If the viewing is cancelled it is removed straight away,
+                in the same moment as the two names, and nothing waits on either
+                of you. If you take your name back, your messages still read as
+                you wrote them until that clock runs out, with &ldquo;Withdrawn
+                account&rdquo; where your name was; RabbitNest does not go back
+                and rewrite what somebody was told at the time.
               </p>
               <Kept file="014_booking_messages.sql">
                 One clause decides who may read a conversation and when it ends,
@@ -363,12 +435,62 @@ export function Privacy() {
                     is no way to report a person" stopped being true when 011
                     existed. The half of it that is still true, and is the
                     reason the section above exists, is kept and sharpened. */}
+                {/* CORRECTED BY RN-UNGUARDED, 30 December 2026, because it
+                    had become false and nothing was watching it. This bullet
+                    said "RabbitNest sends nothing to your email address". Two
+                    things in the shipped product send to it: the sign-in
+                    system's confirmation and password-reset links, which have
+                    always done so and which account-pages.tsx offers a Resend
+                    button for, and server/src/mail, which posts a copy of the
+                    booking and cancellation notice once a transport is
+                    configured. A reader was told the one thing the product
+                    could not do. What is written here is what the two paths
+                    actually carry, checked against compose.ts, which refuses a
+                    body holding an email address or a telephone number, and
+                    against cancel_booking(), whose body carries the home's
+                    address and the owner's name when the owner is the one who
+                    cancelled.
+
+                    CORRECTED AGAIN BY RN-RESIDUES, and it is the residue
+                    RN-BOTHROLES named and declined. The bullet said "a short
+                    note when the other person books or cancels a viewing you
+                    are part of". The mail follows the notice, the notice for a
+                    booking is addressed to the landlord alone, and 011's
+                    book_viewing() raises "Student account required" for any
+                    other role, so THE OTHER PERSON CANNOT BOOK unless the
+                    reader is an owner. A student was promised mail for an
+                    event no one can address to her, which is the same shape as
+                    the four-event sentence two sections up and was left
+                    standing by the same reading. This page has no useAuth and
+                    is read signed out, so the booking half names the role that
+                    does the booking rather than branching, exactly as the
+                    notices section on this page does. The cancellation half is
+                    unchanged and still says "the other person", because
+                    cancel_booking() does take either party.
+
+                    It was declined last round because section 13's guard
+                    turned on that phrase, so changing the sentence risked
+                    reddening a guard for a reason unrelated to its claim. The
+                    guard was changed FIRST, to ask whether a clause promising
+                    mail about a booking says who books, and was proved red
+                    against this sentence before a word of it moved. */}
                 <li>
-                  There is no mail, no phone and no chat outside a viewing.
-                  RabbitNest sends nothing to your email address. Once you and
-                  the owner have each other&rsquo;s email, anything you send
-                  each other that way is outside this site, where none of the
-                  rules on this page apply.
+                  There is no phone and no chat outside a viewing. RabbitNest
+                  writes to your email address in two cases. The first is the
+                  link that confirms your account or resets your password. The
+                  second is a short note when a student books a viewing at one
+                  of your listings, or when the other person cancels a viewing
+                  you are part of, and that one is sent only if whoever runs
+                  this site has set up sending at all. It follows the notice, so
+                  it reaches whoever the notice reached and never you about
+                  something you did yourself. The note is a copy of the notice
+                  you can read here, so it can carry the home&rsquo;s address,
+                  and the owner&rsquo;s name if the owner is the one who
+                  cancelled. It never carries an email address or a telephone
+                  number, and it never carries anything either of you wrote to
+                  the other. Once you and the owner have each other&rsquo;s
+                  email, anything you send each other that way is outside this
+                  site, where none of the rules on this page apply.
                 </li>
                 <li>
                   Nothing limits how many viewings one person can book. An owner

@@ -3,12 +3,14 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from "react";
 import { Navigate, useLocation, Link } from "react-router-dom";
 import type { Profile } from "../../shared/types";
+import { takePendingSave } from "./pending-save";
 export const configured = Boolean(
   import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY,
 );
@@ -29,14 +31,30 @@ export async function api<T = unknown>(
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const r = await fetch(`${import.meta.env.VITE_API_URL || ""}/api${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
-      ...options.headers,
-    },
-  });
+  /* A fetch that never reaches the API rejects with the BROWSER'S own
+     TypeError, and `message()` hands that straight to a role="alert". On the
+     served build with the API refusing connections, the sentence a student
+     read was "Failed to fetch" - Chrome's wording, and "Load failed" in
+     Safari, and "NetworkError when attempting to fetch resource" in Firefox.
+     Nobody wrote any of them. The product already has a sentence for exactly
+     this condition, four lines below, for the case where a static host answers
+     the API route with the index page; it is the same outage to a reader, so
+     it gets the same sentence. */
+  let r: Response;
+  try {
+    r = await fetch(`${import.meta.env.VITE_API_URL || ""}/api${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error(
+      "RabbitNest could not reach its API. Please try again later.",
+    );
+  }
   if (r.headers.get("content-type")?.includes("text/html"))
     throw new Error("RabbitNest could not reach its API. Please try again later.");
   const body = r.status === 204 ? null : await r.json().catch(() => null);
@@ -45,6 +63,35 @@ export async function api<T = unknown>(
       body?.error || "The server is unavailable. Please try again.",
     );
   return body as T;
+}
+/* THE ROOM A STUDENT PRESSED SAVE ON WHILE THEY WERE SIGNED OUT.
+ *
+ * `pending-save.ts` records it at the press and says why it is a store rather
+ * than one more token on the owner's `next=` redirect. This is the other end.
+ * It is deliberately ONE place, and it is his: the provider already loads a
+ * student's saved rooms the moment their profile arrives, which is the single
+ * point BOTH routes out of the sign-in form converge on, and the only point
+ * the email-confirmation link converges on as well. The alternative was to
+ * call it beside each `navigate(safeNext)` in the auth form, which is two call
+ * sites that both read a redirect, and the footer route has no redirect to
+ * read. Putting it inside his own arrival means the row exists before
+ * `refreshSaved` asks for the list, so the heart and the saved list are both
+ * right on the first render and nothing flashes empty.
+ *
+ * It claims at most one room, once, for a student who pressed the control
+ * themselves. A refusal is not retried and not re-remembered: the student is
+ * then exactly where the product left them before this change, with a list
+ * they can fill by pressing the heart that is already in front of them.
+ */
+export async function claimPendingSave(): Promise<string | null> {
+  const id = takePendingSave();
+  if (!id) return null;
+  try {
+    await api(`/saved/${id}`, { method: "POST" });
+    return id;
+  } catch {
+    return null;
+  }
 }
 const AuthContext = createContext<{
   session: Session | null;
@@ -78,7 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => {
     setSavedIds([]);
-    if (profile?.role === "student") refreshSaved().catch(() => {});
+    if (profile?.role !== "student") return;
+    claimPendingSave().then(() => refreshSaved().catch(() => {}));
   }, [profile?.id]);
   async function refresh() {
     try {
@@ -280,13 +328,20 @@ export function Notice({
   children,
   error = false,
   landing,
+  // An id so a field that failed can point at this sentence with
+  // aria-describedby. Optional, and every existing caller leaves it out, so
+  // the notice renders exactly as it did: no id attribute, no new rule, no
+  // pixel. A notice nothing refers to does not need a name to be found.
+  id,
 }: {
   children: ReactNode;
   error?: boolean;
   landing?: RefObject<HTMLDivElement | null>;
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       className={`notice ${error ? "error" : ""}`}
       role={error ? "alert" : "status"}
       ref={landing}
@@ -295,6 +350,28 @@ export function Notice({
       {children}
     </div>
   );
+}
+/* A question asked in place of the button that opened it unmounts that button,
+   and focus falls to <body>. This puts focus on the question, and on "no" puts
+   it back on the button, which carries id={`ask-${asking}`}. */
+export function useAskedInPlace<T extends HTMLElement>(asking: string) {
+  const question = useRef<T>(null);
+  const last = useRef("");
+  useEffect(() => {
+    if (asking) question.current?.focus();
+    else if (last.current) document.getElementById(`ask-${last.current}`)?.focus();
+    last.current = asking;
+  }, [asking]);
+  return question;
+}
+/* The other half: when the answer was "yes", the sentence saying it happened
+   takes focus. Call it after useAskedInPlace, so that it has the last word. */
+export function useLanding(done: boolean) {
+  const landing = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (done) landing.current?.focus();
+  }, [done]);
+  return landing;
 }
 export function Loading() {
   return (

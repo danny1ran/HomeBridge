@@ -46,8 +46,29 @@ import { DashboardNav } from "./components";
 import type { SafetyReport } from "../../shared/types";
 
 /** The five the product can actually put somebody in front of, in the words a
-    person would use. The values are 011's enumeration; a sixth would have to
-    be added to the CHECK constraint first. */
+    person would use. The values are 012's enumeration, in
+    012_safety_reports.sql line 129; a sixth would have to be added to the
+    CHECK constraint first.
+
+    THE MIGRATION NUMBER WAS WRONG and said 011, corrected by RN-RESIDUES
+    after checking rather than inheriting the claim: grep for
+    'not_as_described' across supabase/migrations matches exactly one file and
+    it is 012. 011 is the account log, which holds no free text and no kind of
+    this sort at all.
+
+    AND THE RESIDUE RN-BOTHROLES NAMED HERE IS NARROWER THAN IT SAID. It
+    reported that all five are written from a visitor's viewpoint and an owner
+    reaches this page, which is true of ONE of them: "The home was not the home
+    in the listing" cannot be his complaint. "The person frightened or
+    pressured me" and "Nobody came to the viewing" are both his complaints as
+    written, a student who does not come to a viewing being a real one, "I was
+    asked for money or a deposit" is first-person and role-neutral, and
+    "Something else" is the catch-all. So an owner is not shut out of the box,
+    which is what the word "widening" implied. Widening it anyway WOULD be a
+    migration, which is 012's CHECK plus the shared type plus this list, and
+    that claim holds; it is written up as a proposal for the owner in
+    make-it-work/FOR-THE-OWNER.md rather than fixed here, because choosing a
+    sixth category is a product decision and not a correction. */
 const kinds: [SafetyReport["kind"], string][] = [
   ["not_as_described", "The home was not the home in the listing"],
   ["asked_for_money", "I was asked for money or a deposit"],
@@ -174,11 +195,27 @@ export function ReportPage() {
             <Link to="/safety">The rental safety guide</Link> has all three.{" "}
             <strong>If you are in danger now, call 911.</strong>
           </p>
+          {/* THE THIRD HALF-ROLE BRANCH, found by enumerating the surfaces
+              both roles reach rather than by reading this page. /report is
+              <Protected> with no role, and the link to it is on every
+              appointment card and in the thread page's own aside, neither of
+              which is branched, so an owner arrives here from his own viewing.
+              This sentence told him RabbitNest stops showing him "the owner's
+              name and email", which is his own name, and named the one party
+              whose details he is not shown. 019's my_appointments() withdraws
+              the two sides under one gate, so for him the sentence is about
+              the student. Branched on the role the page already reads for the
+              time zone four lines up; the student's wording is unchanged, and
+              the owner's is the appointments card's own noun for the same
+              person. */}
           <p className="muted">
             Write the person&rsquo;s name and the address in the box yourself if
-            you want to keep them. RabbitNest stops showing you the
-            owner&rsquo;s name and email 30 days after the viewing ends, and
-            your note is not changed when that happens.{" "}
+            you want to keep them. RabbitNest stops showing you{" "}
+            {profile?.role === "landlord"
+              ? "the student’s name and email"
+              : "the owner’s name and email"}{" "}
+            30 days after the viewing ends, and your note is not changed when
+            that happens.{" "}
             <Link to="/privacy">What RabbitNest shows about you</Link>
           </p>
         </section>

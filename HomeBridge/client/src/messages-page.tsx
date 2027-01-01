@@ -103,7 +103,7 @@ export function MessagesPage() {
             {message.links && <ul>{message.links.map(link => <li key={link.to}><Link to={link.to}>{link.label}</Link></li>)}</ul>}
           </div>)}
         </div>
-        <div className="inbox-prompts" aria-label="Suggested messages">
+        <div className="inbox-prompts" role="group" aria-label="Suggested messages">
           {prompts[selected].map(prompt => <button key={prompt} type="button" onClick={() => send(prompt)}>{prompt}</button>)}
         </div>
         <form className="inbox-compose" onSubmit={event => { event.preventDefault(); send(draft); }}>

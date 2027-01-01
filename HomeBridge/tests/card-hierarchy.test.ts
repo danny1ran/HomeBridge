@@ -61,7 +61,10 @@ test("the card says what happened first, and says it only when it is true", asyn
   await t.test("the cancellation sentence sits beside the status pill", () => {
     assert.match(
       page,
-      /<span className=\{`tag \$\{pillState\(a\)\}`\}>\{pillState\(a\)\}<\/span>\{" "\}\s*\{whatHappened\(a, profile\)\}/,
+      // Whitespace-tolerant for the reason card-truth.test.ts gives at the same
+      // assertion. The shape pinned is unchanged: the pill, then the sentence,
+      // in that order and in the same paragraph.
+      /<span\s+className=\{`tag \$\{pillState\(a\)\}`\}>\s*\{pillState\(a\)\}\s*<\/span>\s*\{" "\}\s*\{whatHappened\(a, profile\)\}/,
     );
   });
 
@@ -246,4 +249,104 @@ test("the /privacy link on /record is not the tail of a sentence", async () => {
     /<p className="record-intro-link">\s*<Link className="text-link" to="\/privacy">/,
   );
   assert.match(css, /\.record-intro-link \{\s*margin-top: 13px;\s*\}/);
+});
+
+// =============================================================================
+// RN-OURWORDS. THE THREE HONESTY SURFACES, PINNED TO THE CLAIM AND NOT TO THE
+// WORDS.
+//
+// Measured before this was written, one mutation per clean tree with the full
+// suite run each time (make-it-work/ourwords-evidence/results-measure.json):
+// rewording the owner-panel note at public-pages.tsx reddened SIX tests, and
+// rewording the footer line at components.tsx and BOTH of the FAQ answers
+// reddened NOTHING AT ALL. Two of the three surfaces a reader meets were
+// unguarded: the footer could have dropped "not verified", and the FAQ could
+// have answered "Yes", and the suite would have stayed green.
+//
+// So these assertions require the CLAIM and not the sentence. A surface passes
+// when one of its sentences carries both the thing being denied and a denial,
+// which means a reword that keeps the promise stays green and a withdrawal of
+// the promise does not. The owner-panel note is pinned word for word as well,
+// above, because three rounds agreed that one sentence is load-bearing; these
+// are the relations under all three.
+// =============================================================================
+
+/** Sentences, roughly: enough to keep a denial and its subject in one clause. */
+const clauses = (s: string) =>
+  s
+    .split(/(?<=[.!?])\s+|(?:\\n)+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+/** One clause denies `subject`. A reword keeps this true; a withdrawal does not. */
+const denies = (s: string, subject: RegExp) =>
+  clauses(s).some(
+    (c) =>
+      subject.test(c) &&
+      /\b(?:no|not|never|neither|nor|nobody|nothing|none|unverified|without)\b/i.test(
+        c,
+      ),
+  );
+
+test("every honesty surface a reader meets denies what RabbitNest does not do", async (t) => {
+  const components = uncommented(await src("components.tsx"));
+  const listing = uncommented(await src("public-pages.tsx"));
+
+  await t.test("surface 1, the footer every page renders", () => {
+    const at = components.indexOf('className="footer-bottom"');
+    assert.ok(at > 0, "the footer-bottom block is gone");
+    const block = components.slice(at, components.indexOf("</div>", at));
+    assert.ok(
+      denies(block, /verif/i),
+      "the footer stopped saying that nobody is verified",
+    );
+    assert.ok(
+      denies(block, /payment|rent|deposit/i),
+      "the footer stopped saying that no money is collected",
+    );
+  });
+
+  /* The FAQ as data: the question and answer strings in order, so a pair can be
+     found by what it ASKS about rather than by how it is worded. */
+  const faqAt = listing.indexOf('className="faq"');
+  assert.ok(faqAt > 0, "the faq block is gone");
+  /* From the array itself, not from the attribute, or "faq" is the first
+     string out and every question pairs with the wrong answer. */
+  const faq = listing.slice(
+    listing.indexOf("{[", faqAt),
+    listing.indexOf(".map(([q, a]) =>", faqAt),
+  );
+  const strings = [...faq.matchAll(/"((?:[^"\\]|\\.)+)"/g)].map((m) => m[1]);
+  const pairs: Array<[string, string]> = [];
+  for (let i = 0; i + 1 < strings.length; i += 2)
+    pairs.push([strings[i], strings[i + 1]]);
+  const answerTo = (asks: RegExp) => pairs.find(([q]) => asks.test(q))?.[1];
+
+  await t.test("surface 2, the FAQ answer about verification", () => {
+    const a = answerTo(/verif/i);
+    assert.ok(a !== undefined, "the FAQ no longer asks whether anyone is checked");
+    assert.ok(
+      denies(a, /verif|guarantee|check/i),
+      "the FAQ stopped answering that nobody is verified",
+    );
+  });
+
+  await t.test("surface 2b, the FAQ answer about money", () => {
+    const a = answerTo(/\brent\b|\bpay\b|payment/i);
+    assert.ok(a !== undefined, "the FAQ no longer asks about paying through RabbitNest");
+    assert.ok(
+      denies(a, /rent|deposit|payment/i),
+      "the FAQ stopped answering that no money is collected",
+    );
+  });
+
+  await t.test("surface 3, the owner-panel note at the moment she decides", () => {
+    const at = listing.indexOf('className="owner-review-note"');
+    assert.ok(at > 0, "the owner-review-note block is gone");
+    const block = listing.slice(at, listing.indexOf("</p>", at));
+    assert.ok(
+      denies(block, /verif|check/i),
+      "the owner panel stopped saying that nobody checked who this is",
+    );
+  });
 });

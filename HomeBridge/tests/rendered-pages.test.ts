@@ -378,12 +378,30 @@ describe("E. a rendered listing card still says what it is", () => {
     }
   });
 
+  /* NARROWED BY RN-COLD, and the reason is in the fixture it used to carry.
+     This case was written against `listing`, whose `property_images` is EMPTY,
+     so it was asserting the stock-photograph disclosure on a card that draws
+     no photograph at all. It drew /room.svg, the placeholder, which says
+     "Property photos coming soon" in its own letters, and the alt text claimed
+     an illustrative sample photo of the room. There is no photograph on that
+     card to be illustrative of anything.
+     The rule the case exists for is intact and is asserted below on a demo
+     listing that HAS a photograph, which is the only kind the shipped demo
+     data contains: shared/demo.ts gives every one of them four. The
+     no-photograph case is asserted beside it, where the sample fact is carried
+     by the card's own SAMPLE tag, which is text and is read out. */
   test("the sample listing is still marked as a sample when rendered", async () => {
     const { PropertyCard } = await client<{
       PropertyCard: (props: { property: typeof listing }) => ReactElement | null;
     }>("components.tsx");
+    const photographed = {
+      ...listing,
+      property_images: [
+        { id: "demo-image-1", image_url: "https://photos.invalid/demo-1.jpg" },
+      ] as unknown as typeof listing.property_images,
+    };
     const view = await render(
-      page("/browse", h(PropertyCard, { property: listing })),
+      page("/browse", h(PropertyCard, { property: photographed })),
     );
     try {
       const alt =

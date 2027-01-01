@@ -15,7 +15,7 @@ export {
 } from "./transport.js";
 export {
   deliverAfterResponse,
-  resolveLandlordForBooking,
+  resolveRecipientForBooking,
   type Addressed,
   type Database,
   type Lookup,

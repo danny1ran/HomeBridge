@@ -105,33 +105,25 @@ test("a reader jumping by control is not carried past the warnings", async (t) =
   // the <select>, accessible name "What happened" (NOT the textarea, which
   // ROUND-VOICEOVER.md section 3 item 4 says; corrected in ROUND-OFFSCREEN.md)
   // and its description was empty.
-  await t.test("/report names its warning by id and points at it", async () => {
-    const page = await src("report-page.tsx");
-    assert.match(
-      page,
-      /<strong id="report-nobody-reads">Nobody reads it\.<\/strong>/,
-    );
-    assert.match(
-      page,
-      /<strong id="report-no-reply">You will not get a\s+reply\.<\/strong>/,
-    );
-    assert.match(
-      page,
-      /aria-describedby="report-nobody-reads report-no-reply"/,
-    );
-  });
-
-  await t.test(
-    "/thread does the same with the no-filter sentence",
-    async () => {
-      const page = await src("thread-page.tsx");
-      assert.match(
-        page,
-        /<strong id="thread-no-filter">\s*RabbitNest does not read, check or filter what you write\.\s*<\/strong>/,
-      );
-      assert.match(page, /aria-describedby="thread-no-filter"/);
-    },
-  );
+  // THE REPAIR. Two sub-tests here asserted the WIRING by looking for three
+  // strings in report-page.tsx and two in thread-page.tsx: a `<strong id=...>`
+  // written exactly that way, and an `aria-describedby="..."` written exactly
+  // that way. Four of the ten pins RN-PINS measured in this file were those,
+  // and they are the clearest example of the whole problem. They go red when
+  // prettier moves a line break inside the <strong>, when the element becomes
+  // a <b> or a <span>, or when the id is set from a constant instead of a
+  // literal, none of which a reader can tell. They stay GREEN when the
+  // description points at an id that has moved to another element, which is
+  // the one failure this test exists to catch and the one it cannot see.
+  //
+  // Both are now resolved against the rendered document, where a description
+  // either produces words or throws naming the id:
+  //   /report  tests/report-and-withdraw.test.ts, "the page says what happens
+  //            to a report, before the box"
+  //   /thread  tests/thread-page-rendered.test.ts, "the box's own description
+  //            resolves to that sentence and not to nothing"
+  // Measured both ways as probes R4-T1 and R4-T2 in
+  // make-it-work/pins2-evidence. Removed here.
 
   await t.test(
     "neither page gained a second copy of a settled sentence",
@@ -160,7 +152,7 @@ test("an appointment card says which viewing it is", async () => {
     page,
     /aria-labelledby=\{`appointment-\$\{a\.id\}-home appointment-\$\{a\.id\}-when`\}/,
   );
-  assert.match(page, /<h3 id=\{`appointment-\$\{a\.id\}-home`\}>/);
+  assert.match(page, /<h2 className="card-title" id=\{`appointment-\$\{a\.id\}-home`\}>/);
   assert.match(page, /<p id=\{`appointment-\$\{a\.id\}-when`\}>/);
   assert.ok(
     !/aria-label="[^"]*viewing/i.test(page),

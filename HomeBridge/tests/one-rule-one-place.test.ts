@@ -227,8 +227,15 @@ test("A. the listing visibility rule exists in one place", async (t) => {
       const sql = await migration("015_one_rule_one_place.sql");
       assert.match(sql, /SECURITY DEFINER/);
       assert.match(sql, /infinite recursion in a policy/);
-      // And the honest answer the brief asked for, in the file, in words.
-      assert.match(sql, /no way to reference a policy's\n-- expression/);
+      // The pin that used to sit here read 015's own `--` comment and asserted
+      // the sentence "no way to reference a policy's expression". It guarded
+      // nothing a person or a process can reach, and it was not even the only
+      // guard on those bytes: tests/migration-digests.json freezes 001 to 018
+      // by sha256, so ANY byte change to a comment in 015 already fails "and
+      // 001 to 017 are untouched". Measured as probe M1 in
+      // make-it-work/pins2-evidence: rewording exactly those words turned the
+      // digest red and this comment pin red together. Two reds for one change,
+      // and this one's name pointed at the wrong thing. Removed, not replaced.
     },
   );
 
@@ -752,11 +759,20 @@ test("C. the bucket takes an object only under a listing you own", async (t) => 
     async () => {
       const sql = await migration("015_one_rule_one_place.sql");
       assert.match(sql, /It does not shut it/);
-      assert.match(sql, /CANNOT: require that the object be attached/);
       assert.match(sql, /reserved_at/);
-      // And it corrects the premise it was handed rather than repeating it.
-      assert.match(sql, /THE PREMISE THAT THIS NEEDS A SERVICE-ROLE KEY/);
-      // The only mention of the role is 010's own revoke loop, restated whole.
+      // Two pins are gone from here, both of them reads of 015's own prose:
+      // "CANNOT: require that the object be attached" and "THE PREMISE THAT
+      // THIS NEEDS A SERVICE-ROLE KEY". Same reason as the one above: the
+      // digest manifest already fails on any byte change to 015 (probe M1),
+      // so these could only ever fire second, under a name that described a
+      // sentence rather than a rule. The two that remain above are left
+      // because they are shorter than the measured population and because
+      // `reserved_at` names a column, not a sentence; they are the same hazard
+      // at a smaller size and a later round should decide whether a migration
+      // deserves prose pins at all.
+      //
+      // What the second of them was really about IS still asserted, below and
+      // at runtime: the role appears once, in 010's own revoke loop.
       assert.deepEqual(sql.match(/service_role/g), ["service_role"]);
     },
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { authMessage } from "./auth-message";
+import { authMessage, fieldsAtFault, type AuthField } from "./auth-message";
 import { signupEmailIssue } from "./signup-email";
+import { peekPendingSave } from "./pending-save";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -22,7 +23,9 @@ import {
   Notice,
   supabase,
   timeRange,
+  useAskedInPlace,
   useAuth,
+  useLanding,
   useLoad,
 } from "./lib";
 import { DashboardNav, Empty, PropertyCard } from "./components";
@@ -39,6 +42,48 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const [error, setError] = useState(""),
     [success, setSuccess] = useState(""),
     [busy, setBusy] = useState(false);
+  /* Which boxes the refusal is about. The sentence above the form is a
+     role="alert" and arrives once; this is what attaches it to the fields, so
+     a reader who tabs back into the email box is told that it is the thing
+     that failed. Empty for every refusal that is not about what was typed. */
+  const [faulty, setFaulty] = useState<AuthField[]>([]);
+  const errorId = "auth-error";
+  const fieldProblem = (field: AuthField) =>
+    error && faulty.includes(field)
+      ? { "aria-invalid": true as const, "aria-describedby": errorId }
+      : {};
+  /* WHERE A REFUSED ATTEMPT LEAVES A KEYBOARD, AND IT WAS NOWHERE.
+     Measured on the served build at 390x844, driven headless over the DevTools
+     protocol: pressing Enter on "Create account" and getting the mail-quota
+     refusal left `document.activeElement` at `<body>`, because the button the
+     student had just pressed is disabled in the same render that starts the
+     cooldown and a browser does not keep focus on a disabled control. The
+     comment above `faulty` says a reader who tabs back into the email box is
+     told that it is the thing that failed; with focus on `<body>` there is no
+     box to tab back into, and the next Tab begins the document again at the
+     skip link.
+
+     So the refusal is given somewhere to land: the box the refusal is about
+     when it names one, and the sentence itself when it does not, which is
+     every quota and service refusal. `Notice` has carried a `landing` ref and
+     a tabIndex of -1 since it was written and one caller already uses it.
+
+     NOTHING IS ANNOUNCED TWICE BY THIS. The sentence is a role="alert" and is
+     spoken once when it arrives; a reader speaks a focused element because
+     focus reached it, not because a live region fired, and the field case
+     speaks the box and its aria-describedby, which is the same sentence
+     attached to the box it is about. */
+  const refusal = useRef<HTMLDivElement>(null);
+  const formEl = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const field =
+      faulty[0] &&
+      formEl.current?.querySelector<HTMLElement>(`[name="${faulty[0]}"]`);
+    (field || refusal.current)?.focus();
+    // `error` alone: `faulty` is set in the same render and read here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
   const [pendingEmail, setPendingEmail] = useState("");
   const [retryAt, setRetryAt] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -79,10 +124,47 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const landlord = register && params.get("role") === "landlord";
   const safeNext =
     next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  /* WHY THERE IS A SENTENCE HERE AT ALL. Pressing "Book a viewing" on a
+     listing while signed out navigates here and, until this, said nothing: a
+     student who had just chosen a time was dropped on a sign-in form with no
+     word about why, at the one moment the product asks for commitment. The
+     page already knows enough to say so, because `next` carries the room. It
+     does not know the room's TITLE without another request, so the sentence
+     names the intent and the return, which are the two things a person wants
+     to be told, and claims nothing it cannot keep. The shape is the owner's
+     own, from the `/bookings` arm he wrote on 29 December; this is one more
+     arm beside it, not a different mechanism. */
+  const askingForAViewing = safeNext.startsWith("/properties/");
+  /* AND THE OTHER REASON A STUDENT IS SENT HERE. Pressing the save heart
+     signed out lands on this page, and until this it was greeted with
+     "Welcome back." on the first page of the product they had ever seen.
+     Measured in Chromium against the served production build, h2 on
+     /login?next=%2Fbrowse after the press: "Welcome back."
+
+     "Welcome back." is the owner's sentence, from 17 November, and it stays:
+     it is the right thing to say to somebody signing back in, which is what
+     this page is mostly for. What is added is one more arm beside the one the
+     viewing journey already has, in his own chain and his own shape. The page
+     cannot learn this from `safeNext`, because a saver's `next` is the browse
+     or map page they were standing on and is indistinguishable from an
+     ordinary visit, and on the footer route there is no `next` at all. It
+     reads the same pending press the save itself is claimed from, once, at
+     mount, without consuming it: the claim is the provider's job and happens
+     after the account exists.
+
+     It yields to every arm he or we already wrote. A student who chose a
+     viewing time is told about the viewing, and his own /bookings arm keeps
+     its sentence: this one only ever displaces the generic greeting, which is
+     the only case where the page had nothing better to say. */
+  const [pressedSave] = useState(() => peekPendingSave() !== null);
+  const keepingAHome =
+    pressedSave && !askingForAViewing && !safeNext.startsWith("/bookings");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || (register && seconds)) return;
     if (!supabase) {
+      // Not a typo in either box, so neither box is marked.
+      setFaulty([]);
       setError(
         "Supabase setup is required before creating accounts. Follow README.md in the source project.",
       );
@@ -90,6 +172,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     }
     setBusy(true);
     setError("");
+    setFaulty([]);
     setSuccess("");
     const f = new FormData(e.currentTarget);
     try {
@@ -125,9 +208,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       // the 429 cooldown; our auth message handles the rest; message(e) last.
       const issue = register ? signupEmailIssue(e) : null;
       if (issue && (e as { status?: number })?.status === 429) cooldown();
-      setError(
-        issue ?? authMessage(e, register ? "register" : "login") ?? message(e),
-      );
+      const surface = register ? "register" : "login";
+      setFaulty(fieldsAtFault(e, surface));
+      setError(issue ?? authMessage(e, surface) ?? message(e));
     } finally {
       setBusy(false);
     }
@@ -156,10 +239,14 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       <div className="auth-form-wrap">
         <p className="eyebrow">WELCOME {register ? "TO RABBITNEST" : "BACK"}</p>
         <h2>
-          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? "Create your RabbitNest account." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : "Welcome back."}
+          {pendingEmail ? "Confirm your email." : landlord ? "Create a landlord account." : register ? (askingForAViewing ? "Create an account to ask for this viewing." : keepingAHome ? "Create an account to keep this home." : "Create your RabbitNest account.") : askingForAViewing ? "Log in to ask for this viewing." : safeNext.startsWith("/bookings") ? "Sign in to manage your appointments." : keepingAHome ? "Log in to keep this home." : "Welcome back."}
         </h2>
         <p className="muted">
-          {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : register
+          {pendingEmail ? "Open the latest confirmation link to finish signing up." : landlord ? "Get ready to publish your listing and offer viewings." : askingForAViewing
+            ? "RabbitNest asks who you are before it tells a landlord you are coming. It takes a moment, and then you land back on the viewing times you were reading."
+            : keepingAHome
+            ? "Saved homes live with your account. This one is waiting, and it will be in your saved list the moment you are in."
+            : register
             ? "Your housing search starts with a connection."
             : "Log in to your homes, viewings, and next steps."}
         </p>
@@ -182,7 +269,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             }}>Use a different address</button>
           </section>
         ) : (
-        <form className="form-stack" onSubmit={submit}>
+        <form className="form-stack" onSubmit={submit} ref={formEl}>
           {register && (
             <>
               <label>
@@ -212,7 +299,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           )}
           <label>
             Email address
-            <input type="email" name="email" autoComplete="email" required />
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              {...fieldProblem("email")}
+            />
           </label>
           <label>
             Password
@@ -223,10 +316,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               minLength={8}
               maxLength={128}
               required
+              {...fieldProblem("password")}
             />
             {register && <small>Use at least 8 characters.</small>}
           </label>
-          {error && <Notice error>{error}</Notice>}
+          {error && <Notice error id={errorId} landing={refusal}>{error}</Notice>}
           <button className="button full" disabled={busy || !configured || (register && seconds > 0)}>
             {busy ? "Please wait…" : register && seconds ? `Try again in ${seconds}s` : register ? "Create account" : "Log in"}
             <ArrowRight size={17} />
@@ -481,6 +575,31 @@ const canComplete = (a: Appointment, profile: Profile | null) =>
    evidence under it. On a server that has not run 018 the field is absent,
    the condition is false, and the card reads exactly what it read before. */
 const placeholderContact = (withdrawnAt?: string | null) => !!withdrawnAt;
+/* THE LAST CLAUSE OF THE PLACEHOLDER ROW, WHICH WAS WRITTEN AS THOUGH THE
+   READER HAD NOT WITHDRAWN TOO. The row's job is to say what the OTHER
+   person's withdrawal did and did not do, and its closing reassurance,
+   "they still see your name and email address", is a statement about the
+   READER's own profile. It is true of a reader who has not run the procedure
+   and false of one who has, and nothing in the condition asked which.
+
+   Reachable, and reachable on both branches at once, because the row is
+   mirrored: both people on one booking can withdraw, 013 does not stop the
+   second from running it, and `a.student_name` stays truthy afterwards
+   because the procedure writes a placeholder name into full_name rather than
+   emptying it. So each of the two was told, on their own card, that the other
+   still sees a name and an address that both of them had replaced. The thread
+   page resolves sender names AT READ TIME out of profiles, so what they
+   actually see of each other is the placeholder.
+
+   Keyed on withdrawn_at on the reader's own profile, which is the same field
+   and the same meaning the withdrawal panel at line 1226 already reads, and
+   which 012 sets. On a server that has not run 012 the field is absent, the
+   condition is false, and the row reads exactly what it read before. No new
+   field, no new grant, no new request. */
+const stillSeesYou = (profile: Profile | null) =>
+  placeholderContact(profile?.withdrawn_at)
+    ? "and they see the placeholders that stand in place of your own name and email address."
+    : "and they still see your name and email address.";
 function contactRows(
   a: Appointment,
   profile: Profile | null,
@@ -495,7 +614,7 @@ function contactRows(
       if (placeholderContact(a.student_withdrawn_at))
         rows.push([
           "The student’s email address",
-          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This student took their name and email address off RabbitNest. The messages on this viewing still reach them, ${stillSeesYou(profile)}`,
         ]);
     } else if (a.student_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([
@@ -523,7 +642,7 @@ function contactRows(
       if (placeholderContact(a.landlord_withdrawn_at))
         rows.push([
           "The owner’s email address",
-          "That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, and they still see your name and email address.",
+          `That address is a placeholder, not a mailbox, and nothing sent to it can arrive. This owner took their name and email address off RabbitNest. The messages on this viewing still reach them, ${stillSeesYou(profile)}`,
         ]);
     } else if (a.landlord_contact_withdrawn_reason === "retention_elapsed") {
       rows.push([
@@ -547,6 +666,35 @@ function contactRows(
       rows.push([
         "Your details",
         "RabbitNest stopped showing the owner your name and email 30 days after this viewing ended.",
+      ]);
+  }
+  /* THE ARM THAT WAS NEVER WRITTEN, and the asymmetry is in the data and not
+     in the product's behaviour. 019's my_appointments() builds the two sides
+     out of one expression: student_contact_withdrawn_reason and
+     landlord_contact_withdrawn_reason are the same CASE with the same inputs,
+     both sent to both readers, and 008's contact_open() withdraws the two
+     names together. So when a viewing is cancelled or its 30 days run out,
+     the student was told on her own card what had happened to HER details and
+     the owner was told only what had happened to HERS. One role left less
+     informed than the other about the same event, on the same page, with the
+     answer already in the payload.
+
+     No new field, no new grant, no new request, and no new voice: the two
+     sentences are the student's own two sentences four lines above with the
+     other party's noun put in, which is the same way 019 built the landlord
+     half of my_appointments() out of the student half. On a server that has
+     not run 008 the reason is absent, neither arm fires, and the card reads
+     exactly what it read before. */
+  if (profile?.role === "landlord") {
+    if (a.status === "cancelled")
+      rows.push([
+        "Your details",
+        "No longer shown to the student who booked this viewing.",
+      ]);
+    else if (a.landlord_contact_withdrawn_reason === "retention_elapsed")
+      rows.push([
+        "Your details",
+        "RabbitNest stopped showing the student your name and email 30 days after this viewing ended.",
       ]);
   }
   return rows;
@@ -703,9 +851,9 @@ export function Bookings() {
                   <span className={`tag ${pillState(a)}`}>{pillState(a)}</span>{" "}
                   {whatHappened(a, profile)}
                 </p>
-                <h3 id={`appointment-${a.id}-home`}>
+                <h2 className="card-title" id={`appointment-${a.id}-home`}>
                   <Link to={`/properties/${a.property_id}`}>{a.title}</Link>
-                </h3>
+                </h2>
                 <p id={`appointment-${a.id}-when`}>
                   {timeRange(
                     a.start_time,
@@ -820,7 +968,7 @@ export function Bookings() {
                     reader listing the links on a page with three viewings hears
                     "Messages about this viewing" three times and cannot tell
                     which viewing any of them is. Named by pointing at the link's
-                    own text and then at the card's own <h3>, the same <h3> the
+                    own text and then at the card's own <h2>, the same <h2> the
                     card's own name already borrows. Measured in Chrome at
                     375px on the real card: 449.49px with these attributes and
                     449.49px with them stripped out of the live DOM, so the cost
@@ -1023,6 +1171,27 @@ const withdrawalSummary = (r: Withdrawal) =>
   r.already
     ? "Your name and email were already replaced with placeholders."
     : `Your name now reads \u201c${r.after?.full_name}\u201d and your email address is \u201c${r.after?.email}\u201d. Nothing was taken away: ${r.bookings_kept} of your bookings, ${r.properties_kept} of your listings, ${r.notices_kept} of your notices, ${r.account_events_kept} entries in your record and ${r.reports_kept} of your own notes are all still there.`;
+/* THE PHOTOGRAPHS, said separately and only when there were any, because it is
+   the one sentence on this page about something that was really removed rather
+   than kept. A photograph's file can be opened by anyone holding its address
+   and the address does not expire, so a count that was wrong in the
+   comfortable direction would be the worst sentence on the page. The route
+   counts what the storage gave up and what it kept, and both numbers are said.
+   An active listing's photographs are not touched at all: withdrawing a name
+   is not retiring a listing, and /privacy says the same thing in the same
+   words. Nothing is printed on a server that has not run 020. */
+const photographSummary = (r: Withdrawal) => {
+  const gone = r.photographs_removed ?? 0,
+    kept = r.photographs_kept ?? 0;
+  if (!gone && !kept) return "";
+  const one = (n: number) => (n === 1 ? "photograph" : "photographs");
+  return (
+    `${gone ? `${gone} ${one(gone)} from the listings you had already taken off the site ${gone === 1 ? "was" : "were"} removed from storage.` : ""}` +
+    `${gone && kept ? " " : ""}` +
+    `${kept ? `${kept} ${one(kept)} could not be removed and ${kept === 1 ? "is" : "are"} still there, so ${kept === 1 ? "it is" : "they are"} still on the listing with a Remove button.` : ""}` +
+    " Photographs on a listing that is still on the site were not touched."
+  );
+};
 
 export function ProfileSettings() {
   const { profile, refresh } = useAuth();
@@ -1032,6 +1201,8 @@ export function ProfileSettings() {
   const [asking, setAsking] = useState(false),
     [withdrawError, setWithdrawError] = useState(""),
     [withdrawn, setWithdrawn] = useState<Withdrawal | null>(null);
+  const question = useAskedInPlace<HTMLParagraphElement>(asking ? "withdraw" : "");
+  const landing = useLanding(Boolean(withdrawn));
   async function withdraw() {
     setBusy(true);
     setWithdrawError("");
@@ -1150,8 +1321,26 @@ export function ProfileSettings() {
             what the word promises. What it can do is overwrite the two things
             it holds about you: your name becomes &ldquo;Withdrawn
             account&rdquo; and your email address becomes a placeholder that can
-            never be written to. Everywhere RabbitNest showed your name, it
-            shows that instead.
+            never be written to. Almost everywhere RabbitNest showed your name,
+            it shows that instead.
+          </p>
+          {/* CORRECTED BY RN-OVERSTATED, 30 December 2026. The sentence above
+              read "Everywhere RabbitNest showed your name, it shows that
+              instead", and 013_pseudonymise.sql names the exception in its own
+              head, under "A HAZARD THIS PROCEDURE DOES NOT CLOSE": "a landlord
+              who pseudonymises his profile still has his real name in the
+              stored body of every cancellation notice he ever sent, in
+              somebody else's inbox [...] This function does not rewrite those
+              bodies". That is deliberate and 009 gives the reason. /privacy
+              says it. This page did not, and this page is the only one with
+              the button on it, so the one person deciding was the one person
+              not told. For a student the old sentence was true; for an owner
+              who has ever cancelled a viewing it was not. */}
+          <p>
+            The exception is a notice already sent. If you are an owner and you
+            cancelled a viewing, the notice that told the student names you, and
+            it stays in her notices: RabbitNest does not go back and rewrite
+            what somebody was told at the time.
           </p>
           <p>Before you do it, six things that are true afterwards.</p>
           <ul>
@@ -1178,7 +1367,8 @@ export function ProfileSettings() {
               For a viewing that still stands, the messages on it are the only
               way they can reach you, and you still get a notice for every one.
               You also still see their name and email address, because the
-              viewing is still theirs as well as yours.
+              viewing is still theirs as well as yours, unless they have
+              replaced theirs too.
             </li>
             <li>
               If you own listings, every one of them stays on RabbitNest
@@ -1207,10 +1397,17 @@ export function ProfileSettings() {
           )}
           {withdrawError && <Notice error>{withdrawError}</Notice>}
           {withdrawn ? (
-            <Notice>{withdrawalSummary(withdrawn)}</Notice>
+            <>
+              <Notice landing={landing}>{withdrawalSummary(withdrawn)}</Notice>
+              {photographSummary(withdrawn) && (
+                <Notice>{photographSummary(withdrawn)}</Notice>
+              )}
+            </>
           ) : asking ? (
             <>
-              <p>Replace your name and email address now?</p>
+              <p ref={question} tabIndex={-1} className="asked-in-place">
+                Replace your name and email address now?
+              </p>
               <button
                 className="button danger"
                 disabled={busy}
@@ -1228,6 +1425,7 @@ export function ProfileSettings() {
             </>
           ) : (
             <button
+              id="ask-withdraw"
               className="text-button"
               onClick={() => setAsking(true)}
               disabled={busy}

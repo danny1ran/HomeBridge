@@ -22,6 +22,13 @@ export interface Property {
   is_demo: boolean;
   created_at: string;
   property_images: { id: string; image_url: string; storage_path?: string }[];
+  // Present only on GET /api/listings, the landlord's own dashboard, and then
+  // holding at most one row: the id of one live viewing time still in the
+  // future, or nothing at all. It answers one question, "can a student book
+  // this today", and carries no time, because the only reader is a warning
+  // that counts the rows. Absent on every other route, which is why it is
+  // optional and why hasBookableTime treats absent as "not asked".
+  viewing_slots?: { id: string }[];
 }
 export interface Profile {
   id: string;
@@ -209,6 +216,14 @@ export interface Withdrawal {
   notices_kept?: number;
   account_events_kept?: number;
   reports_kept?: number;
+  // What the withdraw route did with the photographs, which the function
+  // itself cannot do: no SQL in this project can remove a storage object, so
+  // the route removes them around it, under the person's own token, and counts
+  // both outcomes. See 020_photograph_sweep.sql. Only the files of listings
+  // already off the site are touched, so a kept count of zero does not mean
+  // every photograph is gone. Absent on a server that has not run 020.
+  photographs_removed?: number;
+  photographs_kept?: number;
 }
 // One line of one conversation about one viewing. The sender's name is
 // resolved when the thread is read and never stored, which is why a person who

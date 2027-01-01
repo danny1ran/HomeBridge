@@ -50,7 +50,7 @@ import { EditorialHero, roomTypes } from "./v7-pages";
 import { PlanReturnLink, housingUni } from "./plan-return";
 import { PropertyMap } from "./lazy-property-map";
 import { PropertyGallery } from "./property-gallery";
-import { mapLink } from "./listing-views";
+import { mapLink, hasMapPin } from "./listing-views";
 import { CAMPUSES } from "./uni/campuses";
 
 export function Home() {
@@ -311,7 +311,7 @@ export function Browse() {
         </div></div>
         {filterError && <Notice error>{filterError}</Notice>}
         {activeFilters.length > 0 && (
-          <div className="active-filters" aria-label="Active search filters">
+          <div className="active-filters" role="group" aria-label="Active search filters">
             {activeFilters.map(([name, value]) => (
               <button
                 key={name}
@@ -390,23 +390,43 @@ export function Browse() {
   );
 }
 export function PropertyDetails() {
-  const { hash, state } = useLocation();
+  const { hash, search, state } = useLocation();
   const mapReturnTo = typeof state?.mapReturnTo === "string" && (/^\/map(?:\?|$)/.test(state.mapReturnTo) || housingUni(state.mapReturnTo))
     ? state.mapReturnTo
     : "/map";
   const { id } = useParams();
-  return <PropertyDetailPage key={id} id={id} hash={hash} mapReturnTo={mapReturnTo} />;
+  return <PropertyDetailPage key={id} id={id} hash={hash} search={search} mapReturnTo={mapReturnTo} />;
 }
 
 function PropertyDetailPage({
   id,
   hash,
+  search,
   mapReturnTo,
 }: {
   id: string | undefined;
   hash: string;
+  search: string;
   mapReturnTo: string;
 }) {
+  /* THE CHOICE, AND NOT ONLY THE ROOM. Measured in Chromium against the served
+     production build: a student chose "Jan 12, 2027, 11:47 p.m. EST", pressed
+     "Book a viewing", signed in, came back to #viewing-times with the panel
+     focused, and `.slots button[aria-pressed="true"]` was null. The room was
+     remembered and the choice was not, so the one decision the student had
+     already made was the one thing the round trip threw away.
+
+     This is the same mechanism and not a new one: `next` is the owner's
+     redirect, 8 November, and RN-LOST added the fragment to it on 29 December.
+     This adds one more token beside that fragment and reads it back here. No
+     store, no storage, no context: the chosen time lives in the URL the
+     product already builds, which is why it survives a reload and why signing
+     in on a second tab cannot inherit it.
+
+     It is applied only if `available_slots` still offers that id, so a slot
+     somebody else took while the student was signing in is simply not
+     selected and the page says what it always said about a time that is gone. */
+  const requestedSlot = new URLSearchParams(search).get("slot") ?? "";
   const preferences = new URLSearchParams(mapReturnTo.split("?")[1]);
   const preferredTimezone = timezoneSchema.safeParse(preferences.get("timezone"));
   const requestedViewing = preferences.get("viewing");
@@ -424,9 +444,54 @@ function PropertyDetailPage({
      confirmation had replaced it. tabIndex -1 on the heading is not selected
      by the focus-visible rules in styles.css, so no ring is drawn and no
      stylesheet changes. */
+  /* The same fault in the other direction, measured in Chromium on the served
+     production build: pressing "Go back" unmounted the focused button and
+     document.activeElement became <body>, which puts a reader who cannot see
+     at the top of the document with 55 tab stops between them and the times
+     they were just reading. Dismissing a confirmation returns focus to the
+     control that opened it. On the failed-booking path the control is
+     disabled, because the slot is cleared, so the section itself takes focus;
+     it already carries tabIndex -1 for the "Book a viewing" anchor. Neither
+     landing point is selected by the focus-visible rules in styles.css, so no
+     ring is drawn and no stylesheet changes. */
+  /* WHICH KIND OF VISIT THE PANEL OPENS ON, and why this is not cosmetic.
+     Measured on the served production build at 390px, signed in, on a
+     fictional room whose landlord had published three in-person times and no
+     virtual ones: the panel opened on Virtual, printed "No virtual viewings
+     available right now. Please check back.", and left "Book a viewing"
+     disabled. Three real times sat behind an unlabelled tap. A student reading
+     that sentence has been told this room cannot be seen, which is false, and
+     the panel is the only route in this product to its landlord: no booking,
+     no thread, no contact.
+
+     `audit-usability.md` already named the shape of it, that nothing tells the
+     student whether the other kind has times, and treated it as the state of a
+     listing with no times at all. The case that breaks the promise is the
+     other one, a listing that does have times, and nobody had run it.
+
+     So the panel opens on a kind of visit the room actually offers. It moves
+     ONCE and only while nobody has chosen: `chose` is true from the first
+     render if the map carried a `viewing` preference, and is set the moment
+     the segmented control is pressed, so a student who deliberately looks at
+     Virtual on a room with none is left there reading the true sentence. A
+     room with both kinds still opens on Virtual, exactly as before, and a room
+     with neither is untouched. No colour, font, spacing or component changes:
+     this sets the same state the two buttons already set. */
+  const chose = useRef(Boolean(requestedViewing));
   const confirmHeading = useRef<HTMLHeadingElement>(null);
+  const bookButton = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
   useEffect(() => {
     if (confirm) confirmHeading.current?.focus();
+    else if (wasConfirming.current) {
+      const opener = bookButton.current;
+      if (opener && !opener.disabled) opener.focus();
+      else
+        (
+          document.getElementById("viewing-times") as HTMLElement | null
+        )?.focus();
+    }
+    wasConfirming.current = confirm;
   }, [confirm]);
   const {
     data: p,
@@ -463,6 +528,31 @@ function PropertyDetailPage({
       configured ? api<Slot[]>(`/properties/${id}/slots`) : Promise.resolve([]),
     [id],
   );
+  // The other half of the token above: the choice is restored only when the
+  // database still offers it, and the viewing kind is moved to match, because
+  // a time the student cannot see selected is worse than no selection at all.
+  useEffect(() => {
+    if (!requestedSlot || !slots) return;
+    const still = slots.find((s) => s.id === requestedSlot);
+    if (!still) return;
+    setViewing(still.viewing_type);
+    setSelected(still.id);
+  }, [requestedSlot, slots]);
+  /* The slot token above still wins, because it is declared first and so runs
+     first in the same commit, and because it names a time and not merely a
+     kind. This deliberately does NOT skip when a token is present: a token
+     naming a time somebody else took while the student was signing in cannot
+     be restored, and measured on the served build that student landed back on
+     Virtual reading "No virtual viewings available right now" on a room with
+     two in-person times. That is the same fault in the one corner the first
+     version of this effect left standing, and the mutation battery in
+     journey-evidence/mutations.json is what found it. */
+  useEffect(() => {
+    if (!slots || chose.current) return;
+    if (slots.some((s) => s.viewing_type === viewing)) return;
+    const other = slots.find((s) => s.viewing_type !== viewing);
+    if (other) setViewing(other.viewing_type);
+  }, [slots, viewing]);
   useEffect(() => {
     if (!p || p.id !== id) return;
     document.title = `${p.title} · RabbitNest`;
@@ -531,11 +621,31 @@ function PropertyDetailPage({
           <PropertyGallery key={p.id} property={p} />
             <section className="rental-location-section" aria-labelledby="rental-location-title">
               <h2 id="rental-location-title">Location</h2>
-              <p className="muted">{p.is_demo ? "Explore the surrounding area. This sample pin is approximate." : "Location provided by the property owner."}</p>
+              {/* The map draws THIS listing, and the sentence above it says
+                  only what this listing's own row holds.
+
+                  It used to draw `demoProperties` whenever the row was
+                  is_demo. That is a constant in `shared/demo.ts`, not the
+                  catalogue: it holds twenty-five homes where the owner's own
+                  seed script inserts fifteen, so ten of the pins a student
+                  could click were listings no database has ever held, and
+                  "Show home details" on any of them navigated to a 404. It
+                  also carries a coordinate for every row, so a listing the
+                  database records with `latitude` null was drawn at a point
+                  on the map regardless, and `007_pin_required.sql` exists to
+                  say that an active listing without a pin is not finished.
+                  Measured against the owner's fifteen rows in
+                  `ROUND-FOREIGN.md`.
+
+                  So pass the row, as every non-demo listing already did. When
+                  it carries no pin the map says so in its own words, the same
+                  way /map and /u/:uni/housing already do, instead of showing
+                  a place nobody gave. */}
+              <p className="muted">{!hasMapPin(p) ? "No pin yet. The owner has not placed this home on the map." : p.is_demo ? "This sample pin is approximate, not a real rental address." : "Location provided by the property owner."}</p>
               <PropertyMap
                 key={p.id}
                 listingId={p.id}
-                properties={p.is_demo ? demoProperties : [p]}
+                properties={[p]}
                 initialCity={p.is_demo ? p.city : undefined}
                 selectedId={mapSelection?.pageId === p.id ? mapSelection.homeId : p.id}
                 onSelect={(homeId) => setMapSelection({ pageId: p.id, homeId })}
@@ -655,12 +765,26 @@ function PropertyDetailPage({
               </Link>
             </section>
           </article>
-          <aside className="booking-panel" id="viewing-times" tabIndex={-1}>
+          {/* THE LANDING POINT, NAMED. This aside is where the product puts a
+              reader twice: when they come back from signing in, and when
+              somebody else takes the slot and the confirmation closes. Measured
+              in Chromium both times, its own node in the accessibility tree was
+              `role=complementary` with `name=""`, so a reader arriving here is
+              told the role and nothing else. The heading it already carries is
+              the name, pointed at rather than repeated. Attribute only: `grep
+              '\[aria-labelledby' client/src/*.css` finds no rule and the h3 is
+              styled by `.booking-panel h3`, which an id does not touch. */}
+          <aside
+            className="booking-panel"
+            id="viewing-times"
+            tabIndex={-1}
+            aria-labelledby="viewing-times-title"
+          >
             <div className="price">
               <strong>{money(p.monthly_rent)}</strong>
               <span> CAD / month</span>
             </div>
-            <h3>Come take a look.</h3>
+            <h3 id="viewing-times-title">Come take a look.</h3>
             <p>Choose how you’d like to visit.</p>
             <div className="segmented">
               {["virtual", "in-person"].map((t) => (
@@ -669,6 +793,7 @@ function PropertyDetailPage({
                   aria-pressed={viewing === t}
                   className={viewing === t ? "active" : ""}
                   onClick={() => {
+                    chose.current = true;
                     setViewing(t);
                     setSelected("");
                     setConfirm(false);
@@ -744,12 +869,43 @@ function PropertyDetailPage({
                       cancels. `.muted` works inside `.confirmation`, which
                       sets only a size, so the quieter tier costs no new rule:
                       it is the no-op in `.appointment-card` that was the
-                      exception, not the rule. */}
+                      exception, not the rule.
+
+                      THE OTHER HALF OF THE MUTUAL CLAIM, corrected by
+                      RN-RESIDUES in the same breath as the notice it mirrors.
+                      card-truth.test.ts holds these two sentences as one
+                      promise, "each side is told what the other can see", and
+                      RN-BOTHROLES named the owner's copy as false on both
+                      halves after a withdrawal. The student's copy is the same
+                      sentence with the parties swapped and was false in the
+                      same two ways, and it is reachable: 013 does not stop a
+                      student withdrawing and then carrying on, and
+                      card-truth.test.ts already proves a withdrawn owner's
+                      listing is still bookable.
+
+                      "Confirming shows the owner your full name and email
+                      address" is about HER profile, which this page holds, so
+                      it is branched on profile?.withdrawn_at, the same field
+                      the appointment card's stillSeesYou() and the withdrawal
+                      panel read. "and shows you theirs" is about HIS, and this
+                      page holds nothing about it: Property carries
+                      landlord_id, a title and an address and no profile at
+                      all, and putting his withdrawal state on a public listing
+                      route would be a new field, a new grant and a disclosure
+                      about him to somebody who has not booked anything. So
+                      that half stops being asserted and points at the card
+                      that does hold it, which is also the surface she reads it
+                      on. Fixing one side of a mirrored pair and leaving the
+                      other is the fault this project keeps finding; this is
+                      both sides. */}
                   <p className="muted">
-                    Confirming shows the owner your full name and email
-                    address, and shows you theirs. RabbitNest shows both until
-                    30 days after the viewing ends, and stops sooner if either
-                    of you cancels.
+                    {profile?.withdrawn_at
+                      ? "Confirming shows the owner the placeholders that stand in place of your full name and email address, because you took yours off RabbitNest."
+                      : "Confirming shows the owner your full name and email address."}{" "}
+                    What you can see of theirs is on your appointments page once
+                    the viewing is booked. RabbitNest shows a name and an email
+                    address until 30 days after the viewing ends, and stops
+                    sooner if either of you cancels.
                   </p>
                   <button
                     className="button full"
@@ -768,6 +924,7 @@ function PropertyDetailPage({
                 </div>
               ) : (
                 <button
+                  ref={bookButton}
                   className="button full"
                   disabled={
                     !configured || !selected || profile?.role === "landlord"
@@ -775,14 +932,27 @@ function PropertyDetailPage({
                   onClick={() =>
                     profile
                       ? setConfirm(true)
-                      : nav(
-                          `/login?next=${encodeURIComponent(`/properties/${id}`)}`,
+                      : /* The return journey, not only the departure. `next`
+                           carried the room but not the place in it, so a
+                           student who signed in came back to the top of the
+                           page and had to find the times and choose a slot
+                           again. The page already focuses #viewing-times when
+                           it is asked to, so asking is the whole fix. */
+                        nav(
+                          `/login?next=${encodeURIComponent(
+                            `/properties/${id}?slot=${selected}#viewing-times`,
+                          )}`,
                         )
                   }
                 >
                   Book a viewing <ArrowRight size={17} />
                 </button>
               ))}
+            {configured && profile?.role === "landlord" && (
+              <p className="empty-small">
+                You are signed in as an owner. Only student accounts can book a viewing.
+              </p>
+            )}
             <p className="booking-footnote">
               No payment required. Just a new possibility.
             </p>

@@ -1,4 +1,5 @@
 import {adLink} from "./ad-links.js";
+import { storedCity } from "./cities.js";
 import { z } from "zod";
 export const uuid = z.string().uuid();
 export const timezone = z.string().refine((v) => {
@@ -36,7 +37,13 @@ const externalAd = (site: string) => z.string().trim().max(1500).nullish().trans
 const propertyFields = z.object({
   title: z.string().trim().min(5).max(120),
   description: z.string().trim().min(20).max(5000),
-  city: z.string().trim().min(2).max(100),
+  // Normalised on the way in, not compared loosely on the way out. A served
+  // city typed in any of its spellings ("toronto", "Toronto, ON", "Toronto,
+  // Ontario") is stored as the product's own "Toronto", so the exact match the
+  // API and the map both now make finds it. Anything else is kept as the
+  // landlord wrote it, tidied of whitespace: this does not constrain the column
+  // to the five cities, because a landlord outside them may still publish.
+  city: z.string().trim().min(2).max(100).transform(storedCity),
   province: z.string().trim().min(2).max(100).default("Ontario"),
   university: z.string().max(100).default(""),
   address: z.string().trim().min(5).max(250),

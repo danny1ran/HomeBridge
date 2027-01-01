@@ -32,6 +32,23 @@ export function PinPicker({
       ? ([latitude, longitude] as L.LatLngTuple)
       : null;
   const [point, setPoint] = useState<L.LatLngTuple | null>(saved);
+  // HALF A COORDINATE IS NOT A PLACE, AND IT USED TO BECOME ONE.
+  //
+  // `setFrom` completed the axis the landlord had not typed from
+  // `FALLBACK_CENTRE`, so a landlord who typed a latitude into the Latitude box
+  // and nothing else got longitude -79.75 written into the form for him, a
+  // point in the lake west of Toronto that he never chose and was never shown
+  // choosing. Both fields are `required`, so the form was then satisfied and
+  // would publish the listing at that invented point. No stored listing has
+  // ever carried it, checked against every pinned row in the newest capture of
+  // the product's own route: 31 distinct coordinate pairs, none of them
+  // -79.75. The hole is real and has never fired, so this closes it rather
+  // than repairing anything.
+  //
+  // A typed half is now held as the text it is until the other half arrives.
+  // Nothing is guessed, nothing is centred, and the pin still exists only once
+  // the landlord has given both numbers or clicked the map.
+  const [half, setHalf] = useState<[string, string]>(["", ""]);
   const opening = useRef(city);
   const centredOn = useRef(saved ? "" : city.trim().toLowerCase());
 
@@ -98,14 +115,29 @@ export function PinPicker({
       }).addTo(instance);
   }, [point]);
 
-  function setFrom(value: string, axis: 0 | 1) {
-    const next = Number(value);
-    if (value === "" || !Number.isFinite(next)) return;
-    const base = point ?? saved ?? FALLBACK_CENTRE;
-    const moved: L.LatLngTuple =
-      axis === 0 ? [next, base[1]] : [base[0], next];
+  function place(moved: L.LatLngTuple) {
     setPoint(moved);
     map.current?.setView(moved, Math.max(map.current.getZoom(), PLACED_ZOOM));
+  }
+
+  function setFrom(value: string, axis: 0 | 1) {
+    const base = point ?? saved;
+    if (!base) {
+      // No pin yet, so there is no other axis to keep. Hold what was typed and
+      // wait for its partner rather than inventing one.
+      const typed: [string, string] =
+        axis === 0 ? [value, half[1]] : [half[0], value];
+      setHalf(typed);
+      const lat = Number(typed[0]);
+      const lng = Number(typed[1]);
+      if (typed[0] === "" || typed[1] === "") return;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      place([lat, lng]);
+      return;
+    }
+    const next = Number(value);
+    if (value === "" || !Number.isFinite(next)) return;
+    place(axis === 0 ? [next, base[1]] : [base[0], next]);
   }
 
   return (
@@ -151,7 +183,7 @@ export function PinPicker({
             step="0.000001"
             min={-90}
             max={90}
-            value={point ? point[0] : ""}
+            value={point ? point[0] : half[0]}
             onChange={(e) => setFrom(e.target.value, 0)}
             aria-describedby="pin-picker-help"
             required
@@ -165,7 +197,7 @@ export function PinPicker({
             step="0.000001"
             min={-180}
             max={180}
-            value={point ? point[1] : ""}
+            value={point ? point[1] : half[1]}
             onChange={(e) => setFrom(e.target.value, 1)}
             aria-describedby="pin-picker-help"
             required
@@ -174,8 +206,11 @@ export function PinPicker({
         <button
           type="button"
           className="pin-picker-clear"
-          onClick={() => setPoint(null)}
-          disabled={!point}
+          onClick={() => {
+            setPoint(null);
+            setHalf(["", ""]);
+          }}
+          disabled={!point && !half[0] && !half[1]}
         >
           Clear and place again
         </button>

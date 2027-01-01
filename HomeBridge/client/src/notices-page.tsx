@@ -21,6 +21,7 @@ const icons = {
 
 export function NoticesPage() {
   const { profile } = useAuth();
+  const landlord = profile?.role === "landlord";
   const { notices, error, loading, markRead, markAllRead } = useNotices();
   const [busy, setBusy] = useState("");
   const [actionError, setActionError] = useState("");
@@ -60,9 +61,36 @@ export function NoticesPage() {
               the four-then-three mismatch between this sentence and the empty
               state goes with it. "your record" is the name /record already
               carries in main.tsx and in the sidebar. */}
+          {/* THE SECOND HALF OF THE SAME QUESTION, and the comment at
+              privacy-page.tsx:230 had already written the answer out four
+              lines above the sentence that flattened it. The round before
+              this one corrected WHOSE action arrives here and left WHICH
+              events unbranched, and the four it names do not all reach
+              either role. Read off 006 and 011 rather than guessed:
+              book_viewing() addresses booking_confirmed to the landlord and
+              to nobody else, so a student is never told that somebody
+              booked; complete_booking() addresses booking_completed to the
+              student and only the landlord may call it, so an owner is never
+              told that a viewing was completed; notify_listing_retired()
+              selects b.student_id and skips the owner who retired the home,
+              and an owner is not due to visit anything. Only a cancellation
+              reaches both, because cancel_booking() takes either party and
+              addresses whichever of them did not click.
+
+              So each role was promised two kinds of notice the database
+              cannot address to it, in the subtitle and again in the empty
+              state. Branched on the same `profile?.role === "landlord"` the
+              dashboard, the record and the appointments page already use,
+              which defaults to the student arm when the profile has not
+              loaded. No new words: the owner's arm is book_viewing()'s own
+              notice body, "A student booked a viewing of ...", and the
+              student's arm is complete_booking()'s "The owner marked your
+              viewing ... as completed" and the retirement notice's own
+              title. */}
           <p className="subtitle">
-            When the other person books, cancels or completes a viewing, or a
-            home you are due to visit comes off the site, it is recorded here.
+            {landlord
+              ? "When a student books a viewing at one of your listings, or cancels one, it is recorded here."
+              : "When the owner cancels your viewing, marks one completed, or takes a home you are due to visit off the site, it is recorded here."}{" "}
             What you do yourself is in your record, not here.
           </p>
         </div>
@@ -114,13 +142,67 @@ export function NoticesPage() {
                       role test: book_viewing() addresses this kind to the
                       landlord and to nobody else, and a test asserts that, so
                       a role test here would be a second opinion about a fact
-                      the migration already settles. */}
+                      the migration already settles.
+
+                      FALSE ON BOTH HALVES AFTER A WITHDRAWAL, corrected by
+                      RN-RESIDUES, and it is the mutual case a third time. The
+                      sentence was "They can see your full name and email
+                      address on their appointments page, as you can see
+                      theirs." It is one claim about TWO people's visibility,
+                      so each half breaks on a different person's withdrawal,
+                      and neither half is weakened by the other being true:
+
+                        * "They can see your full name and email address" is
+                          about the READER's own profile. 013 replaces his name
+                          and his address with placeholders and 001's update
+                          grant is column-scoped to (full_name,
+                          preferred_timezone), so the address cannot be typed
+                          back. After he withdraws she sees the placeholders,
+                          and the thread page resolves sender names at read
+                          time out of profiles, so that is what she sees there
+                          too.
+                        * "as you can see theirs" is about HERS. 013 does not
+                          stop the second party running it either, which is the
+                          same fact RN-WHOACTED keyed the appointment card on.
+
+                      WHY stillSeesYou(profile) DOES NOT SERVE HERE, asked
+                      because the helper was built for this exact shape one
+                      round ago. It answers the first half and cannot answer
+                      the second: it is keyed on profile.withdrawn_at, and the
+                      only thing this page holds about the other party is the
+                      Notice row, which carries id, kind, title, body,
+                      booking_id, property_id, actor_id, read_at and
+                      created_at, and no profile of anybody. There is no field
+                      here to key her half on, and adding one would be a new
+                      request. Its words do not fit either: it is a trailing
+                      clause of a row that is already about the other person's
+                      withdrawal ("and they still see your name and email
+                      address."), while this is the whole disclosure and
+                      carries "on their appointments page". And moving it would
+                      redden section 16 of promises-guarded.test.ts, which
+                      slices account-pages.tsx from stillSeesYou to
+                      contactRows and asserts both arms live in that slice, for
+                      a reason that has nothing to do with this page.
+
+                      So the CONDITION is shared and the sentence is not. The
+                      first half is branched on profile?.withdrawn_at, the same
+                      field, the same meaning and the same absence behaviour
+                      the helper and the withdrawal panel already read: on a
+                      server that has not run 012 the field is absent, the
+                      condition is false, and the reader is told what he was
+                      told before. The second half stops being asserted at all
+                      and points at the appointments card, which is the one
+                      surface holding her withdrawn_at and which already says
+                      which of the two she is showing him. */}
                   {n.kind === "booking_confirmed" && (
                     <p>
-                      They can see your full name and email address on their
-                      appointments page, as you can see theirs. RabbitNest shows
-                      both until 30 days after the viewing ends, and stops
-                      sooner if either of you cancels.
+                      {profile?.withdrawn_at
+                        ? "They see the placeholders that stand in place of your full name and email address, because you took yours off RabbitNest."
+                        : "They can see your full name and email address on their appointments page."}{" "}
+                      What you can see of theirs is on your own appointments
+                      page. RabbitNest shows a name and an email address until
+                      30 days after the viewing ends, and stops sooner if either
+                      of you cancels.
                     </p>
                   )}
                   <p className="muted">{dateTime(n.created_at, zone)}</p>
@@ -151,9 +233,10 @@ export function NoticesPage() {
           link="/bookings"
           label="Your appointments"
         >
-          You will be told here when the other person books, cancels or
-          completes a viewing, or a home you are due to visit comes off the
-          site. What you do yourself is in your record, not here.
+          {landlord
+            ? "You will be told here when a student books a viewing at one of your listings, or cancels one."
+            : "You will be told here when the owner cancels your viewing, marks one completed, or takes a home you are due to visit off the site."}{" "}
+          What you do yourself is in your record, not here.
         </Empty>
       )}
     </div>

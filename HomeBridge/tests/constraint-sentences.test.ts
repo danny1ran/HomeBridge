@@ -233,3 +233,107 @@ test("an unknown check constraint still falls back, and that is the whole risk",
   const out = await saidFor(() => property(db, { monthly_rent: 45000 }));
   assert.equal(out.said, FALLBACK);
 });
+
+// THE FIFTH SENTENCE, AND IT IS NOT A CHECK CONSTRAINT.
+//
+// The four tests above cover result()'s 23514 ladder. One arm below that
+// ladder is bound to a string in exactly the same fragile way and had nothing
+// holding it:
+//
+//   e.code === "23505"
+//     ? e.message === "This slot has already been booked"
+//       ? "This slot has already been booked. Choose another time."
+//       : "That record already exists. Please refresh."
+//
+// That is an EQUALITY against a sentence raised by book_viewing(), which is
+// redefined in 001, 004, 006, 008 and 011. Reword it in the live copy and the
+// arm stops matching: the student who lost the race is told to refresh, which
+// is advice that cannot help, because refreshing will never give them back a
+// slot somebody else now holds. Measured, not assumed: rewording 011's copy to
+// 'Slot taken' left 784 of 786 tests passing, and the two that failed were the
+// 001-to-017 digest manifest, which fires for a comment too and therefore says
+// nothing about behaviour.
+//
+// This is the loss path of the only race in the product that matters, so it is
+// bound here beside the other four.
+test("the student who loses the race for a slot is told to choose another time", async () => {
+  const db = await freshDatabase();
+  const id = (await property(db)).rows[0] as { id: string };
+  const STUDENT = "70000000-0000-4000-8000-000000000002";
+  await db.exec("reset role;");
+  await db.query(`insert into auth.users values($1,$2,$3)`, [
+    STUDENT,
+    "student@example.invalid",
+    JSON.stringify({ full_name: "Fictional Student Adeyemi", role: "student" }),
+  ]);
+  await db.exec("set role authenticated;");
+  await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [
+    LANDLORD,
+  ]);
+  const slot = (
+    await db.query<{ manage_slot: string }>(
+      `select public.manage_slot($1,now()+interval '2 days',now()+interval '2 days 30 minutes','virtual','https://example.invalid/meeting')`,
+      [id.id],
+    )
+  ).rows[0].manage_slot;
+  await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [
+    STUDENT,
+  ]);
+  await db.query(`select public.book_viewing($1)`, [slot]);
+  // The second attempt on a slot that is now held. Whoever makes it, the
+  // partial unique index one_reservation_per_slot is what refuses it.
+  let raised: unknown;
+  try {
+    await db.query(`select public.book_viewing($1)`, [slot]);
+  } catch (e) {
+    raised = e;
+  }
+  assert.ok(raised, "a second booking was accepted for a slot already held");
+  assert.equal(
+    (raised as { code?: string }).code,
+    "23505",
+    `not a unique violation: ${(raised as Error).message}`,
+  );
+  // THE COUPLING, asserted as a relation instead of as two spellings.
+  //
+  // This used to restate the sentence twice, once here and once as the whole
+  // student-facing line below. Both sentences are the owner's: the raise is
+  // his in 001 and the student-facing line is his in server/src/app.ts, added
+  // on 26 December. Pinning either spelling charges him for rewording his own
+  // words while changing nothing a student can tell apart, and the thing worth
+  // guarding is not the wording. It is that result() still recognises whatever
+  // book_viewing() raises, rather than dropping the student into the generic
+  // duplicate-record arm.
+  //
+  // Measured here rather than described: the live book_viewing() is 011's, not
+  // 001's, because five migrations re-create the function and the last one
+  // wins. The raise below is therefore read off the database rather than
+  // written down.
+  const raisedBy = (raised as Error).message;
+  assert.ok(raisedBy.length > 0, "book_viewing() raised nothing to match on");
+  let status = 0;
+  let said = "";
+  try {
+    result(asPostgrest(raised));
+  } catch (http) {
+    status = (http as { status: number }).status;
+    said = (http as Error).message;
+  }
+  assert.equal(status, 409, "losing a slot is a conflict, not a bad request");
+  // The two relations that are the rule, and neither of them is a spelling.
+  // `refresh` is the generic duplicate-record arm result() falls into when it
+  // does not recognise the raise, so its absence is the matcher reporting a
+  // hit. And the student must be told more than the database said: a 409 that
+  // repeats the raise and stops has not told anybody what to do next.
+  assert.notEqual(
+    said,
+    raisedBy,
+    `the student is handed the database's own sentence and nothing else:` +
+      ` "${said}". Losing a slot has to say what to do about it`,
+  );
+  assert.doesNotMatch(
+    said,
+    /refresh/i,
+    "refreshing cannot return a slot somebody else holds",
+  );
+});

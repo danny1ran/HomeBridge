@@ -31,6 +31,52 @@ import { groupByPin, hasMapPin } from "../client/src/listing-views.js";
 const src = (f: string) =>
   readFile(new URL(`../client/src/${f}`, import.meta.url), "utf8");
 
+/* ---------------------------------------------------------------------------
+   REPAIRED BY RN-PINS, 30 December 2026. Reading declarations, not text.
+   The CSS assertions below used to match the stylesheet newline by newline.
+   Measured in this round: moving `top: -3px;` and `left: -3px;` onto one line,
+   a change the cascade cannot tell from the original, turned
+   "the back-to-top button clears the booking bar and meets 44x44" red
+   (probe B-P2). The fact these tests exist to hold is the DECLARATIONS and the
+   value that wins the cascade, so that is what they now read: property names
+   and values, with whitespace and declaration order ignored.
+   --------------------------------------------------------------------------- */
+
+/** Every rule block in the sheet whose selector is exactly `selector`, as a
+ *  property-to-value map each. Nested at-rules are not resolved: a block is
+ *  whatever sits between this selector's braces. */
+const blocksOf = (css: string, selector: string) => {
+  const head = new RegExp(
+    `(?:^|[\\s,{}])${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{`,
+    "g",
+  );
+  const out: Map<string, string>[] = [];
+  for (const m of css.matchAll(head)) {
+    const open = css.indexOf("{", m.index!);
+    const close = css.indexOf("}", open);
+    const block = new Map<string, string>();
+    for (const part of css.slice(open + 1, close).split(";")) {
+      const colon = part.indexOf(":");
+      if (colon === -1) continue;
+      block.set(part.slice(0, colon).trim(), part.slice(colon + 1).trim());
+    }
+    out.push(block);
+  }
+  return out;
+};
+
+/** The value of `property` for `selector` that the cascade leaves standing:
+ *  the last block in source order that declares it. Equal specificity is
+ *  assumed, which is true of every selector read here. */
+const winning = (css: string, selector: string, property: string) => {
+  const declaring = blocksOf(css, selector).filter((b) => b.has(property));
+  assert.ok(
+    declaring.length > 0,
+    `no rule in the stylesheet gives ${selector} a ${property}`,
+  );
+  return declaring[declaring.length - 1].get(property)!;
+};
+
 const at = (id: string, latitude: number | null, longitude: number | null) => ({
   id,
   latitude,
@@ -185,9 +231,11 @@ test("the back-to-top button clears the booking bar and meets 44x44", async () =
   );
   // Conditional on the bar being on the page, which keeps an earlier change reason
   // for taking the global 72px away intact.
-  assert.match(
-    css,
-    /body:has\(\.rental-book-mobile\) \.back-to-top \{\n\s+bottom: calc\(14px \+ 48px \+ 8px \+ env\(safe-area-inset-bottom\)\);/,
+  // The fact: while the booking bar is on the page the button is lifted clear
+  // of it by the bar's own height plus a gap plus the safe area.
+  assert.equal(
+    winning(css, "body:has(.rental-book-mobile) .back-to-top", "bottom"),
+    "calc(14px + 48px + 8px + env(safe-area-inset-bottom))",
   );
   // At the bar's own breakpoint, not the button's.
   const conditional = css.indexOf("body:has(.rental-book-mobile) .back-to-top");
@@ -204,12 +252,25 @@ test("the back-to-top button clears the booking bar and meets 44x44", async () =
      NOT at the right and bottom, so elementFromPoint 2px below the circle
      still returned the page behind it. 44x44 stated outright hits on all six
      points tested. */
-  assert.match(
-    css,
-    /\.back-to-top::after \{\n\s+content: "";\n\s+position: absolute;\n\s+top: -3px;\n\s+left: -3px;\n\s+width: 44px;\n\s+height: 44px;\n\s+\}/,
+  const after = blocksOf(css, ".back-to-top::after");
+  assert.equal(after.length, 1, "one pseudo-element rule, not several");
+  assert.deepEqual(
+    Object.fromEntries(after[0]),
+    {
+      content: '""',
+      position: "absolute",
+      top: "-3px",
+      left: "-3px",
+      width: "44px",
+      height: "44px",
+    },
+    "the hit area is 44x44, offset -3px on both axes, and nothing else",
   );
-  // The circle itself is still 38px: the fix adds reach, not paint.
-  assert.match(css, /\.back-to-top \{\n\s+width: 38px;\n\s+height: 38px;/);
+  // The circle itself is still 38px: the fix adds reach, not paint. An earlier
+  // rule in this sheet says 44px and is overridden, so the value that matters
+  // is the one the cascade leaves standing, not the first one written.
+  assert.equal(winning(css, ".back-to-top", "width"), "38px");
+  assert.equal(winning(css, ".back-to-top", "height"), "38px");
 });
 
 test("the withdrawal counter does not touch the words after it", async () => {
@@ -235,13 +296,16 @@ test("the booking card's two links are two rows, not one run of words", async ()
     new URL("../client/src/styles.css", import.meta.url),
     "utf8",
   );
-  assert.match(
-    css,
-    /\.appointment-info > \.text-link \{\n\s+display: flex;\n\s+width: fit-content;\n\}/,
+  // The fact: each link is its own block, only as wide as its words, and the
+  // second one sits 8px below the first.
+  assert.equal(winning(css, ".appointment-info > .text-link", "display"), "flex");
+  assert.equal(
+    winning(css, ".appointment-info > .text-link", "width"),
+    "fit-content",
   );
-  assert.match(
-    css,
-    /\.appointment-info > \.text-link \+ \.text-link \{\n\s+margin-top: 8px;\n\}/,
+  assert.equal(
+    winning(css, ".appointment-info > .text-link + .text-link", "margin-top"),
+    "8px",
   );
   // Neither link's words moved.
   const page = await src("account-pages.tsx");

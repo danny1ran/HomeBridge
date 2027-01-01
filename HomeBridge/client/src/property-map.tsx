@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Property } from "../../shared/types";
 import { money } from "./lib";
-import { groupByPin, hasMapPin } from "./listing-views";
+import { cityPinName, groupByPin, hasMapPin } from "./listing-views";
 
 type CityExplorer = {
   areas: { city: string; point: L.LatLngTuple }[];
@@ -116,7 +116,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       const selectCity = () => callbacks.current.onSelectCity?.(area.city);
       marker.on("click", selectCity);
       marker.on("add", () => {
-        marker.getElement()?.setAttribute("aria-label", showCitySummaries ? `${area.city}, ${homes.length} rentals` : area.city);
+        marker.getElement()?.setAttribute("aria-label", showCitySummaries ? cityPinName(area.city, homes.length, money(Math.min(...homes.map(home => home.monthly_rent)))) : area.city);
         marker.getElement()?.setAttribute("aria-controls", showCitySummaries ? "v7-map-list" : "area-rental-map area-rental-results");
         bindMarkerKeys(marker, selectCity);
       });
@@ -214,6 +214,32 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
           marker.getElement()?.setAttribute("aria-label", stacked
             ? stackName
             : `${home.title}, ${money(home.monthly_rent)} per month`);
+          /* TWENTY-FIVE TAB STOPS, MEASURED IN CHROMIUM, NOT GUESSED. On a
+             sample listing page this map draws a pin for every sample home,
+             and Leaflet's `keyboard: true` puts each one in the tab order. On
+             /properties/...015 that was stops 22 to 46 of 66: twenty-four
+             other people's rooms sitting between this room's photographs and
+             the panel that asks to view it. On a real listing the map draws
+             one pin, this room's, and costs one stop.
+
+             WHY THESE PINS COME OUT OF THE TAB ORDER AND THE PAGE'S OWN DOES
+             NOT. The rule is that a marker should not be individually
+             tabbable when the same listings are reachable as a list, and that
+             was checked here rather than assumed. This page renders NO list
+             beside the map: zero a.property-title links, measured. But /map
+             renders 121 of them in #v7-map-list and /browse renders cards, so
+             every home these pins point at is reachable as an ordinary link
+             elsewhere, and no route to any listing is lost. Ten of the
+             twenty-five are better than lost: ids 016 to 025 exist only in the
+             client's sample data, and /api/properties/<id> answers 404 for
+             every one of them, so those pins led to a Not found page.
+
+             They stay focusable programmatically at tabindex="-1", so the
+             popup, the selection and `focusHome` all still work, they stay
+             clickable, and nothing moves: Leaflet's own attribute is the only
+             thing changed. The room the page is about keeps its stop. */
+          if (listingPage && !homes.some(each => each.id === listingId))
+            marker.getElement()?.setAttribute("tabindex", "-1");
           bindMarkerKeys(marker, () => {
             callbacks.current.onSelect(home.id);
             marker.openPopup();
@@ -272,7 +298,19 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     if (!instance || !areas) return;
     const areaPoints = areas.filter(area => !activeCity || area.city === activeCity).map(area => area.point);
     const rentalPoints = cityHomes.map(home => L.latLng(home.latitude!, home.longitude!));
-    const bounds = L.latLngBounds(rentalPoints.length ? rentalPoints : areaPoints);
+    /* A city with no pinned home AND no area of its own leaves both lists empty,
+       and leaflet throws "Bounds are not valid." out of an effect rather than
+       drawing anything. It became reachable the moment /map started honouring a
+       city in the URL that it has no chip for (?city=Guelph), so the fall back
+       is every area: the whole region the product covers, which is what the map
+       shows before a city is chosen. */
+    const points = rentalPoints.length
+      ? rentalPoints
+      : areaPoints.length
+        ? areaPoints
+        : areas.map(area => area.point);
+    const bounds = L.latLngBounds(points);
+    if (!bounds.isValid()) return;
     const options = {
       /* an earlier change: 55, not 45, now that a stacked pin is 104px wide. Half of
          it is 52, and 45 of padding clipped the pin at the edge of the fitted
@@ -339,7 +377,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
   }
 
   return <section className="geographic-map" aria-label="Rental locations map">
-    <div className="geographic-map-toolbar" aria-label="Map area controls">
+    <div className="geographic-map-toolbar" role="group" aria-label="Map area controls">
       {listingPage ? (
         <>
           {mappedCities.length > 1 ? (
@@ -369,7 +407,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
       )}
       {!listingPage && <button type="button" onClick={() => focusHome(highlightedId)} disabled={Boolean(areas && !activeCity) || !mapped.some(home => home.id === highlightedId)}>Center selected</button>}
     </div>
-    {showMap ? <div ref={container} className="geographic-map-canvas" aria-label="Interactive map. Drag to pan, use plus and minus to zoom, or focus the map and use arrow keys." /> : <p className="geographic-map-note">No coordinates have been added for these homes yet.</p>}
+    {showMap ? <div ref={container} className="geographic-map-canvas" role="group" aria-label="Interactive map. Drag to pan, use plus and minus to zoom, or focus the map and use arrow keys." /> : <p className="geographic-map-note">No coordinates have been added for these homes yet.</p>}
     {tileError && <p className="geographic-map-note" role="status">{listingPage ? "Some map tiles could not load." : "Map tiles could not load. Check your connection; the home list below still works."}</p>}
     {listingPage ? (
       <p className="geographic-map-note listing-map-note">
@@ -379,7 +417,7 @@ export function PropertyMap({ properties, selectedId, onSelect, onDetails, initi
     ) : (
       <p className="geographic-map-note">Drag to explore · + / − to zoom · pinch on touch screens.<br />{!mapped.length ? "No rental locations have been added yet. Owners place a pin on the map when they publish a listing." : activeCity && !cityHomes.length ? "No rental locations are available in this area yet." : mapped.some((p) => p.is_demo) ? "Demo pins show approximate areas, not real rental addresses." : "Locations are supplied by listing owners."}</p>
     )}
-    {!cityExplorer && !listingPage && <div className="map-home-picker" aria-label="Choose a mapped home">
+    {!cityExplorer && !listingPage && <div className="map-home-picker" role="group" aria-label="Choose a mapped home">
       {properties.map((home) => <button type="button" key={home.id} aria-pressed={selectedId === home.id} onClick={() => { onSelect(home.id); if (home.id === selectedId) focusHome(home.id); }}><span>{home.title}</span><small>{home.city} · {money(home.monthly_rent)}</small></button>)}
     </div>}
   </section>;

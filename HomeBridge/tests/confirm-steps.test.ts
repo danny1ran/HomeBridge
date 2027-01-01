@@ -28,18 +28,71 @@ const uncommented = (s: string) =>
     .filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
     .join("\n");
 
+/* ---------------------------------------------------------------------------
+   REPAIRED BY RN-PINS, 30 December 2026. Pinning the focus move, not the name.
+   The two "operable without a mouse" tests used to name the ref variable in
+   three assertions each. Measured in this round: renaming `confirmHeading` to
+   `headingRef` in public-pages.tsx, a change that leaves the rendered markup
+   and the focus move byte-for-byte identical, turned
+   "the booking step is operable without a mouse" and
+   "the viewing confirmation restores focus when it closes" red (probe B-P1).
+   A round that believed those reds would have abandoned a correct rename.
+   The facts these tests exist to hold are: an effect keyed on the open flag
+   focuses something, that something is reachable by script because it carries
+   tabIndex={-1}, and it is the element that asks the question. The ref's name
+   is now READ OUT of the source rather than written into the test, so the
+   name may change and the facts may not.
+   --------------------------------------------------------------------------- */
+
+/** The confirmation's focus target, found through the effect rather than by
+ *  name: returns the ref identifier, the tag that carries it, and the text
+ *  inside that tag. Throws through assert if any link in the chain is gone. */
+const confirmFocusTarget = (page: string, flag: string) => {
+  const focusCall = new RegExp(
+    `if \\(${flag}\\)\\s*([A-Za-z_$][\\w$]*)\\.current\\?\\.focus\\(\\);`,
+  ).exec(page);
+  assert.ok(
+    focusCall,
+    `nothing is focused when ${flag} turns on: the confirmation opens and the caret stays where it was`,
+  );
+  const ref = focusCall![1];
+  assert.match(
+    page,
+    new RegExp(`const ${ref} = useRef<HTML\\w+Element>\\(null\\)`),
+    `${ref} is focused but is not a ref on an element`,
+  );
+  const dependedOn = new RegExp(`\\}, \\[[^\\]]*\\b${flag}\\b[^\\]]*\\]\\)`);
+  assert.match(
+    page,
+    dependedOn,
+    `the focus effect does not re-run when ${flag} changes`,
+  );
+  const opening = new RegExp(`<(\\w+)([^>]*\\bref=\\{${ref}\\}[^>]*)>`).exec(
+    page,
+  );
+  assert.ok(opening, `${ref} is declared and focused but attached to nothing`);
+  const [whole, tag, attributes] = opening!;
+  const body = page.slice(
+    page.indexOf(whole) + whole.length,
+    page.indexOf(`</${tag}>`, page.indexOf(whole)),
+  );
+  return { ref, tag, attributes, body };
+};
+
 test("the cancellation step is operable without a mouse", async (t) => {
   const page = uncommented(await src("account-pages.tsx"));
 
   await t.test("the confirm question takes focus when it appears", () => {
-    assert.match(page, /const confirmPrompt = useRef<HTMLParagraphElement>/);
+    const target = confirmFocusTarget(page, "pending");
     assert.match(
-      page,
-      /useEffect\(\(\) => \{\s*if \(pending\) confirmPrompt\.current\?\.focus\(\);\s*\}, \[pending\]\)/,
+      target.attributes,
+      /tabIndex=\{-1\}/,
+      "the focus target must be reachable by script, which is what tabIndex -1 is for",
     );
     assert.match(
-      page,
-      /<p ref=\{confirmPrompt\} tabIndex=\{-1\}>\s*Cancel this viewing\?/,
+      target.body,
+      /Cancel this viewing\?/,
+      "the element that takes focus must be the one that asks the question",
     );
   });
 
@@ -74,14 +127,27 @@ test("the cancellation step is operable without a mouse", async (t) => {
 
 test("the booking step is operable without a mouse", async () => {
   const page = uncommented(await src("public-pages.tsx"));
-  assert.match(page, /const confirmHeading = useRef<HTMLHeadingElement>/);
+  /* The effect was pinned here whole until the reverse direction was measured
+     in a browser: dismissing the confirmation dropped focus on <body>, so the
+     same effect now restores it. Pinned as the things it must still do, rather
+     than as one exact block, because pinning the block forbids fixing the
+     other half of the fault. RN-PINS took the variable's name out of it too:
+     see confirmFocusTarget above and probe B-P1 in ROUND-PINS.md. */
+  const target = confirmFocusTarget(page, "confirm");
   assert.match(
-    page,
-    /useEffect\(\(\) => \{\s*if \(confirm\) confirmHeading\.current\?\.focus\(\);\s*\}, \[confirm\]\)/,
+    target.attributes,
+    /tabIndex=\{-1\}/,
+    "the focus target must be reachable by script, which is what tabIndex -1 is for",
   );
   assert.match(
-    page,
-    /<h4 ref=\{confirmHeading\} tabIndex=\{-1\}>\s*Confirm your viewing\?/,
+    target.body,
+    /Confirm your viewing\?/,
+    "the element that takes focus must be the one that asks the question",
+  );
+  assert.equal(
+    target.tag,
+    "h4",
+    "the question is a heading, so a reader arriving on it is told the step has a title",
   );
 });
 
@@ -117,10 +183,24 @@ test("the fix borrows nothing new from the stylesheet", async (t) => {
   await t.test(
     "the -1 focus target is a pattern already in the product",
     async () => {
+      // Pinned as the three facts rather than as one exact line. The original
+      // matched the whole opening tag, so RN-FOCUS's attribute-only
+      // aria-labelledby, which does not touch the focus target at all, turned
+      // this guard red. That is the third round running to find one of our own
+      // source pins forbidding a change to the line it guards, and the remedy
+      // is the same one: pin what must be true, not how it is spelled.
       const page = uncommented(await src("public-pages.tsx"));
+      const aside = page.slice(
+        page.indexOf('<aside\n            className="booking-panel"') >= 0
+          ? page.indexOf('<aside\n            className="booking-panel"')
+          : page.indexOf('<aside className="booking-panel"'),
+      );
+      const tag = aside.slice(0, aside.indexOf(">") + 1);
+      assert.match(tag, /className="booking-panel"/);
+      assert.match(tag, /id="viewing-times"/);
       assert.match(
-        page,
-        /<aside className="booking-panel" id="viewing-times" tabIndex=\{-1\}>/,
+        tag,
+        /tabIndex=\{-1\}/,
         "the booking panel was already a programmatic focus target before this round",
       );
     },

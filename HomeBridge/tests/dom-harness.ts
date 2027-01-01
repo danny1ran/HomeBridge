@@ -105,6 +105,20 @@ async function domOnce(): Promise<Dom> {
     }
   }
   globals.IS_REACT_ACT_ENVIRONMENT = true;
+  /* jsdom implements no scrolling, so Element.scrollTo is simply absent and a
+     component that scrolls its own log on mount throws before it renders. That
+     is a gap in the harness and not a defect in the product, so it is stubbed
+     rather than reported: a guard that fails a correct page is worse than no
+     guard. Nothing here can assert that any scrolling happened. */
+  for (const proto of [win.Element.prototype, win.HTMLElement.prototype])
+    for (const method of ["scrollTo", "scrollBy", "scrollIntoView"])
+      if (typeof (proto as unknown as Record<string, unknown>)[method] !==
+        "function")
+        Object.defineProperty(proto, method, {
+          value: () => {},
+          configurable: true,
+          writable: true,
+        });
   dom = {
     window: win,
     close() {

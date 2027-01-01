@@ -23,10 +23,11 @@ import {
   uuid,
 } from "../../shared/validation.js";
 import { sniffImageType } from "../../shared/image-sniff.js";
+import { canonicalCity } from "../../shared/cities.js";
 import {
   chooseSender,
   deliverAfterResponse,
-  resolveLandlordForBooking,
+  resolveRecipientForBooking,
   type Database,
   type Sender,
 } from "./mail/index.js";
@@ -337,13 +338,50 @@ export function createApp(config: {
       }
     };
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
+  // THE BROWSE LIST SHIPS ONE PHOTOGRAPH A CARD, NOT TWENTY-FOUR ROWS OF THEM.
+  //
+  // Measured on 30 December 2026 against all twenty migrations in a clean
+  // database, 200 active listings with 24 image rows each, fictional data:
+  // `*,property_images(*)` answered 2,566,291 bytes, of which 2,299,800 bytes
+  // (89.6 per cent) were image rows. The browse card reads exactly one of them,
+  // `p.property_images[0]?.image_url`, client/src/components.tsx:332, and there
+  // is no other reader of this route that touches a second. Narrowed to one
+  // ordered row of two columns the same answer is 317,291 bytes, 87.6 per cent
+  // less, with every card still holding its photograph.
+  //
+  // `created_at asc` is what makes it a cover rather than a coin toss. The
+  // unordered embed this replaces had no order at all, so `[0]` was whichever
+  // row the database handed back; the oldest upload is at least the same
+  // photograph on every request. It is NOT a landlord-chosen cover: nothing in
+  // this product lets him pick one, and this route is not the place to invent
+  // that.
+  //
+  // What it does not do: it saves JSON and not photographs. One 5 MiB original
+  // is twice the whole saving, and the listing page below still serves all 24
+  // at full size because a student looking at a room needs all 24. The two
+  // routes that have the same shape, /api/listings and /api/saved, are left
+  // alone here and named in ROUND-EGRESS.md with their own figures.
   app.get("/api/properties", async (req, res) => {
     const f = filtersSchema.parse(req.query);
     let q = client()
       .from("properties")
-      .select("*,property_images(*)")
+      .select("*,property_images(id,image_url)")
+      .order("created_at", { referencedTable: "property_images", ascending: true })
+      .limit(1, { referencedTable: "property_images" })
       .eq("status", "active");
-    if (f.city) q = q.ilike("city", `%${f.city.replace(/[%_]/g, "")}%`);
+    // ONE QUESTION, ASKED HERE AND ON THE MAP, and this line used to ask a
+    // different one. It was `%city%`, a substring, which found a listing saved
+    // as "Toronto, ON" that the map could not draw and matched "North York" and
+    // "York University" for a query of "York"; the map and the homepage city
+    // cards compared the trimmed, lower-cased value exactly. An `ilike` with no
+    // wildcard in the pattern IS that same case-insensitive equality, so both
+    // surfaces now answer "is this listing in this city?" the same way, against
+    // a value shared/validation.ts normalises when it is written. The wildcards
+    // are still stripped from the query so no student can inject one.
+    if (f.city) {
+      const wanted = canonicalCity(f.city) ?? f.city.trim();
+      q = q.ilike("city", wanted.replace(/[%_]/g, ""));
+    }
     if (f.university) q = q.eq("university", f.university);
     if (f.min !== undefined) q = q.gte("monthly_rent", f.min);
     if (f.max !== undefined) q = q.lte("monthly_rent", f.max);
@@ -430,14 +468,63 @@ export function createApp(config: {
       ),
     );
   });
+  // THE LANDLORD'S OWN LISTINGS KEEP EVERY PHOTOGRAPH, and that is deliberate.
+  //
+  // This route has the browse list's shape and is NOT the browse list's case.
+  // Two pages load it. landlord-pages.tsx:32 draws a card and reads
+  // property_images[0]. landlord-pages.tsx:140 loads THE SAME ROUTE for the
+  // edit page, finds the one listing in the answer, and :471 maps over EVERY
+  // image row: one <img> and one "Remove photo" button each. There is no other
+  // screen in this product that lists a listing's photographs. Bound this embed
+  // to one row and a landlord with 24 photographs can see and remove exactly
+  // one of them.
+  //
+  // So only the columns narrow. Measured on 30 December 2026 against all twenty
+  // migrations in a clean database, ten listings of 24 photographs each,
+  // fictional data: `property_images(*)` answered 128,301 bytes, of which
+  // 114,990 (89.63 per cent) were image rows. Narrowed to the two columns the
+  // edit page reads, `id` and `image_url`, the same answer is 74,641 bytes,
+  // 41.82 per cent less, with all 240 photographs still in it. `storage_path`
+  // is dropped because no client reads it off a response: DELETE /api/images/:id
+  // looks it up server side from the image id, app.ts:580.
+  //
+  // AND ONE THING IS ADDED BACK, DELIBERATELY, AFTER BEING PRICED.
+  //
+  // `viewing_slots(id)`, filtered to a live time still in the future and
+  // limited to one row. It exists so the landlord's card can warn that a
+  // listing has no bookable time, the way it already warns that a listing has
+  // no map pin. Without it the card cannot know: nothing else in this response
+  // mentions a viewing time.
+  //
+  // Adding rows back to a response another round narrowed needs a number, so
+  // here is the number, measured on 30 December 2026 against the real route and
+  // the real local database, with the route's body proved byte-identical to the
+  // same select re-serialised the way res.json re-serialises it. The widest
+  // landlord in that database holds 120 listings: 82,565 bytes narrow and
+  // 84,845 wide, +2,280 bytes, +2.76 per cent. A seeded fixture landlord of
+  // eight listings and thirty photographs: 12,072 to 12,584, +512, +4.24 per
+  // cent. The ceiling is arithmetic rather than hope: one embedded row of one
+  // uuid costs 64 bytes and an empty array costs 19, so the worst this can ever
+  // add is 64 bytes a listing no matter how much data arrives. The narrowing
+  // above saved 53,660 bytes on ten listings; this spends at most 640 on the
+  // same ten, which is 1.2 per cent of it. `limit(1)` is what keeps that true:
+  // a landlord with a hundred published times still carries one id.
   app.get("/api/listings", role("landlord"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(
       result(
         await r.db
           .from("properties")
-          .select("*,property_images(*)")
+          .select("*,property_images(id,image_url),viewing_slots(id)")
           .eq("landlord_id", r.user.id)
+          // Both filters are on the embedded table, so they narrow the viewing
+          // times and never the listings: a listing with no live future time
+          // still comes back, carrying an empty array, which is the whole
+          // point. Filtering the parent here would hide the dead ends from the
+          // only page that can fix them.
+          .eq("viewing_slots.removed", false)
+          .gt("viewing_slots.start_time", new Date().toISOString())
+          .limit(1, { referencedTable: "viewing_slots" })
           .order("created_at", { ascending: false }),
       ),
     );
@@ -670,7 +757,7 @@ export function createApp(config: {
     // succeeded would be a poor way to pay for it.
     deliverAfterResponse({
       res,
-      lookup: resolveLandlordForBooking(mailDb, id),
+      lookup: resolveRecipientForBooking(mailDb, id),
       sender,
       site,
     });
@@ -682,6 +769,26 @@ export function createApp(config: {
         p_booking: uuid.parse(req.params.id),
       }),
     );
+    // The notice for the other participant is already in the table:
+    // cancel_booking wrote it in the same transaction as the cancellation, and
+    // worked out which side to address, so nothing here decides who is told.
+    //
+    // This route needs the send more than the booking route does, and that is
+    // the reason it is here. A booking the landlord has not read costs him an
+    // appointment he did not know about. A cancellation the other person has
+    // not read costs them the journey: the body this sends says "Do not travel
+    // to it", and a sentence that only appears once somebody opens the site is
+    // not a sentence that stops a journey. Either participant may cancel, so
+    // either participant may be the one travelling.
+    //
+    // The id is the one the RPC above already parsed. If it were not a uuid,
+    // uuid.parse would have thrown before this line could be reached.
+    deliverAfterResponse({
+      res,
+      lookup: resolveRecipientForBooking(mailDb, req.params.id),
+      sender,
+      site,
+    });
     res.status(204).end();
   });
   app.patch(
@@ -843,15 +950,107 @@ export function createApp(config: {
   // that claims to have run should be able to show what it did.
   app.post("/api/profile/withdraw", async (req, res) => {
     const r = req as unknown as AuthRequest;
-    res.json(result(await r.db.rpc("pseudonymise_my_account")));
+    // THE PHOTOGRAPHS GO FIRST, and until this round nothing in the product
+    // ever removed one on a withdrawal. Measured in tests/storage-sweep.test.ts
+    // part B: a landlord withdrew, every photograph row stayed where it was by
+    // design, and every file stayed in a public bucket whose URLs do not
+    // expire. The row vanished from every reader's view in the same instant,
+    // so the listing was gone from the site and the photograph was still being
+    // served to anyone holding its address.
+    //
+    // WHICH ONES. 020 part A answers with the files of the listings this person
+    // has already taken off the site, and with nothing else. A withdrawal does
+    // not retire a landlord's listings: 013 part D and /privacy both say so,
+    // and emptying an active listing's photographs would leave a live
+    // advertisement for a room nobody can see. The count of what stayed is in
+    // the answer so the profile page can say it rather than imply the rest went.
+    //
+    // THE ORDER IS 018'S, and the file goes before the row for the reason
+    // DELETE /api/images/:id gives at length: a row deleted first leaves a file
+    // nothing in the product can address. Judged on DATA and not on error for
+    // the same reason, with the same list() question after an empty answer,
+    // because a real Supabase reports success for nothing done.
+    //
+    // A REFUSAL DOES NOT BLOCK THE WITHDRAWAL. The person asked for her name to
+    // be taken back and that part needs no bucket. A file the storage kept is
+    // counted as kept, its row stays so that the Remove button still reaches
+    // it, and she is told the number rather than a comfortable total.
+    const off = result(
+      await r.db.rpc("my_photographs_off_the_site"),
+    ) as Array<{ image_id: string; storage_path: string }> | null;
+    let photographs_removed = 0;
+    let photographs_kept = 0;
+    for (const photo of off ?? []) {
+      let gone = false;
+      try {
+        const removed = result(
+          await r.db.storage
+            .from("property-images")
+            .remove([photo.storage_path]),
+        );
+        gone = Boolean(removed?.length);
+        if (!gone) {
+          const cut = photo.storage_path.lastIndexOf("/");
+          const found = result(
+            await r.db.storage
+              .from("property-images")
+              .list(photo.storage_path.slice(0, cut), {
+                search: photo.storage_path.slice(cut + 1),
+                limit: 1,
+              }),
+          );
+          // An absent path answers the same empty list as one row-level
+          // security hid, and an absent path is already the state this route
+          // wants, so let it through and take the row with it.
+          gone = !found?.length;
+        }
+      } catch {
+        gone = false;
+      }
+      if (gone) {
+        result(await r.db.from("property_images").delete().eq("id", photo.image_id));
+        photographs_removed += 1;
+      } else photographs_kept += 1;
+    }
+    res.json({
+      ...result(await r.db.rpc("pseudonymise_my_account")),
+      photographs_removed,
+      photographs_kept,
+    });
   });
+  // THE SAVED LIST SHIPS ONE PHOTOGRAPH A CARD, for the reason the browse list
+  // does and the landlord's own listings above do not: every page that reads a
+  // photograph off this route reads exactly one.
+  //
+  // Three consumers. account-pages.tsx:1018 hands each row to PropertyCard,
+  // which reads property_images[0].image_url and nothing else. lib.tsx:76 and
+  // account-pages.tsx:289 read property_id alone and never look at the embed.
+  // None of them has a surface that shows a second photograph of a room it is
+  // only listing.
+  //
+  // Measured on 30 December 2026 against all twenty migrations in a clean
+  // database, twenty saved rooms of 24 photographs each, fictional data:
+  // `property_images(*)` answered 257,981 bytes, of which 229,980 (89.15 per
+  // cent) were image rows the page could not draw. One ordered row of two
+  // columns is 33,081 bytes, 87.18 per cent less, with every card still holding
+  // its photograph.
+  //
+  // `created_at asc` is what makes it the same photograph on every request
+  // rather than whichever row the database hands back, and it is the same
+  // photograph the browse card shows, which is why a room looks the same in the
+  // list it was saved from and in the list it was saved to.
   app.get("/api/saved", role("student"), async (req, res) => {
     const r = req as unknown as AuthRequest;
     res.json(
       result(
         await r.db
           .from("saved_properties")
-          .select("property_id,properties(*,property_images(*))")
+          .select("property_id,properties(*,property_images(id,image_url))")
+          .order("created_at", {
+            referencedTable: "properties.property_images",
+            ascending: true,
+          })
+          .limit(1, { referencedTable: "properties.property_images" })
           .eq("student_id", r.user.id),
       ),
     );

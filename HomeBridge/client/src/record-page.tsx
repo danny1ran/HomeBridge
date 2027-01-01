@@ -85,12 +85,65 @@ function line(event: AccountEvent) {
   }
 }
 
+/* THE SAME HALF-ROLE BRANCH THE APPOINTMENTS PAGE ALREADY FIXED, on
+    another page DashboardNav shows to both roles. THIS COMMENT SAID
+    "the one other page" AND THAT WAS WRONG, corrected by RN-BOTHROLES
+    after enumerating them: the strip carries Overview, Appointments,
+    Notifications, Your record and Profile settings on both branches,
+    and the route table has seven <Protected> pages with no role prop.
+    /record was one of five in the strip, not the second of two, and
+    believing otherwise is why two of the others were still carrying
+    the same fault. /record is
+    <Protected> with no role and the strip carries "Your record" on
+    both branches, so an owner reaches this state, and until now all
+    three parts of it were written for a student: "Explore homes" to
+    /map, and a sentence beginning "When you book a viewing", which
+    book_viewing() in 011 refuses him outright with "Student account
+    required", errcode 42501. account-pages.tsx says this in its own
+    words about its own Empty: half a role branch is how a slice
+    leaves a contradiction behind.
+
+    The owner's sentence names what actually fills HIS record, read off
+    011 part D rather than guessed: a booking at one of his listings is
+    logged to him as 'counterparty' by book_viewing(), a cancellation
+    by either party reaches both rows, complete_booking() logs him as
+    'subject', and the properties trigger logs listing_retired. The
+    events are the same four the intro above already lists; what
+    changes is whose hand is on them. The link and the label are not
+    new words either: they are the pair this same Empty already shows
+    an owner on the dashboard and on the appointments page.
+
+    AND BOTH ARMS WERE SHORT, corrected by RN-RESIDUES, which is the residue
+    RN-BOTHROLES named after correcting the intro two paragraphs down and
+    which is a different sentence from it. Counted against the six kinds
+    AccountEvent carries and against line() above, rather than against either
+    report: THE OWNER'S ARM NAMED FOUR (a booking at his listing, a
+    cancellation, a completion, contact details stopping) and THE STUDENT'S
+    NAMED THREE (her booking, her cancellation, contact details stopping).
+    The brief says three each; it is four and three. What each was missing,
+    read off 011 part D and 013 part B:
+
+      * listing_retired reaches BOTH. The properties trigger logs it to
+        new.landlord_id on every retirement and to b.student_id for every
+        live future booking at it.
+      * account_pseudonymised reaches both, because 013 logs it to whoever
+        ran it and either role may run it.
+      * booking_completed was missing from HER arm only. complete_booking()
+        logs the landlord as 'subject' and the student as 'counterparty', so
+        it is in her record too, and the owner's arm already said it.
+
+    A correction of two sentences that enumerate, in line()'s own words for
+    the same kinds and in the grammar the intro already uses. The link and the
+    labels are untouched. This page has now been changed in three consecutive
+    rounds, so both arms were read off the file as it stands rather than off
+    what any report says they say. */
 export function RecordPage() {
   const { profile } = useAuth();
   const { data, error, loading } = useLoad(
     () => api<AccountEvent[]>("/account-events"),
     [],
   );
+  const landlord = profile?.role === "landlord";
   const zone = profile?.preferred_timezone || "America/Toronto";
   const events = data ?? [];
   return (
@@ -100,11 +153,27 @@ export function RecordPage() {
         <div>
           <p className="eyebrow">YOUR RECORD</p>
           <h1>What happened on your account.</h1>
+          {/* THE LIST WAS SHORT BY TWO, not by one. RN-WHOACTED found that
+              this sentence does not name listing_retired and left it as a
+              residue; counted against the six kinds AccountEvent actually
+              carries and against line() below, it also does not name
+              account_pseudonymised, which is the one entry this page calls
+              the strongest word it uses. Both reach both roles: 011's
+              properties trigger logs the retirement to the owner and to every
+              student with a live booking at it, and 013 part B logs the
+              withdrawal to the person who ran it.
+
+              This is a correction of a sentence and not a new one. The two
+              items are line()'s own words for the same two kinds, "A home came
+              off RabbitNest." and "Your name and email address were replaced
+              with placeholders.", turned into the list's grammar; nothing is
+              said here that the rows below do not already say. */}
           <p className="subtitle">
-            Bookings, cancellations, completed viewings and the moments contact
-            details stopped being shown. Only you can read this, and nobody,
-            including you, can change or remove an entry. It holds no names and
-            no email addresses.
+            Bookings, cancellations, completed viewings, homes coming off
+            RabbitNest, the moments contact details stopped being shown, and the
+            day a name and email address were replaced with placeholders. Only
+            you can read this, and nobody, including you, can change or remove
+            an entry. It holds no names and no email addresses.
           </p>
           {/* The link used to sit at the end of the sentence above, with one
               space before it, so it read as a continuation of "It holds no
@@ -179,11 +248,12 @@ export function RecordPage() {
       ) : (
         <Empty
           title="Nothing has happened yet."
-          link="/map"
-          label="Explore homes"
+          link={landlord ? "/listings" : "/map"}
+          label={landlord ? "Manage listings" : "Explore homes"}
         >
-          When you book a viewing, cancel one, or contact details stop being
-          shown, it will be listed here.
+          {landlord
+            ? "When a student books a viewing at one of your listings, when one is cancelled or completed, when a home of yours comes off RabbitNest, when contact details stop being shown, or the day you replace your name and email address with placeholders, it will be listed here."
+            : "When you book a viewing, cancel one, when the owner marks one completed, when a home you are due to visit comes off RabbitNest, when contact details stop being shown, or the day you replace your name and email address with placeholders, it will be listed here."}
         </Empty>
       )}
     </div>

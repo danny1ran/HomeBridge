@@ -20,6 +20,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { after } from "node:test";
+import { closeDom, controls } from "./dom-harness";
+import { renderPage, visibleText, describedBy } from "./rendered-text";
+
+/* The render harness opens one jsdom document lazily, the first time a page in
+   this file is rendered, and the process cannot exit while it is open. */
+after(() => closeDom());
 
 const ids = {
   landlord: "a0000000-0000-4000-8000-000000000001",
@@ -770,10 +777,60 @@ test("the page says what happens to a report, before the box", async (t) => {
   const flat = page.replace(/\s+/g, " ");
 
   await t.test("it promises no recipient and no reply", async () => {
-    assert.match(flat, /Nobody reads it/);
-    assert.match(flat, /You will not get a reply/);
-    assert.match(flat, /The owner is not told that you wrote this/);
-    assert.match(flat, /Nothing is sent to anyone/);
+    // THE REPAIR. These four were matched against the text of report-page.tsx
+    // with its comments stripped and its whitespace flattened. Three of those
+    // sentences are short; the fourth, "The owner is not told that you wrote
+    // this", is one of the nineteen prose pins RN-PINS measured as reading
+    // source rather than a page. All four are now taken from the rendered
+    // page, with anything aria-hidden or undrawn excluded, so a sentence that
+    // is in the file and not in front of a frightened student fails here.
+    const view = await renderPage("report-page.tsx", "ReportPage");
+    try {
+      const said = visibleText(view);
+      for (const promise of [
+        "Nobody reads it",
+        "You will not get a reply",
+        "The owner is not told that you wrote this",
+        "Nothing is sent to anyone",
+      ])
+        assert.ok(said.includes(promise), `not on the rendered page: ${promise}`);
+      // And they are read BEFORE the box, which is the only moment they are
+      // any use. Document order, not position: see tests/rendered-text.ts.
+      const form = view.root.querySelector("form");
+      assert.ok(form, "the report page no longer renders a form");
+      const order = view.document.createTreeWalker(view.root, 1);
+      let seenPromise = false;
+      let node: Node | null = order.nextNode();
+      while (node) {
+        if (node === form) break;
+        if (
+          ((node as Element).textContent ?? "")
+            .replace(/\s+/g, " ")
+            .includes("Nobody reads it")
+        )
+          seenPromise = true;
+        node = order.nextNode();
+      }
+      assert.ok(
+        seenPromise,
+        "the promise is rendered after the box a person types into",
+      );
+      // And a reader who jumps straight to the first control, rather than
+      // reading down, is still given the two warnings: offscreen-notice.test.ts
+      // used to assert this by finding `aria-describedby="report-nobody-reads
+      // report-no-reply"` and two `<strong id=...>` literals in the file,
+      // which cannot tell a resolved description from a dangling one.
+      // The FIRST CONTROL IN THE FORM, which is where a rotor jump lands.
+      // Measured in Chrome and reported in ROUND-OFFSCREEN.md: it is the
+      // <select> named "What happened", not the textarea.
+      const first = controls(form)[0];
+      assert.ok(first, "the report form rendered no controls at all");
+      const described = describedBy(view, first).join(" ");
+      assert.match(described, /Nobody reads it/);
+      assert.match(described, /You will not get a\s*reply/);
+    } finally {
+      view.cleanup();
+    }
   });
 
   await t.test("it invents no address and no response time", async () => {

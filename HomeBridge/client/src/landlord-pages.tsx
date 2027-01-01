@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Plus, CalendarDays, Pencil, Trash2, Upload } from "lucide-react";
 import type { Property, Slot } from "../../shared/types";
 import {
@@ -10,13 +10,15 @@ import {
   money,
   Notice,
   supabase,
+  useAskedInPlace,
   useAuth,
+  useLanding,
   useLoad,
 } from "./lib";
 import { DashboardNav, Empty } from "./components";
 import { propertySchema } from "../../shared/validation";
 import { IMAGE_EXTENSIONS, sniffImageType } from "../../shared/image-sniff";
-import { hasMapPin } from "./listing-views";
+import { hasBookableTime, hasMapPin } from "./listing-views";
 import {
   imageCeilingRefusal,
   isStorageRefusal,
@@ -26,7 +28,9 @@ import {
   UPLOAD_REFUSED_UNEXPLAINED,
 } from "./image-ceiling";
 import { CAMPUSES } from "./uni/campuses";
+import { isServedCity, SERVED_CITIES, servedCityList } from "../../shared/cities";
 import { PinPicker } from "./pin-picker";
+import { carriedFormError, photographRefusal } from "./photograph-refusal";
 export function Listings() {
   const { data, error, loading } = useLoad(
     () => api<Property[]>("/listings"),
@@ -62,7 +66,17 @@ export function Listings() {
                 {hasMapPin(p) ? null : (
                   <span className="tag">Not on the map</span>
                 )}
-                <h3>{p.title}</h3>
+                {/*
+                  Only on a listing that is published. An owner who archived a
+                  home on purpose does not need telling that nobody can book
+                  it. The map-pin tag above does not make that distinction and
+                  arguably should; that is his card's own behaviour beside ours
+                  and is reported rather than changed here.
+                */}
+                {p.status !== "active" || hasBookableTime(p) ? null : (
+                  <span className="tag">No viewing times</span>
+                )}
+                <h2 className="card-title">{p.title}</h2>
                 <p>
                   {money(p.monthly_rent)} / month · {p.city}
                 </p>
@@ -70,6 +84,12 @@ export function Listings() {
                   <p>
                     This listing has no map pin, so students browsing the map
                     cannot see it. Open it and click the map where the home is.
+                  </p>
+                )}
+                {p.status !== "active" || hasBookableTime(p) ? null : (
+                  <p>
+                    This listing has no viewing time left, so a student who
+                    opens it cannot book anything. Add one under Viewing times.
                   </p>
                 )}
                 <div className="listing-actions">
@@ -133,6 +153,15 @@ async function countListingFolder(folder: string): Promise<number | null> {
 export function PropertyForm() {
   const { id } = useParams();
   const nav = useNavigate();
+  // Carried across the navigation below, because that navigation REMOUNTS this
+  // component: /listings/new and /listings/:id/edit are two different <Route>
+  // elements in main.tsx, so React tears the form down and builds a new one,
+  // and a sentence in useState does not survive it. Measured on the served
+  // build on 30 December 2026: a landlord who attached one photograph to a new
+  // listing was moved to "Edit your listing." with the photograph gone and
+  // `document.querySelector(".notice.error")` null. They were told nothing at
+  // all. supply-evidence/report-photograph.json holds the run.
+  const carried = carriedFormError(useLocation().state);
   const { profile } = useAuth();
   const { data, loading, error, reload } = useLoad(
     () =>
@@ -144,17 +173,42 @@ export function PropertyForm() {
     [id],
   );
   const [busy, setBusy] = useState(false),
-    [formError, setFormError] = useState(""),
+    [formError, setFormError] = useState(carried),
     [feedback, setFeedback] = useState(""),
     [files, setFiles] = useState<File[]>([]),
     [remove, setRemove] = useState(""),
+    [photoGone, setPhotoGone] = useState(false),
+    [sent, setSent] = useState(0),
     [city, setCity] = useState("");
+  const photoQuestion = useAskedInPlace<HTMLSpanElement>(remove);
+  const photoLanding = useLanding(photoGone);
+  /* What the landlord typed when it is not a city the product searches by, and
+     "" when it is one or when the field is empty. Nothing was told to him
+     before: the column is free text validated against nothing, so one typo put
+     a listing where no city chip, city card or city filter could reach it. */
+  const typedCity = city || data?.city || "";
+  const unservedCity =
+    typedCity.trim().length >= 2 && !isServedCity(typedCity)
+      ? typedCity.trim()
+      : "";
+  // Somewhere for the carried sentence to land, the same way a refused sign-in
+  // is given somewhere to land in account-pages.tsx. The form it arrives on is
+  // long: measured at 390 x 844 on the served build, the notice sits below the
+  // whole listing form and a landlord dropped at the top of "Edit your
+  // listing." never meets it. Focus, not a scroll call, because `Notice`
+  // already takes a landing ref and already sets tabIndex on it, so this adds
+  // no element, no rule and no pixel.
+  const refusal = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (carried && !loading) refusal.current?.focus();
+  }, [carried, loading]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
     setFormError("");
     setFeedback("");
+    setPhotoGone(false);
     let savedId = id;
     try {
       const values = propertySchema.parse({
@@ -219,6 +273,7 @@ export function PropertyForm() {
         }
       }
       setFiles([]);
+      setSent((n) => n + 1);
       if (!id) nav(`/listings/${p.id}/availability`);
       else {
         setFeedback("Listing saved.");
@@ -227,10 +282,10 @@ export function PropertyForm() {
     } catch (e) {
       setFormError(message(e));
       if (!id && savedId) {
-        nav(`/listings/${savedId}/edit`);
-        setFormError(
-          "Listing created, but an image upload failed. Please upload your images again.",
-        );
+        // In the navigation, not in state: see `carried` above.
+        nav(`/listings/${savedId}/edit`, {
+          state: { formError: photographRefusal(message(e)) },
+        });
       }
     } finally {
       setBusy(false);
@@ -238,8 +293,10 @@ export function PropertyForm() {
   }
   async function deleteImage(imageId: string) {
     setBusy(true);
+    setPhotoGone(false);
     try {
       await api(`/images/${imageId}`, { method: "DELETE" });
+      setPhotoGone(true);
     } catch (e) {
       setFormError(message(e));
     } finally {
@@ -254,8 +311,12 @@ export function PropertyForm() {
       setBusy(false);
     }
   }
-  if (loading) return <Loading />;
-  if (error) return <Notice error>{error}</Notice>;
+  /* Only while there is no form for THIS listing yet. Removing a photograph
+     reloads the listing, and replacing the form during that reload threw away
+     everything the owner had typed and not saved. */
+  const noFormYet = !data || data.id !== id;
+  if (loading && noFormYet) return <Loading />;
+  if (error && noFormYet) return <Notice error>{error}</Notice>;
   if (id && !data)
     return (
       <div className="page">
@@ -302,12 +363,40 @@ export function PropertyForm() {
           <div className="form-grid">
             <label>
               City
+              {/* NO DEFAULT. It was "North York", which was harmless while the
+                  product named two cities and the other one was Hamilton, and
+                  is a trap at five: a Toronto landlord who did not change it
+                  published a Toronto home in North York, with the pin map
+                  opened over North York, and nothing told him. An empty
+                  required field asks the question instead of answering it
+                  wrongly, and the list below makes typing one of the five
+                  cities one keystroke rather than a guess at its spelling. The
+                  field stays free text: a landlord in a city RabbitNest does
+                  not search by can still publish, which is what campuses.ts
+                  says the column is for. */}
               <input
                 name="city"
                 required
-                defaultValue={data?.city || "North York"}
+                list="served-cities"
+                defaultValue={data?.city || ""}
                 onChange={(e) => setCity(e.target.value)}
               />
+              <datalist id="served-cities">
+                {SERVED_CITIES.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+              <small>
+                Students browse by {servedCityList()}.
+              </small>
+              {unservedCity && (
+                <small role="status">
+                  RabbitNest does not search by &ldquo;{unservedCity}&rdquo;.
+                  You can still publish here, but a student browsing by city
+                  will not find this home. Check the spelling, or pick the
+                  nearest of {servedCityList()}.
+                </small>
+              )}
             </label>
             <label>
               Province
@@ -421,8 +510,11 @@ export function PropertyForm() {
           </fieldset>
           <fieldset className="form-fieldset">
             <legend>Map pin</legend>
+            {/* Whatever the city field shows, including nothing. It used to be
+                handed "North York" when the field was empty, so the map opened
+                over a city the landlord had not typed. */}
             <PinPicker
-              city={city || data?.city || "North York"}
+              city={city || data?.city || ""}
               latitude={data?.latitude}
               longitude={data?.longitude}
             />
@@ -444,6 +536,9 @@ export function PropertyForm() {
             <Upload size={22} />
             Property photos
             <input
+              // A new input once the files are sent: the form now survives the
+              // reload, and an old one would go on naming files already saved.
+              key={sent}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               multiple
@@ -473,7 +568,9 @@ export function PropertyForm() {
                   <img src={i.image_url} alt="Uploaded property photo" />
                   {remove === i.id ? (
                     <>
-                      <span>Remove photo?</span>
+                      <span ref={photoQuestion} tabIndex={-1} className="asked-in-place">
+                        Remove photo?
+                      </span>
                       <button
                         type="button"
                         className="text-button"
@@ -493,6 +590,7 @@ export function PropertyForm() {
                   ) : (
                     <button
                       type="button"
+                      id={`ask-${i.id}`}
                       className="text-button"
                       onClick={() => setRemove(i.id)}
                     >
@@ -504,7 +602,13 @@ export function PropertyForm() {
               ))}
             </div>
           ) : null}
-          {formError && <Notice error>{formError}</Notice>}
+          {photoGone && <Notice landing={photoLanding}>That photo is removed.</Notice>}
+          {error && <Notice error>{error}</Notice>}
+          {formError && (
+            <Notice error landing={refusal}>
+              {formError}
+            </Notice>
+          )}
           {feedback && <Notice>{feedback}</Notice>}
           <div className="form-actions">
             <button className="button" disabled={busy}>
@@ -540,7 +644,17 @@ export function Availability() {
     [pending, setPending] = useState(""),
     [busy, setBusy] = useState(false),
     [actionError, setActionError] = useState(""),
-    [success, setSuccess] = useState("");
+    [success, setSuccess] = useState(""),
+    [timeGone, setTimeGone] = useState(false),
+    [removeError, setRemoveError] = useState(""),
+    [editSaved, setEditSaved] = useState(false);
+  /* On a phone the form sits above the list, so Edit has to take the owner to
+     it, and Cancel edit has to bring them back to the time they came from. */
+  const editHeading = useAskedInPlace<HTMLHeadingElement>(editing ? `edit-${editing.id}` : "");
+  const timeQuestion = useAskedInPlace<HTMLSpanElement>(pending);
+  const timeLanding = useLanding(timeGone);
+  const removeRefusal = useLanding(Boolean(removeError));
+  const savedLanding = useLanding(editSaved);
   const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -549,6 +663,8 @@ export function Availability() {
     setBusy(true);
     setActionError("");
     setSuccess("");
+    setTimeGone(false);
+    setEditSaved(false);
     try {
       await api(editing ? `/slots/${editing.id}` : "/slots", {
         method: editing ? "PATCH" : "POST",
@@ -560,6 +676,7 @@ export function Availability() {
           meeting_url: f.get("url"),
         }),
       });
+      setEditSaved(Boolean(editing));
       setEditing(null);
       form.reset();
       setSuccess("Viewing availability saved.");
@@ -572,13 +689,18 @@ export function Availability() {
   }
   async function remove() {
     setBusy(true);
-    setActionError("");
+    setRemoveError("");
+    setSuccess("");
+    setTimeGone(false);
     try {
       await api(`/slots/${pending}`, { method: "DELETE" });
+      // The form must not go on editing a time that no longer exists.
+      if (editing?.id === pending) setEditing(null);
       setPending("");
+      setTimeGone(true);
       reload();
     } catch (e) {
-      setActionError(message(e));
+      setRemoveError(message(e));
     } finally {
       setBusy(false);
     }
@@ -597,7 +719,9 @@ export function Availability() {
           key={editing?.id || "new"}
           onSubmit={submit}
         >
-          <h2>{editing ? "Edit viewing time" : "Add a viewing time"}</h2>
+          <h2 ref={editHeading} tabIndex={-1} className="asked-in-place">
+            {editing ? "Edit viewing time" : "Add a viewing time"}
+          </h2>
           <Notice>
             Enter times in your device’s time zone:{" "}
             <strong>{browserZone}</strong>. They are saved as UTC instants and
@@ -646,7 +770,7 @@ export function Availability() {
             </small>
           </label>
           {actionError && <Notice error>{actionError}</Notice>}
-          {success && <Notice>{success}</Notice>}
+          {success && <Notice landing={savedLanding}>{success}</Notice>}
           <button className="button" disabled={busy}>
             {busy ? "Saving…" : editing ? "Update time" : "Add available time"}
           </button>
@@ -666,6 +790,8 @@ export function Availability() {
             Displayed in {profile?.preferred_timezone}. Reserved or past times
             cannot be edited.
           </p>
+          {timeGone && <Notice landing={timeLanding}>That viewing time is removed.</Notice>}
+          {removeError && <Notice error landing={removeRefusal}>{removeError}</Notice>}
           {loading ? (
             <Loading />
           ) : error ? (
@@ -684,17 +810,21 @@ export function Availability() {
                   {Date.parse(s.start_time) > Date.now() && (
                     <div className="form-actions">
                       <button
+                        id={`ask-edit-${s.id}`}
                         className="text-button"
                         onClick={() => {
                           setEditing(s);
                           setActionError("");
+                          setSuccess("");
                         }}
                       >
                         Edit
                       </button>
                       {pending === s.id ? (
                         <>
-                          <span>Remove this time?</span>
+                          <span ref={timeQuestion} tabIndex={-1} className="asked-in-place">
+                            Remove this time?
+                          </span>
                           <button
                             className="text-button"
                             disabled={busy}
@@ -704,13 +834,17 @@ export function Availability() {
                           </button>
                           <button
                             className="text-button"
-                            onClick={() => setPending("")}
+                            onClick={() => {
+                              setPending("");
+                              setRemoveError("");
+                            }}
                           >
                             Keep
                           </button>
                         </>
                       ) : (
                         <button
+                          id={`ask-${s.id}`}
                           className="text-button"
                           onClick={() => setPending(s.id)}
                         >

@@ -36,6 +36,7 @@ import {
 import { BackToTop, PageMotion } from "./motion";
 import { NoticeBell } from "./notifications";
 import { useLocalFavorites, toggleLocalFavorite } from "./local-favorites";
+import { rememberPendingSave } from "./pending-save";
 
 export function Logo() {
   return (
@@ -143,7 +144,6 @@ export function Layout({ children }: { children: ReactNode }) {
               onClick={toggle}
               aria-label={dark ? "Use light mode" : "Use dark mode"}
               title={dark ? "Switch to light theme" : "Switch to dark theme"}
-              aria-pressed={dark}
             >
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
@@ -198,7 +198,12 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div>
-            <h3>Explore</h3>
+            {/* h2, not h3. Every page renders this footer under its own
+                single h1, so an h3 here left a screen reader's outline
+                jumping h1 to h3 on every route in the site. The accessible
+                name and the look are unchanged: the stylesheet rule that
+                sized this heading now names h2 as well. */}
+            <h2>Explore</h2>
             <Link to="/map">Explore rentals</Link>
             <Link to="/browse">All homes as a list</Link>
             {/* "Saved homes" was one label on two routes: this
@@ -225,7 +230,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/privacy">What RabbitNest shows about you</Link>
           </div>
           <div>
-            <h3>RabbitNest</h3>
+            <h2>RabbitNest</h2>
             <Link to="/register?role=student">Join as a student</Link>
             <Link to="/landlords">For landlords</Link>
             <Link to="/bookings">Appointments</Link>
@@ -243,6 +248,26 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 // Keep image failures from leaving broken image icons or collapsing the layout.
+//
+// THE PLACEHOLDER SAYS ONE THING AND IS NAMED ANOTHER. /room.svg draws the
+// sentence "Property photos coming soon" inside itself, so that is what a
+// sighted reader is told. Two other things were told to a reader using a
+// screen reader, and both were measured on the served build:
+//
+//   * On a browse card the caller passes src={images[0]?.image_url ||
+//     "/room.svg"}, which is a TRUTHY string, so neither branch below fired
+//     and the alt was the caller's: "Private room interior". A card with no
+//     photograph and a card with one carried the SAME alt. The placeholder
+//     was not merely described differently, it was described as a photograph
+//     of a room that nobody has photographed.
+//   * On a listing with no photographs the gallery passes no src, so this read
+//     "Property photo unavailable", which is the sentence for a photograph
+//     that exists and would not load, not for one that was never taken.
+//
+// So: a missing photograph is named with the sentence the placeholder draws,
+// and "unavailable" is kept for what it was written for, a real URL that
+// failed. Nothing moves on the screen; the <img> and the file are unchanged.
+const PLACEHOLDER = "/room.svg";
 export function PropertyImage({
   src,
   alt,
@@ -252,11 +277,18 @@ export function PropertyImage({
   useEffect(() => {
     setFailed(false);
   }, [src]);
+  const never = !src || src === PLACEHOLDER;
   return (
     <img
       {...props}
-      src={failed || !src ? "/room.svg" : src}
-      alt={failed || !src ? "Property photo unavailable" : alt}
+      src={never || failed ? PLACEHOLDER : src}
+      alt={
+        never
+          ? "Property photos coming soon"
+          : failed
+            ? "Property photo unavailable"
+            : alt
+      }
       loading={
         props.loading ?? (props.fetchPriority === "high" ? "eager" : "lazy")
       }
@@ -289,7 +321,34 @@ export function PropertyCard({
   async function save() {
     if (!configured) { toggleLocalFavorite(p.id); onSave?.(); return; }
     if (!profile) {
-      nav("/login?next=/saved");
+      /* WHERE A SAVER IS SENT BACK TO. Measured in Chromium on the served
+         build: pressing this heart signed out went to /login?next=/saved, the
+         sign-in page said "Welcome back.", and the student landed on "Your
+         saved homes." with 0 cards and 0 save controls on it. The room was
+         dropped and the save never happened, so the one press they made bought
+         them an empty list.
+
+         `next` carries where they were, which is his own mechanism in lib.tsx
+         for a protected route, used here for the same reason: this control
+         lives on a card, and the card is on the page they are standing on. The
+         brief asked for the room instead. It was measured and refused: the
+         listing page renders 0 `button.save-button`, so a student sent there
+         would arrive at the right room with no way to save it, while coming
+         back here puts the heart they just pressed one keystroke away.
+
+         What this still does not do is save it for them, and the sign-in page
+         still says "Welcome back." to a saver rather than naming the home.
+         Both need a word for "saving" in his redirect vocabulary, which is a
+         second proposal in his file and not this one.
+
+         WHAT IT DOES NOW DO. The room is remembered before they are sent
+         away, and claimed when their account arrives: `pending-save.ts` says
+         why it is a store and not another token on `next`, which the footer
+         route drops. The redirect itself is unchanged. */
+      rememberPendingSave(p.id);
+      nav(
+        `/login?next=${encodeURIComponent(location.pathname + location.search)}`,
+      );
       return;
     }
     setBusy(true);
